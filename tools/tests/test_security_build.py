@@ -61,7 +61,8 @@ class CheckpointTests(unittest.TestCase):
         self.assertEqual(checkpoint.validate_manifest(self.manifest,**self.kwargs),self.manifest['parts'])
 
     def test_wrong_base_variant_source_or_recipe_rejected(self):
-        for key,bad in [('chromium_version','155.0.8059.39'),('build_variant','fingerprint-modes-win155'),
+        for key,bad in [('chromium_version','158.0.8127.36'),('build_variant','security-win158'),
+                        ('chromium_version','155.0.8059.39'),('build_variant','fingerprint-modes-win155'),
                         ('core_commit','e'*40),('windows_commit','e'*40),('source_commit','e'*40),
                         ('recipe_sha256','e'*64),('run_id','124'),('repository','foreign/repo'),('arch','arm64')]:
             m=copy.deepcopy(self.manifest);m[key]=bad
@@ -95,21 +96,34 @@ class CheckpointTests(unittest.TestCase):
     def test_extracted_source_and_config_checked(self):
         with tempfile.TemporaryDirectory() as tmp:
             work=Path(tmp);(work/'src/out/Default').mkdir(parents=True);(work/'src/chrome').mkdir()
-            (work/'src/chrome/VERSION').write_text('MAJOR=158\nMINOR=0\nBUILD=8127\nPATCH=36\n')
+            (work/'src/chrome/VERSION').write_text('MAJOR=159\nMINOR=0\nBUILD=8154\nPATCH=58\n')
             (work/'src/out/Default/args.gn').write_bytes(b'gn')
             (work/'google-services-source.json').write_bytes(b'{}')
             m=copy.deepcopy(self.manifest)
             m['gn_args_sha256']=hashlib.sha256(b'gn').hexdigest();m['source_receipt_sha256']=hashlib.sha256(b'{}').hexdigest()
             checkpoint.verify_tree(work,m)
             (work/'src/chrome/VERSION').write_text('MAJOR=155\nMINOR=0\nBUILD=8059\nPATCH=39\n')
-            with self.assertRaisesRegex(ValueError,'not Windows 158'):checkpoint.verify_tree(work,m)
+            with self.assertRaisesRegex(ValueError,'not Windows 159'):checkpoint.verify_tree(work,m)
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_compatibility_dispatch_uses_the_same_reviewed_worker(self):
+        import yaml
+        directory = Path(__file__).resolve().parents[2] / '.github/workflows'
+        def load(name):
+            return yaml.load((directory / name).read_text('utf-8'), Loader=yaml.BaseLoader)
+        alias = load('security-win156.yml')
+        workflow = load('security-win159.yml')
+        self.assertNotIn('push', alias['on'])
+        self.assertEqual(alias['on']['workflow_dispatch'], workflow['on']['workflow_dispatch'])
+        self.assertEqual(alias['jobs'], workflow['jobs'])
+        for index in range(1, 5):
+            self.assertEqual(alias['jobs'][f'stage{index}']['uses'], './.github/workflows/security-win159-worker.yml')
+
     def test_action_references_are_full_commits(self):
         import re
         root=Path(__file__).resolve().parents[2]
-        for name in ['security-win158.yml','security-win158-worker.yml']:
+        for name in ['security-win156.yml','security-win159.yml','security-win159-worker.yml']:
             text=(root/'.github/workflows'/name).read_text()
             for action in re.findall(r'uses:\s*(\S+)',text):
                 if action.startswith('./'):continue

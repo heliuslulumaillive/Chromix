@@ -68,26 +68,26 @@
       }
     },
     "windows": {
-      "chromium_version": "157.0.8103.78",
-      "ungoogled_commit": "8c886dffc6ade39d8f7df5d64ace5a8824b455e1",
+      "chromium_version": "159.0.8154.58",
+      "ungoogled_commit": "a0d83e70ad876025e7727266318c9e8d23b98a3b",
       "repository": "ungoogled-software/ungoogled-chromium-windows",
       "repository_id": 177210827,
-      "head_sha": "20e9a348fc616bd73a366fbd5d8881613d6c5cb0",
-      "head_branch": "157.0.8103.78-1.1",
+      "head_sha": "c1ce31f871301152b3f3bd7b298fbdd1bcc03add",
+      "head_branch": "159.0.8154.58-1.1",
       "event": "push",
       "workflow_path": ".github/workflows/build-x64.yml",
-      "run_id": 43476895250,
+      "run_id": 48379224870,
       "source_roots": [
         "src",
         "build/src"
       ],
       "artifacts": {
         "x64": {
-          "id": 14150905341,
+          "id": 16540159421,
           "name": "build-artifact",
-          "size_in_bytes": 16130498192,
-          "digest": "sha256:077dd8e38c96c664023e6c7da7a42b1e07102d39ad0b3738228e6e11f2fe725e",
-          "expires_at": "2026-11-19T06:26:50Z",
+          "size_in_bytes": 16622150186,
+          "digest": "sha256:067dfc279296a8fe0e2bddf558f24cb67a0303373574d993ced690bbb5e62bba",
+          "expires_at": "2026-12-15T15:47:19Z",
           "inner_archive": "artifacts.zip"
         }
       }

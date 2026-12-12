@@ -1,4 +1,4 @@
-"""Credential-free, exact build-input evidence for the isolated Windows 156 lane."""
+"""Credential-free, exact build-input evidence for the isolated Windows 159 lane."""
 from __future__ import annotations
 
 import argparse
@@ -8,10 +8,10 @@ import os
 from pathlib import Path
 import re
 
-VERSION = '158.0.8127.36'
-VARIANT = 'security-win158'
-CORE = '76f39e0fead37326b9ba0440831336b198a17246'
-WINDOWS = '76a692e3e39e1456e4691e7d9de28d32de1cdd87'
+VERSION = '159.0.8154.58'
+VARIANT = 'security-win159'
+CORE = 'a0d83e70ad876025e7727266318c9e8d23b98a3b'
+WINDOWS = 'c1ce31f871301152b3f3bd7b298fbdd1bcc03add'
 REQUIRED_FLAGS = {'safe_browsing_mode': '1', 'is_official_build': 'true',
                   'is_debug': 'false', 'is_component_build': 'false',
                   'target_cpu': '"x64"', 'target_os': '"win"'}
@@ -32,7 +32,7 @@ def plain(path: Path) -> Path:
 
 
 def recipe(repo: Path) -> str:
-    if (repo / 'build/lite-windows158.json').is_file():
+    if (repo / 'build/lite-windows159.json').is_file():
         try:
             from .lite_patch_stack import input_hashes
         except ImportError:
@@ -110,7 +110,7 @@ def write_record(repo: Path, work: Path, destination: Path) -> dict:
         raise ValueError('Prepared Chromium version mismatch')
     receipt = work / 'google-services-source.json'
     metadata = json.loads(receipt.read_text(encoding='utf-8-sig'))
-    if metadata.get('chromium_version') != VERSION or metadata.get('build_variant') != 'fingerprint-modes-win158':
+    if metadata.get('chromium_version') != VERSION or metadata.get('build_variant') != 'fingerprint-modes-win159':
         raise ValueError('Google/fingerprint restoration has not completed for this version')
     gn = inspect_gn(src / 'out/Default/args.gn')
     tools = {}
@@ -122,7 +122,7 @@ def write_record(repo: Path, work: Path, destination: Path) -> dict:
         if path.is_file():
             tools[relative] = {'bytes': path.stat().st_size, 'sha256': sha256(plain(path))}
     record = {'schema_version': 1, 'build_variant': VARIANT, 'chromium_version': VERSION,
-              'payload_build_variant': 'fingerprint-modes-win158',
+              'payload_build_variant': 'fingerprint-modes-win159',
               'core_commit': CORE, 'windows_commit': WINDOWS,
               'source_commit': os.environ.get('GITHUB_SHA', ''),
               'run_id': os.environ.get('GITHUB_RUN_ID', ''),

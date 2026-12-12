@@ -105,6 +105,40 @@ class WindowsMetagenBindingsTest(unittest.TestCase):
                 bindings.install(self.src, self.out, self.root / 'never-run-ninja.exe', '157.0.8103.38', download=False)
             ninja.assert_not_called()
 
+    def test159_fresh_x64_uses_exact_v8_and_offline_llvm23_bindings(self):
+        version = "159.0.8154.58"
+        self.put(self.src / "chrome/VERSION", b"MAJOR=159\nMINOR=0\nBUILD=8154\nPATCH=58\n")
+        self.put(self.src / "DEPS", b"vars = {'v8_revision': 'f2f87d7723b08e31fde6cca9148937ce907309cf'}")
+        target = self.src / "third_party/llvm-libclang/bindings/python"
+        args = ('target_cpu = "x64"\ntarget_os = "win"\nclang_version = "23"\n'
+                f'v8_metagen_libclang_so = "{self.library.as_posix()}"\n'
+                f'v8_metagen_libclang_bindings_dir = "{target.as_posix()}"\n')
+        self.put(self.out / "args.gn", args.encode())
+        self.assertEqual(bindings.configure(self.src, self.out, version)["status"], "unchanged")
+        self.assertFalse(target.exists())
+        self.package(bindings.REPOSITORY_PACKAGE_CACHE / bindings.LLVM_COMMIT / "clang")
+        command = self.command().replace(str(self.site), target.as_posix())
+        with mock.patch.object(bindings.subprocess, "run", return_value=SimpleNamespace(stdout=command)) as ninja:
+            with mock.patch.object(bindings, "run_json", side_effect=[self.runtime(), {"api_preflight": "passed"}]):
+                result = bindings.install(self.src, self.out, Path("ninja"), version, download=False)
+        self.assertEqual(ninja.call_args.args[0][-1], "gen/v8/metagen/instance-types.h")
+        self.assertEqual(result["llvm_profile"], "ungoogled-llvm23")
+        self.assertEqual(result["target_cpu"], "x64")
+        self.assertEqual(bindings.read_package(target / "clang"), FILES)
+        self.assertEqual((self.out / "args.gn").read_bytes(), args.encode())
+
+    def test159_refuses_old_v8_and_unreviewed_architecture_before_ninja(self):
+        version = "159.0.8154.58"
+        self.put(self.src / "chrome/VERSION", b"MAJOR=159\nMINOR=0\nBUILD=8154\nPATCH=58\n")
+        self.put(self.src / "DEPS", b"vars = {'v8_revision': 'b601a2347f005e8bfadd32f285df97ffba5cf1bd'}")
+        with mock.patch.object(bindings.subprocess, "run") as ninja:
+            with self.assertRaisesRegex(ValueError, "exact DEPS V8 revision"):
+                bindings.install(self.src, self.out, Path("ninja"), version, download=False)
+            self.put(self.out / "args.gn", b'target_cpu = "arm64"\n')
+            with self.assertRaisesRegex(ValueError, "target"):
+                bindings.install(self.src, self.out, Path("ninja"), version, download=False)
+            ninja.assert_not_called()
+
     def test_windows_backslashes_and_spaces_survive_tokenization(self):
         words = bindings.split_command('"C:\\runtime Python\\python3.exe" ../../v8/tools/metagen/metagen.py '
                                        '--libclang-bindings-dir "C:\\runtime Python\\Lib\\site-packages" '

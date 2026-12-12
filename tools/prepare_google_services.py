@@ -32,6 +32,7 @@ SUPPORTED_FINGERPRINT_BUILDS = {
     '157.0.8103.38': 'fingerprint-modes-win157',
     '157.0.8103.78': 'fingerprint-modes-win157',
     '158.0.8127.36': 'fingerprint-modes-win158',
+    '159.0.8154.58': 'fingerprint-modes-win159',
 }
 
 
@@ -139,6 +140,13 @@ def restore_domains(src: Path, cache: Path | None, rules: Path, filelist: Path, 
         original = path.read_bytes()
         if b"qjz9zk" not in original:
             continue
+        # The Windows overlay already substitutes the documentation URLs in
+        # this GN file. A fresh build must preserve those exact source bytes.
+        # The final inventory still checks the complete file, including comments.
+        if (pinned and name == 'build/config/compiler/BUILD.gn' and name not in full_files
+                and all(line.lstrip().startswith(b'#') for line in original.splitlines()
+                        if b'qjz9zk' in line)):
+            continue
         source = original.decode("latin1")
         count = 0
         def replace_domains(value):
@@ -190,11 +198,11 @@ def recipe_identity(repo: Path, *, profile='legacy'):
 
 
 def verify_prepared_sources(src: Path, repo: Path, config: dict, *, product=False, **source_checks):
-    if product and config.get('chromium_version') == '158.0.8127.36':
+    if product and config.get('chromium_version') == '159.0.8154.58':
         try:
-            from .verify_windows158_product_port import verify_source_checks
+            from .verify_windows159_product_port import verify_source_checks
         except ImportError:
-            from verify_windows158_product_port import verify_source_checks
+            from verify_windows159_product_port import verify_source_checks
         checked = sorted({name for names in verify_source_checks(src, repo).values() for name in names})
     else:
         checked = verify_signin_source(src, **source_checks)

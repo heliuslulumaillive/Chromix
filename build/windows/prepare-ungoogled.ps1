@@ -20,7 +20,7 @@ if ($Arch -cnotin @("x64", "arm64")) { throw "Arch/CHROMIX_TARGET_ARCH must be x
 if ($Profile -eq 'lite' -and $Arch -ne 'x64') { throw 'The reviewed Lite product profile requires x64.' }
 
 $Revisions = & "$PSScriptRoot\read-platform-pins.ps1" -Repo $Repo
-$NativeLite = $Profile -ceq 'lite' -and $Revisions.ChromiumVersion -ceq '158.0.8127.36'
+$NativeLite = $Profile -ceq 'lite' -and $Revisions.ChromiumVersion -ceq '159.0.8154.58'
 $Tooling = Join-Path $Root "tooling"
 $Ungoogled = Join-Path $Tooling "ungoogled-chromium"
 $Windows = Join-Path $Tooling "ungoogled-chromium-windows"
@@ -500,7 +500,7 @@ if (-not (Test-Marker ".chromix-source-unpacked" $Revisions.ChromiumVersion)) {
   if (Test-Path $Src) { Remove-Item $Src -Recurse -Force }
   New-Item -ItemType Directory -Force -Path $Src | Out-Null
   Write-Host "==> retrieving Chromium $($Revisions.ChromiumVersion) tarball"
-  $sourceDownloads = if ($NativeLite) { Join-Path $Repo 'build\chromium158-source.ini' } else { Join-Path $Ungoogled 'downloads.ini' }
+  $sourceDownloads = if ($NativeLite) { Join-Path $Repo 'build\chromium159-source.ini' } else { Join-Path $Ungoogled 'downloads.ini' }
   Invoke-Checked $Python @(
     (Join-Path $Ungoogled "utils\downloads.py"), "retrieve",
     "-c", $DownloadCache, "-i", $sourceDownloads
@@ -508,7 +508,7 @@ if (-not (Test-Marker ".chromix-source-unpacked" $Revisions.ChromiumVersion)) {
   Write-Host "==> unpacking Chromium source"
   if ($NativeLite) {
     $sevenzip = (Get-Command 7z.exe -ErrorAction Stop).Source
-    Invoke-Checked $Python @('-B','-X','utf8',(Join-Path $Repo 'tools\chromium158_base.py'),
+    Invoke-Checked $Python @('-B','-X','utf8',(Join-Path $Repo 'tools\chromium159_base.py'),
       '--repo',$Repo,'--work',$Root,'--unpack-with',$sevenzip)
   } else {
     Invoke-Checked $Python @(
@@ -560,9 +560,9 @@ if ($NativeLite) {
   if ((Test-Path (Join-Path $Src '.chromix-ungoogled-core')) -and -not (Test-Marker '.chromix-native-layer-key' $patchSetKey)) {
     throw 'Existing source contains a different native patch selection'
   }
-  Invoke-Checked $Python @('-B','-X','utf8',(Join-Path $Repo 'tools\chromium158_base.py'),
+  Invoke-Checked $Python @('-B','-X','utf8',(Join-Path $Repo 'tools\chromium159_base.py'),
     '--repo',$Repo,'--work',$Root,'--core',$Ungoogled,'--windows',$Windows)
-  $selection = Join-Path $Root 'native158-base'
+  $selection = Join-Path $Root 'native159-base'
   $corePatches = Join-Path $selection 'core'
   $windowsPatches = Join-Path $selection 'windows'
   $pruningList = Join-Path $selection 'pruning.list'
@@ -600,7 +600,7 @@ if (-not (Test-Marker ".chromix-binaries-pruned" $Revisions.UngoogledCommit)) {
 
 if (-not (Test-Marker ".chromix-patches" $patchSetKey)) {
   if ($NativeLite -and -not $resumeChromixPatch) {
-    Invoke-Checked $Python @('-B','-X','utf8',(Join-Path $Repo 'tools\chromium158_base.py'),'--repo',$Repo,'--work',$Root,'--verify-base')
+    Invoke-Checked $Python @('-B','-X','utf8',(Join-Path $Repo 'tools\chromium159_base.py'),'--repo',$Repo,'--work',$Root,'--verify-base')
   }
   Write-Host "==> applying Chromix patches"
   Set-Marker ".chromix-layer-in-progress" "chromix"

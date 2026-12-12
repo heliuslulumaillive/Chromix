@@ -94,7 +94,7 @@ def main():
     if args.with_crubit:
         manifest = destination / "crubit/lib/third_party/crubit/Cargo.toml"
         if not manifest.is_file():
-            fail("missing pinned Crubit sources in the native 158 toolchain")
+            fail("missing pinned Crubit sources in the native 159 toolchain")
     elif destination.exists():
         shutil.rmtree(destination)
 

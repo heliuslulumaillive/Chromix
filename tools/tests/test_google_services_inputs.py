@@ -42,6 +42,21 @@ class AggregateInputsTests(unittest.TestCase):
         self.report = {'generation_inputs': self.snapshot,
                        'generation_inputs_sha256': identity(self.snapshot)}
 
+    def test_159_compiler_gn_preserves_only_preexisting_documentation_domains(self):
+        name = 'build/config/compiler/BUILD.gn'
+        gn = self.repo / name
+        gn.parent.mkdir(parents=True, exist_ok=True)
+        listing = self.repo / 'domains.list'
+        listing.write_text(name + '\n')
+        rules = ROOT / 'tools/tests/fixtures/windows157-domain-regex.list'
+        comment = b'  # https://learn.m1cr050ft.qjz9zk/en-us/cpp/\n'
+        gn.write_bytes(comment)
+        preparation.restore_domains(self.repo, None, rules, listing, pinned=True)
+        self.assertEqual(gn.read_bytes(), comment)
+        gn.write_bytes(comment + b'url = "https://learn.m1cr050ft.qjz9zk/"\n')
+        preparation.restore_domains(self.repo, None, rules, listing, pinned=True)
+        self.assertIn(b'url = "https://learn.microsoft.com/"', gn.read_bytes())
+
     def test_overlay_config_generator_selector_and_payload_changes_require_regeneration(self):
         verify_aggregate_inputs(self.repo, self.report)
         for name in ('patches/native-browser/one.patch', 'patches/base.patch',

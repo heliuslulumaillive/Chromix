@@ -15,6 +15,7 @@ LINUX_OVERRIDES = tuple("Linux" + field for field in COMMON_FIELDS)
 LINUX_VERSION_FILE = "CHROMIUM_LINUX_VERSION"
 WINDOWS_OVERRIDES = tuple("Windows" + field for field in COMMON_FIELDS)
 WINDOWS_VERSION_FILE = "CHROMIUM_WINDOWS_VERSION"
+WINDOWS_OVERLAY_FILE = "UNGOOGLED_WINDOWS_VERSION"
 MACOS_OVERRIDES = tuple("MacOS" + field for field in COMMON_FIELDS)
 MACOS_VERSION_FILE = "CHROMIUM_MACOS_VERSION"
 OVERRIDES = {"linux": (LINUX_OVERRIDES, LINUX_VERSION_FILE),
@@ -90,6 +91,13 @@ def _load_pins(repo: Path, platform: str | None) -> dict:
             raise PinError(f"invalid commit pin: {key}")
     if (repo / version_file).read_text(encoding="utf-8").strip() != version:
         raise PinError(f"{version_file} does not match ChromiumVersion")
+    # Earlier snapshots contain only the Chromium pin. If the overlay file is
+    # present it must identify the same Windows release as the build recipe.
+    if platform == "windows":
+        overlay = repo / WINDOWS_OVERLAY_FILE
+        if overlay.is_symlink() or (overlay.exists() and (
+                not overlay.is_file() or overlay.read_text(encoding="utf-8").strip() != pins["UngoogledWindowsVersion"])):
+            raise PinError(f"{WINDOWS_OVERLAY_FILE} does not match UngoogledWindowsVersion")
     return pins
 
 

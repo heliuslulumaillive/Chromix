@@ -80,6 +80,16 @@ def before(text, first, second, where):
         raise ValueError(where + ': native environment control precedence is incorrect')
 
 
+def verify_capture_forwarder(source):
+    dispatcher = 'MediaCaptureDevicesDispatcher::ProcessMediaAccessRequest'
+    signature = dispatcher + '(' + compact('''content::WebContents* web_contents,
+        const content::MediaStreamRequest& request, content::MediaResponseCallback callback)''')
+    normalized = compact(source)
+    forwarder = signature + '{ProcessMediaAccessRequest(web_contents,request,std::move(callback),nullptr);}'
+    if normalized.count(dispatcher + '(') != 2 or normalized.count(forwarder) != 1:
+        raise ValueError('The media access overload must forward to the guarded dispatcher')
+
+
 def verify(src: Path) -> list[str]:
     src = Path(src)
     sources = {}
@@ -164,7 +174,12 @@ def verify(src: Path) -> list[str]:
     types = set(re.findall(r'MediaStreamType::(\w+)', code(capture)))
     if types != {'DEVICE_AUDIO_CAPTURE', 'DEVICE_VIDEO_CAPTURE'}:
         raise ValueError(name + ': capture policy must preserve screen and tab capture')
-    access = body(source, 'MediaCaptureDevicesDispatcher::ProcessMediaAccessRequest')
+    dispatcher = 'MediaCaptureDevicesDispatcher::ProcessMediaAccessRequest'
+    access = body(source, dispatcher, 'const extensions::Extension* extension')
+    # Chromium 159 added a non-extension overload. Only accept a direct
+    # delegation to the same checked path, without any alternate handlers.
+    if compact(source).count(dispatcher + '(') > 1:
+        verify_capture_forwarder(source)
     actual_deny = '''if (IsShardXCaptureBlocked(request.audio_type) ||
         IsShardXCaptureBlocked(request.video_type)) {
       std::move(callback).Run(blink::mojom::StreamDevicesSet(),

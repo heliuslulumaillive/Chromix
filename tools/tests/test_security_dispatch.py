@@ -11,12 +11,12 @@ def document():
 
 def test_security_has_explicit_dispatch_route():
     data=document(); inputs=data['on']['workflow_dispatch']['inputs']
-    assert 'fingerprint-modes-win156' in inputs['build_variant']['options']
+    assert 'fingerprint-modes-win159' in inputs['build_variant']['options']
     assert {'fresh','resume','upstream','upgrade'} <= set(inputs['operation']['options'])
-    job=data['jobs']['security-win156']
+    job=data['jobs']['security-win159']
     assert job['needs']=='validate-inputs'
-    assert "inputs.build_variant == 'fingerprint-modes-win156'" in job['if']
-    assert job['uses']=='./.github/workflows/security-win156.yml'
+    assert "inputs.build_variant == 'fingerprint-modes-win159'" in job['if']
+    assert job['uses']=='./.github/workflows/security-win159.yml'
     assert "inputs.operation == 'resume'" in job['with']['source_run']
     assert "inputs.operation == 'upgrade'" in job['with']['source_run']
     assert job['with']['source_stage'] == "${{ inputs.source_stage || '0' }}"
@@ -26,14 +26,14 @@ def test_security_has_explicit_dispatch_route():
 def test_old_lanes_explicitly_exclude_security():
     jobs=document()['jobs']
     for name in ['verify-candidate','build-1','build-2','build-3','build-4','require-candidate']:
-        assert "inputs.build_variant != 'fingerprint-modes-win156'" in jobs[name]['if']
+        assert "inputs.build_variant != 'fingerprint-modes-win159'" in jobs[name]['if']
     assert "inputs.build_variant == 'fingerprint-modes-win155'" in jobs['fingerprint-modes']['if']
 
 
 def test_invalid_variant_operation_pairs_fail_before_any_build():
     jobs=document()['jobs']
     source=jobs['validate-inputs']['steps'][0]['run']
-    assert "'fingerprint-modes-win156': {'fresh', 'resume', 'upstream', 'upgrade'}" in source
+    assert "'fingerprint-modes-win159': {'fresh', 'resume', 'upgrade'}" in source
     assert "'google-services-self-use': {'verify', 'resume'}" in source
-    for name in ['security-win156','fingerprint-modes','verify-candidate','build-1']:
+    for name in ['security-win159','fingerprint-modes','verify-candidate','build-1']:
         assert jobs[name]['needs']=='validate-inputs'

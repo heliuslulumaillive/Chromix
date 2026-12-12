@@ -1,5 +1,33 @@
 # Windows product builds
 
+## Windows x64 candidate for 159.0.8154.58
+
+The 159 branch starts from the complete Windows 158 Lite release at `3716652`.
+[Platform pins](build/ungoogled-revisions.psd1) select ungoogled-chromium
+`a0d83e7` and its [Windows overlay](https://github.com/ungoogled-software/ungoogled-chromium-windows/releases/tag/159.0.8154.58-1.1)
+`c1ce31f`. The [recipe](build/lite-windows159.json) uses the full Chromium archive,
+the matching win64 PGO profile, all 107 core and 25 Windows patches, 26 Lite
+product topics and the MIDL repair. The older sections document prior builds.
+
+The [source manifest](build/windows159-product-port.json) and [path mapping](tools/verify_browser_services159.py)
+track the original product files through directory moves. Source verification
+replayed 686 paths in both directions, parsed 44 GN/GNI files with GN
+`4df39f484f1f` and rejected 11 deliberately broken inputs. The complete
+recipe covers 1,039 preimages and postimages. This is source evidence only.
+The local deployment remains on its accepted release until a separate runtime
+acceptance and release.
+
+The first Windows x64 build uses the existing dispatch entry on the new branch.
+Never use a 158 checkpoint for a 159 build.
+
+```powershell
+python -B tools/plan_kernel_upgrade.py --version 159.0.8154.58
+gh workflow run security-win156.yml --repo heliuslulumaillive/Chromix --ref codex/ungoogled159-from-release158-20261212 -f operation=fresh -f retain_checkpoint=true -f max_stages=4
+```
+
+Resume only a matching 159 checkpoint. Changes after the first 159 build
+require reviewed migration inputs for an incremental upgrade.
+
 ## Ungoogled 158.0.8127.36 Windows x64 source port
 
 This worktree descends from the installed 157.0.8103.78 release commit `230b7f6`. Commit `4727728` pins the full ungoogled-chromium core `76f39e0` and Windows overlay `76a692e` (Windows tag `158.0.8127.36-1.1`). The original 26 files in `patches/lite-windows157` retain their release digests.

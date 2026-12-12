@@ -10,10 +10,20 @@ LEGACY_ROOT = Path(__file__).resolve().parent / 'fixtures/windows156-upstream'
 LEGACY157_ROOT = Path(__file__).resolve().parent / 'fixtures/windows157-upstream'
 
 
-class Windows158CacheBoundaryTests(unittest.TestCase):
-    def test_current158_cannot_adopt_the_historical157_upstream_snapshot(self):
-        with self.assertRaisesRegex(cache.CacheMiss, 'pin_mismatch'):
-            cache.load_manifest('windows', 'x64', 43476895250)
+class Windows159CacheBoundaryTests(unittest.TestCase):
+    def test_current159_pins_the_reviewed_windows_artifact(self):
+        pin, _ = cache.load_manifest('windows', 'x64', 48379224870)
+        self.assertEqual(pin['chromium_version'], '159.0.8154.58')
+        self.assertEqual(pin['ungoogled_commit'], 'a0d83e70ad876025e7727266318c9e8d23b98a3b')
+        self.assertEqual(pin['head_sha'], 'c1ce31f871301152b3f3bd7b298fbdd1bcc03add')
+        self.assertEqual(pin['artifact']['id'], 16540159421)
+        self.assertEqual(pin['artifact']['size_in_bytes'], 16622150186)
+        self.assertEqual(pin['artifact']['digest'], 'sha256:067dfc279296a8fe0e2bddf558f24cb67a0303373574d993ced690bbb5e62bba')
+
+    def test_current159_cannot_adopt_previous_upstream_snapshots(self):
+        for run in (43476895250, 45982157458):
+            with self.subTest(run=run), self.assertRaisesRegex(cache.CacheMiss, 'run_id_mismatch'):
+                cache.load_manifest('windows', 'x64', run)
 
 
 class Windows156UpstreamTests(unittest.TestCase):

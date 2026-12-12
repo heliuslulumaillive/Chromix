@@ -13,8 +13,8 @@ except ImportError:
     from google_services_inputs import owned
     from platform_pins import load_pins
 
-MANIFEST = 'build/lite-windows158.json'
-KIND = 'lite-windows158-product'
+MANIFEST = 'build/lite-windows159.json'
+KIND = 'lite-windows159-product'
 HEX = re.compile(r'[0-9a-f]{64}\Z')
 
 
@@ -38,39 +38,40 @@ def load(repo: Path):
                      ('windows_commit', 'UngoogledWindowsCommit')):
         if runtime[key] != pins[pin]:
             raise ValueError('Product manifest/platform pins differ: ' + key)
-    if runtime['chromium_version'] != '158.0.8127.36':
-        raise ValueError('This reviewed product stack is limited to Chromium 158.0.8127.36')
+    if runtime['chromium_version'] != '159.0.8154.58':
+        raise ValueError('This reviewed product stack is limited to Chromium 159.0.8154.58')
     try:
-        from .verify_windows158_product_port import load as load_port
+        from .verify_windows159_product_port import load as load_port
     except ImportError:
-        from verify_windows158_product_port import load as load_port
+        from verify_windows159_product_port import load as load_port
     port = load_port(repo)
-    if (data.get('source_port_manifest_sha256') != digest(owned(repo, 'build/windows158-product-port.json').read_bytes())
-            or data.get('chromium_base_sha256') != digest(owned(repo, 'build/ungoogled158-base.json').read_bytes())):
+    if (data.get('source_port_manifest_sha256') != digest(owned(repo, 'build/windows159-product-port.json').read_bytes())
+            or data.get('chromium_base_sha256') != digest(owned(repo, 'build/ungoogled159-base.json').read_bytes())):
         raise ValueError('The full source port or ungoogled base policy changed')
-    expected_runtime = json.loads(owned(repo, 'build/lite-windows157.json').read_bytes())['runtime']
+    expected_runtime = json.loads(owned(repo, 'build/lite-windows158.json').read_bytes())['runtime']
     expected_runtime.update(chromium_version=pins['ChromiumVersion'], core_commit=pins['UngoogledCommit'],
                             windows_commit=pins['UngoogledWindowsCommit'])
-    policy = json.loads(owned(repo, 'build/ungoogled158-base.json').read_bytes())
+    expected_runtime['restore_pruned_resources'] = port['restore_pruned_resources']
+    policy = json.loads(owned(repo, 'build/ungoogled159-base.json').read_bytes())
     if (runtime != expected_runtime or policy['skip_patches'] != {'core': [], 'windows': []}
             or policy['use_chromium_files'] or policy['preserve_resources'] or policy['preserve_pruned_sources']
-            or [policy['layers'][k]['patch_count'] for k in ('core', 'windows')] != [110, 25]):
-        raise ValueError('The full 157 feature contract and complete ungoogled layers must be retained')
+            or [policy['layers'][k]['patch_count'] for k in ('core', 'windows')] != [107, 25]):
+        raise ValueError('The full 158 feature contract and complete ungoogled layers must be retained')
     expected_patches = [{k: group[k] for k in ('path', 'sha256', 'files')} for group in port['groups']]
     adaptations = data.get('build_adaptations', {})
-    donor_raw = owned(repo, 'build/checkpoint-sources/ungoogled158-donor-manifest.json').read_bytes()
+    donor_raw = owned(repo, 'build/lite-windows158.json').read_bytes()
     donor = json.loads(donor_raw)
-    if (adaptations.get('donor_commit') != '02cb882b4924768730ebb7a17d333375ddfda69d'
+    if (adaptations.get('donor_commit') != '3716652de7c651cea1309a62ea646145d20471f8'
             or adaptations.get('donor_manifest_sha256') != digest(donor_raw)
             or adaptations.get('source_paths') != ['build/toolchain/win/midl.py']
             or data['patches'][:-1] != expected_patches
-            or data['patches'][-1]['path'] != 'patches/lite-windows158-build/01-windows-midl.patch'
+            or data['patches'][-1]['path'] != 'patches/lite-windows159-build/01-windows-midl.patch'
             or data['patches'][-1]['files'] != adaptations['source_paths']):
-        raise ValueError('The complete feature port or exact 158 build adaptation changed')
+        raise ValueError('The complete feature port or exact 159 build adaptation changed')
     declared = {row['path']: row for row in data['source_files']}
     for row in port['sourceFiles']:
         if declared.get(row['path']) != {'path': row['path'], 'before_sha256': row['before'], 'after_sha256': row['after']}:
-            raise ValueError('A reviewed 157 feature changed during build wiring: ' + row['path'])
+            raise ValueError('A reviewed 158 feature changed during build wiring: ' + row['path'])
     port_names = {row['path'] for row in port['sourceFiles']}
     for row in data['source_files']:
         if row['path'] not in port_names | set(adaptations['source_paths']) and row['before_sha256'] != row['after_sha256']:
@@ -81,7 +82,7 @@ def load(repo: Path):
     paths, targets = set(), set()
     for entry in data['patches']:
         name = entry['path']
-        if (not re.fullmatch(r'patches/lite-windows(?:157|158|158-complete|158-build)/[0-9]{2}-[a-z0-9-]+\.patch', name)
+        if (not re.fullmatch(r'patches/lite-windows(?:157|158|158-complete|159-complete|159-build)/[0-9]{2}-[a-z0-9-]+\.patch', name)
                 or name in paths or not entry['files']):
             raise ValueError('Invalid or duplicate product patch')
         paths.add(name)
@@ -105,9 +106,9 @@ def load(repo: Path):
                 or country.get('trusted_key') != 'build/font-catalog-key.json'
                 or country.get('trusted_key_sha256') != digest(owned(repo, country['trusted_key']).read_bytes())):
             raise ValueError('External font catalog trust anchor differs from the pinned product contract')
-    actual_build = {p.relative_to(repo).as_posix() for p in owned(repo, 'patches/lite-windows158-build').glob('*.patch')}
-    if actual_build != {'patches/lite-windows158-build/01-windows-midl.patch'}:
-        raise ValueError('Unexpected Windows 158 build patch inventory')
+    actual_build = {p.relative_to(repo).as_posix() for p in owned(repo, 'patches/lite-windows159-build').glob('*.patch')}
+    if actual_build != {'patches/lite-windows159-build/01-windows-midl.patch'}:
+        raise ValueError('Unexpected Windows 159 build patch inventory')
     seen = set()
     for row in data['source_files']:
         owned(repo, row['path'])  # Validate paths even when not present in the repo.
@@ -150,12 +151,13 @@ def input_hashes(repo):
     data = load(repo)
     names = {MANIFEST, 'CHROMIUM_WINDOWS_VERSION', 'UNGOOGLED_WINDOWS_VERSION',
              'build/ungoogled-revisions.psd1', 'build/args.windows.gn', 'build/args.security.gn',
-             'build/ungoogled158-base.json', 'build/windows158-product-port.json',
+             'build/ungoogled159-base.json', 'build/windows159-product-port.json',
              'build/windows158-browser-feature-port.json', 'build/lite-windows157.json',
-             'build/checkpoint-sources/ungoogled158-donor-manifest.json',
-             'tools/verify_windows158_product_port.py', 'tools/verify_browser_feature_port.py',
-             'tools/verify_browser_services158.py', 'tools/chromium158_base.py',
-             'tools/archive_windows_files.py', 'tools/restoration_rules.py', 'build/chromium158-source.ini',
+             'build/windows158-product-port.json', 'tools/verify_browser_services158.py',
+             'build/lite-windows158.json',
+             'tools/verify_windows159_product_port.py', 'tools/verify_browser_feature_port.py',
+             'tools/verify_browser_services159.py', 'tools/chromium159_base.py',
+             'tools/archive_windows_files.py', 'tools/restoration_rules.py', 'build/chromium159-source.ini',
              'build/windows/build-crubit.ps1', 'build/windows/prep_rust_toolchain.py',
              'build/windows/prepare-ungoogled.ps1', 'tools/patch_selection.py',
              'build/windows/package-win.ps1',
@@ -202,6 +204,8 @@ def input_hashes(repo):
     names.update(row['path'] for row in data['patches'])
     release = json.loads(owned(repo, 'build/lite-windows157.json').read_bytes())
     names.update(row['path'] for row in release['patches'])
+    parent = json.loads(owned(repo, 'build/lite-windows158.json').read_bytes())
+    names.update(row['path'] for row in parent['patches'])
     features = json.loads(owned(repo, 'build/windows158-browser-feature-port.json').read_bytes())
     names.update(group['path'] for group in features['groups'])
     names.add(features['featureConnections']['path'])

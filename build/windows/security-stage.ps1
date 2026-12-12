@@ -21,7 +21,7 @@ $restore = 'C:\security-restore'
 $upstreamCache = 'C:\security-upstream'
 $statePath = Join-Path $evidence 'stage-state.json'
 $preflight = Join-Path $evidence 'checkpoint-preflight.json'
-$version = '158.0.8127.36'
+$version = '159.0.8154.58'
 $utf8 = [Text.UTF8Encoding]::new($false)
 $seven = (Get-Command 7z.exe -ErrorAction Stop).Source
 $python = (Get-Command python.exe -ErrorAction Stop).Source
@@ -48,7 +48,7 @@ function Checked([scriptblock]$Command) {
 function Select-WindowsRustCompiler(
   [string]$SourceRoot,
   [string]$WindowsSha256 = 'd95b555f69bdd5e4e65be8dea8354a32881908b10a3d4e8744049453a96b859c',
-  [string]$LinuxSha256 = '5774dc62fa6c73adbfd3778107cfc25284486822f904782bb68ca9887e8f936c'
+  [string]$LinuxSha256 = '8cc6609131114d5dc33834ddd6d48f86a4954e43d835cfc05c9a057e791bcd6c'
 ) {
   $toolchain = Join-Path $SourceRoot 'third_party\rust-toolchain'
   $native = Join-Path $toolchain 'bin\rustc.exe'
@@ -57,7 +57,7 @@ function Select-WindowsRustCompiler(
   foreach ($path in @($native,$shadow,$stored)) { Assert-Plain $path }
 
   # These are the driver bytes from the pinned Windows Rust package and the
-  # original Chromium 158 source archive. Windows CreateProcess tries a bare
+  # original Chromium 159 source archive. Windows CreateProcess tries a bare
   # filename before appending .exe when Chromium's stdlib action starts rustc.
   $windowsHash = (Get-FileHash -LiteralPath $native -Algorithm SHA256).Hash.ToLowerInvariant()
   if ($windowsHash -cne $WindowsSha256) {
@@ -456,8 +456,8 @@ function Invoke-SecurityPhase([string]$CurrentPhase) {
     'Acquire' {
       $pins = & "$PSScriptRoot\read-platform-pins.ps1" -Repo $repo
       if ($pins.ChromiumVersion -cne $version -or
-          $pins.UngoogledCommit -cne '76f39e0fead37326b9ba0440831336b198a17246' -or
-          $pins.UngoogledWindowsCommit -cne '76a692e3e39e1456e4691e7d9de28d32de1cdd87') { throw 'Security lane target pins differ' }
+          $pins.UngoogledCommit -cne 'a0d83e70ad876025e7727266318c9e8d23b98a3b' -or
+          $pins.UngoogledWindowsCommit -cne 'c1ce31f871301152b3f3bd7b298fbdd1bcc03add') { throw 'Security lane target pins differ' }
       if (Test-Path -LiteralPath $work) { throw 'Acquisition requires a fresh runner work path' }
       if ($Operation -in @('resume','upgrade')) {
         if (-not $SourceRun) { throw 'Checkpoint acquisition requires a numeric donor run' }
@@ -660,14 +660,14 @@ function Invoke-SecurityPhase([string]$CurrentPhase) {
         '--browser',(Join-Path $bundle 'chrome.exe'),'--source-record',(Join-Path $evidence 'build-inputs.json'),'--report',(Join-Path $evidence 'security-runtime.json'))}
       @{label='accept-security-runtime';depends=@('security-runtime');command=@($python,'-B','-X','utf8',(Join-Path $repo 'tools\verify_google_services_candidate.py'),
         '--security-tests-json',(Join-Path $evidence 'security-runtime.json'),'--source-record',(Join-Path $evidence 'build-inputs.json'),
-        '--bundle',$bundle,'--build-variant','fingerprint-modes-win158')}
+        '--bundle',$bundle,'--build-variant','fingerprint-modes-win159')}
       @{label='google-runtime';command=@($python,'-B','-X','utf8',(Join-Path $repo 'tools\verify_google_services_runtime.py'),'--browser',(Join-Path $bundle 'chrome.exe'),'--report',(Join-Path $evidence 'google-services-runtime.json'))}
       @{label='fingerprint-runtime';command=@($pwsh,'-NoProfile','-File',"$PSScriptRoot\verify-fingerprint-modes.ps1",'-Out',$out,'-Bundle',$bundle,'-Report',(Join-Path $evidence 'fingerprint-modes-validation.json'))}
       @{label='accept-native-passkey';depends=@('native-passkey');command=@($python,'-B','-X','utf8',(Join-Path $repo 'tools\native_compiled_evidence.py'),
         '--summary',(Join-Path $evidence 'native-passkey-unittests.json'),'--launcher',(Join-Path $evidence 'native-passkey-launcher.json'),
         '--build-record',(Join-Path $bundle 'google-services-build.json'),'--kind','passkey')}
       @{label='accept-fingerprint';depends=@('fingerprint-runtime');command=@($python,'-B','-X','utf8',(Join-Path $repo 'tools\verify_google_services_candidate.py'),
-        '--fingerprint-tests-json',(Join-Path $evidence 'fingerprint-modes-validation.json'),'--bundle',$bundle,'--build-variant','fingerprint-modes-win158')}
+        '--fingerprint-tests-json',(Join-Path $evidence 'fingerprint-modes-validation.json'),'--bundle',$bundle,'--build-variant','fingerprint-modes-win159')}
       )
       Invoke-VerificationPlan $checks
     }

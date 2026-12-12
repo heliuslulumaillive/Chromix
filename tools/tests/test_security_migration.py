@@ -1,4 +1,4 @@
-"""Reviewed same-156 payload migration is explicit and content-bound."""
+"""Reviewed same-159 payload migration is explicit and content-bound."""
 import copy
 import hashlib
 import io
@@ -38,7 +38,7 @@ class MigrationTests(unittest.TestCase):
         (history / (self.old + '.patch')).write_bytes(b'old patch')
         (history.parent / '0001-restore-google-services.patch').write_bytes(b'new patch')
         self.write_policy()
-        self.receipt = {'variant': 'google-services-self-use', 'build_variant': 'fingerprint-modes-win158',
+        self.receipt = {'variant': 'google-services-self-use', 'build_variant': 'fingerprint-modes-win159',
                         'chromium_version': m.VERSION, 'patch_sha256': self.old,
                         'preparation_sha256': 'd' * 64}
         (self.work / 'google-services-source.json').write_text(json.dumps(self.receipt))
@@ -69,7 +69,8 @@ class MigrationTests(unittest.TestCase):
 
     def test_unregistered_source_recipe_or_version_is_rejected(self):
         for key, value in [('recipe_sha256', '1' * 64), ('source_commit', '1' * 40),
-                           ('chromium_version', '155.0.8059.39'), ('arch', 'arm64')]:
+                           ('chromium_version', '155.0.8059.39'), ('chromium_version', '158.0.8127.36'),
+                           ('arch', 'arm64')]:
             manifest = copy.deepcopy(self.manifest)
             manifest[key] = value
             with self.subTest(key=key), self.assertRaises(ValueError):
@@ -82,7 +83,7 @@ class MigrationTests(unittest.TestCase):
             m.registered_rule(self.repo, self.manifest)
 
     def test_same_product_stack_can_migrate_recipe_without_fake_patch_history(self):
-        kind = 'lite-windows158-product'
+        kind = 'lite-windows159-product'
         self.rule.update(source_patch_kind=kind, target_patch_kind=kind,
                          source_aggregate_sha256=self.new)
         self.write_policy()
@@ -100,7 +101,7 @@ class MigrationTests(unittest.TestCase):
             m.registered_rule(self.repo, self.manifest)
 
     def test_identical_source_stack_still_requires_its_explicit_donor_stage(self):
-        self.rule.update(source_patch_kind='lite-windows158-product',target_patch_kind='lite-windows158-product',
+        self.rule.update(source_patch_kind='lite-windows159-product',target_patch_kind='lite-windows159-product',
                          source_aggregate_sha256=self.new,source_run='123',source_stage=1)
         self.write_policy()
         donor=dict(self.manifest,run_id='123',stage=1)
@@ -175,18 +176,25 @@ class RegisteredCheckoutTest(unittest.TestCase):
 
     def test_current_checkout_matches_the_explicit_transition(self):
         root = Path(__file__).resolve().parents[2]
-        rules = json.loads((root / m.POLICY).read_text(encoding='utf-8'))['migrations']
+        all_rules = json.loads((root / m.POLICY).read_text(encoding='utf-8'))['migrations']
         # Historical edges keep their reviewed target. Only explicitly reviewed
         # edges to this payload are executable; do not silently retarget donors.
-        rules = [rule for rule in rules if rule['target_recipe_sha256'] == m.recipe(root)]
+        current = m.recipe(root)
+        rules = [rule for rule in all_rules if rule['target_recipe_sha256'] == current]
         if not rules:
-            # A new Chromium identity starts from its exact authenticated upstream
-            # snapshot. Existing same-version edits still require reviewed edges;
-            # a 156 edge must never be relabeled to authorize a 157 checkpoint.
+            # A new major release uses its pinned Chromium source archive followed by
+            # both reviewed ungoogled layers. No checkpoint from a previous major applies.
+            from tools.chromium159_base import source_policy
             from tools.fetch_upstream_cache import load_manifest
             pin, _ = load_manifest('windows', 'x64', root=root)
-            all_rules = json.loads((root / m.POLICY).read_text(encoding='utf-8'))['migrations']
             self.assertEqual(pin['chromium_version'], m.VERSION)
+            self.assertEqual(pin['ungoogled_commit'], m.CORE)
+            self.assertEqual(pin['head_sha'], m.WINDOWS)
+            policy, downloads = source_policy(root)
+            self.assertEqual(policy['chromium_version'], m.VERSION)
+            self.assertEqual(policy['layers']['core']['commit'], m.CORE)
+            self.assertEqual(policy['layers']['windows']['commit'], m.WINDOWS)
+            self.assertEqual(downloads['chromium']['sha256'], policy['original_source_archive_sha256'])
             self.assertNotIn(m.VERSION, {rule['chromium_version'] for rule in all_rules})
             for rule in all_rules:
                 donor = {**c.IDENTITY, 'source_commit': rule['source_commit'],
@@ -201,7 +209,7 @@ class RegisteredCheckoutTest(unittest.TestCase):
                 if 'source_run' in rule or rule.get('product_source_updates'):
                     donor.update(run_id=rule['source_run'], stage=rule['source_stage'])
                 self.assertEqual(m.registered_rule(root, donor)['id'], rule['id'])
-                profile = 'lite' if rule.get('target_patch_kind') == 'lite-windows158-product' else 'legacy'
+                profile = 'lite' if rule.get('target_patch_kind') == 'lite-windows159-product' else 'legacy'
                 self.assertEqual(rule['target_preparation_sha256'], preparation.recipe_identity(root, profile=profile)[0])
 
 

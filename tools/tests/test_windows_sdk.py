@@ -316,7 +316,7 @@ Write-Output "SDK_ROOT=$env:WINDOWSSDKDIR"
                 self.calls.unlink()
 
     def test_unknown_version_and_invalid_arch_fail_before_download(self):
-        for version in ('158.0.1.0', '151.0.1.0', '153', 'invalid'):
+        for version in ('159.0.1.0', '158.0.1.0', '151.0.1.0', '153', 'invalid'):
             self.assert_failure(self.invoke(True, CHROMIUM=version), 'Chromium')
         self.assert_failure(self.invoke(True, ARCH='x86'), 'ValidateSet')
         self.assertEqual(self.events(), [])

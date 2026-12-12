@@ -38,6 +38,22 @@ class NativeEnvironmentControlSourceTests(unittest.TestCase):
     def test_permission_query_cannot_revert_to_only_persistent_site_settings(self):
         self.mutate(gate.TARGETS[3], '? "shardx-block-microphone" : "shardx-block-camera"', '? "retired-microphone" : "retired-camera"')
 
+    def test_capture_overload_must_delegate_to_the_checked_handler(self):
+        name = gate.TARGETS[4]
+        source = self.files[name]
+        delegate = '''
+void MediaCaptureDevicesDispatcher::ProcessMediaAccessRequest(
+    content::WebContents* web_contents, const content::MediaStreamRequest& request,
+    content::MediaResponseCallback callback) {
+  ProcessMediaAccessRequest(web_contents, request, std::move(callback),
+                            /*extension=*/nullptr);
+}
+'''
+        path = self.root / name
+        path.write_text(source + delegate, encoding='utf-8')
+        gate.verify(self.root)
+        self.mutate(name, '/*extension=*/nullptr', 'untrusted_extension')
+
     def test_actual_capture_must_still_deny_after_a_stored_grant(self):
         self.mutate(gate.TARGETS[4], 'if (IsShardXCaptureBlocked(request.audio_type) ||', 'if (false && IsShardXCaptureBlocked(request.audio_type) ||')
 

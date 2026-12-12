@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "chromium_version": "159.0.8154.58",
+  "chromium_commit": "dddaafb376caed960222ec039fe068737c3bb2db",
+  "original_source_archive_sha256": "1d437b9d91bb37dc6fb8b26ceada200d632f9b97df8b58d4227e69609b943d2b",
+  "layers": {
+    "core": {
+      "commit": "a0d83e70ad876025e7727266318c9e8d23b98a3b",
+      "patch_count": 107,
+      "patch_list_sha256": "7211b4fdadc87cb009b3c1f00ceb27b4f77483485a553a1901f3523c114ac1ef",
+      "pruning_sha256": "8323fed5adca5fc91c58c717673d01f49b75461276e8a2e45db16e6142f12c57"
+    },
+    "windows": {
+      "commit": "c1ce31f871301152b3f3bd7b298fbdd1bcc03add",
+      "patch_count": 25,
+      "patch_list_sha256": "839f5ee0fe8d0031b7609347f3918afc656c55b5a6b572d69a165250c22d3c4e",
+      "pruning_sha256": "8323fed5adca5fc91c58c717673d01f49b75461276e8a2e45db16e6142f12c57"
+    }
+  },
+  "skip_patches": {
+    "core": [],
+    "windows": []
+  },
+  "use_chromium_files": [],
+  "preserve_resources": {},
+  "preserve_pruned_sources": {}
+}
