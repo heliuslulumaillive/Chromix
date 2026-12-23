@@ -98,6 +98,16 @@ class ProductTests(unittest.TestCase):
         with mock.patch.object(stack, 'input_hashes', return_value={'selected.patch': '0' * 64}):
             self.assertNotEqual(security_build_record.recipe(ROOT), before)
 
+    def test_source_replay_rejects_a_stale_metagen_pin_even_with_matching_deps_digest(self):
+        raw = b"vars = {'v8_revision': 'f2f87d7723b08e31fde6cca9148937ce907309cf'}"
+        manifest = {'runtime': {'chromium_version': '159.0.8154.112'},
+                    'source_files': [{'path': 'DEPS', 'after_sha256': hashlib.sha256(raw).hexdigest()}]}
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(stack, 'load', return_value=manifest):
+            src = Path(tmp)
+            (src / 'DEPS').write_bytes(raw)
+            with self.assertRaisesRegex(ValueError, 'exact DEPS V8 revision'):
+                stack.verify_source(ROOT, src)
+
     def test_final_source_drift_and_missing_files_rejected(self):
         raw = b'accepted source\n'
         manifest = {'source_files': [{'path': 'a.cc', 'after_sha256': hashlib.sha256(raw).hexdigest()}]}

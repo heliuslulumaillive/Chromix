@@ -230,7 +230,16 @@ def verify_source(repo, src, *, inverse_rules=(), phase='final'):
     Accept either raw or domain-substituted comments in donor trees, but never
     unrelated source edits. The preparation step restores executable domains.
     """
-    return _verify_manifest_source(load(repo), src, inverse_rules=inverse_rules, phase=phase)
+    data = load(repo)
+    paths = _verify_manifest_source(data, src, inverse_rules=inverse_rules, phase=phase)
+    # Cross-check the reviewed DEPS bytes against the metagen tool before GN.
+    if 'DEPS' in paths:
+        try:
+            from .install_windows_metagen_bindings import verify_v8_revision
+        except ImportError:
+            from install_windows_metagen_bindings import verify_v8_revision
+        verify_v8_revision(src, data['runtime']['chromium_version'])
+    return paths
 
 
 def _verify_manifest_source(data, src, *, inverse_rules=(), phase='final'):

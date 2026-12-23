@@ -1612,6 +1612,25 @@
         }
       ],
       "scope": "Restore complete release GPU startup and custom-screen behavior in mixed browser files; preserve all 12 release screen regressions and the 158 tests. Only five source files differ from the retained failed-build checkpoint. No object or acceptance identity is inherited."
+    },
+    {
+      "id": "lite159112-metagen-v8-deps",
+      "chromium_version": "159.0.8154.112",
+      "core_commit": "f14b2da7fafc8546ae2b303fcbb5df360ecb04a3",
+      "windows_commit": "605b889833622c8886334b148c7719ddaef1b856",
+      "arch": "x64",
+      "source_commit": "c425a4c6131237cab161cb5b06fc9d890f5bbea9",
+      "source_run": "51240255674",
+      "source_stage": 1,
+      "source_recipe_sha256": "84442767e7d018dfe1f31b49c87af4f37c6a6544b78782d18a59f80d308abca1",
+      "source_preparation_sha256": "84442767e7d018dfe1f31b49c87af4f37c6a6544b78782d18a59f80d308abca1",
+      "source_aggregate_sha256": "8899fc9315a0aecd1f6753fc6c2571f30d84b5569e33ac8e17c6b05ef37fae0d",
+      "source_patch_kind": "lite-windows159-product",
+      "target_recipe_sha256": "5778d9ab850ebb0b7f3a426d2bab5cc57639758be11b5b94ae9e8147308d6825",
+      "target_preparation_sha256": "5778d9ab850ebb0b7f3a426d2bab5cc57639758be11b5b94ae9e8147308d6825",
+      "target_aggregate_sha256": "8899fc9315a0aecd1f6753fc6c2571f30d84b5569e33ac8e17c6b05ef37fae0d",
+      "target_patch_kind": "lite-windows159-product",
+      "scope": "Correct the Windows metagen V8 revision for Chromium 159.0.8154.112 and check it during source verification. Reuse only the stage 1 source checkpoint with unchanged product patches and GN inputs. No runtime acceptance is inherited."
     }
   ]
 }

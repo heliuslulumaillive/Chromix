@@ -82,7 +82,7 @@ MAX_FILE = 1024 * 1024
 PINS = {
     "154.0.8037.97": None,
     CHROMIUM_VERSION: {"v8_revision": V8_REVISION, "target_cpus": ("x64", "arm64")},
-    "159.0.8154.112": {"v8_revision": "f2f87d7723b08e31fde6cca9148937ce907309cf", "target_cpus": ("x64",)},
+    "159.0.8154.112": {"v8_revision": "ac27cdef9f6b34eb0df0842974001cc4fcca4dbc", "target_cpus": ("x64",)},
     "158.0.8127.36": {"v8_revision": "b601a2347f005e8bfadd32f285df97ffba5cf1bd", "target_cpus": ("x64",)},
     "157.0.8103.78": {"v8_revision": "307108153d1e35e6e74528ee55f97b0cd59bf182",
                       "target_cpus": ("x64",)},
@@ -435,6 +435,12 @@ def configure(src: Path, out: Path, version: str) -> dict:
     return {"status": "rebased", "library": str(library)}
 
 
+def verify_v8_revision(src: Path, version: str) -> None:
+    deps = (src / "DEPS").read_text(encoding="utf-8")
+    if re.findall(r"['\"]v8_revision['\"]\s*:\s*['\"]([0-9a-f]{40})['\"]", deps) != [PINS[version]["v8_revision"]]:
+        raise ValueError("unexpected exact DEPS V8 revision")
+
+
 def install(src: Path, out: Path, ninja: Path, version: str, *, download: bool) -> dict:
     src, out = src.resolve(), out.resolve()
     arch = source_contract(src, out, version)
@@ -442,9 +448,7 @@ def install(src: Path, out: Path, ninja: Path, version: str, *, download: bool) 
         return {"status": "not_required", "chromium_version": version}
     if not (src / "v8/tools/metagen/metagen.py").exists():
         raise ValueError("expected V8 metagen source is missing")
-    deps = (src / "DEPS").read_text(encoding="utf-8")
-    if re.findall(r"['\"]v8_revision['\"]\s*:\s*['\"]([0-9a-f]{40})['\"]", deps) != [PINS[version]["v8_revision"]]:
-        raise ValueError("unexpected exact DEPS V8 revision")
+    verify_v8_revision(src, version)
     commands = subprocess.run([str(ninja), "-C", str(out), "-t", "commands", TARGET],
                               check=True, text=True, capture_output=True, timeout=120).stdout
     contract = action_contract(commands, out)
