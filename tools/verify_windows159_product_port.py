@@ -63,7 +63,7 @@ def load(repo: Path) -> dict:
     payload = {k: v for k, v in manifest.items() if k != 'manifestSha256'}
     if (manifest.get('schemaVersion') != 1 or manifest.get('kind') != 'ungoogled-windows159-source-port'
             or manifest.get('manifestSha256') != digest(json.dumps(payload, sort_keys=True, separators=(',', ':')).encode())
-            or manifest.get('chromiumVersion') != '159.0.8154.58'
+            or manifest.get('chromiumVersion') != '159.0.8154.112'
             or any(manifest.get(k) is not False for k in ('compiled', 'runtimeAccepted', 'installed'))):
         raise ValueError('Invalid source-only 159 manifest')
     pins = load_pins(repo, 'windows')
@@ -204,6 +204,8 @@ def load(repo: Path) -> dict:
 
 
 def verify_rendering_adaptations(src: Path) -> list[str]:
+    inspector = 'third_party/blink/renderer/core/inspector/inspector_css_agent.cc'
+    require(read(src, inspector), ['Digestor digest(HashAlgorithm::kSha256);'], inspector)
     canvas = 'third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d'
     header = read(src, canvas + '.h')
     require(header, ['void ResetInternal() override;', 'UxrCanvasInputs() const override;'], canvas + '.h')
@@ -228,7 +230,7 @@ def verify_rendering_adaptations(src: Path) -> list[str]:
     require(read(src, webgl), [
         '#include "third_party/blink/renderer/platform/scheduler/public/thread_scheduler.h"',
         '#include "third_party/blink/renderer/platform/weborigin/security_origin.h"'], webgl)
-    return [canvas + '.h', canvas + '.cc', audio, handler, webgl]
+    return [inspector, canvas + '.h', canvas + '.cc', audio, handler, webgl]
 
 
 def verify_release_custom_symbols(src: Path, repo: Path) -> list[str]:
@@ -276,6 +278,8 @@ def verify_source_checks(src: Path, repo: Path | None = None) -> dict:
 def verify_negative_controls(src: Path) -> list[str]:
     prefix = 'third_party/blink/renderer/modules/'
     cases = [
+        ('obsolete-font-digest-enum', 'third_party/blink/renderer/core/inspector/inspector_css_agent.cc',
+         'Digestor digest(HashAlgorithm::kSha256);', 'Digestor digest(kHashAlgorithmSha256);'),
         ('popup-sizing-signature', 'third_party/blink/renderer/core/frame/web_frame_widget_impl.cc',
          'bool WebFrameWidgetImpl::ApplyVisualPropertiesSizing(',
          'void WebFrameWidgetImpl::ApplyVisualPropertiesSizing('),

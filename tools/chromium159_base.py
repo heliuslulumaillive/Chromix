@@ -43,7 +43,7 @@ def source_policy(repo):
     if digest(owned(repo, POLICY).read_bytes()) != config['chromium_base_sha256']:
         raise ValueError('Original Chromium source policy differs from the product manifest')
     version = policy['chromium_version']
-    if version != '159.0.8154.58' or config['runtime']['chromium_version'] != version:
+    if version != '159.0.8154.112' or config['runtime']['chromium_version'] != version:
         raise ValueError('Incorrect native source version')
     download = configparser.ConfigParser(interpolation=None)
     download.read(owned(repo, ARCHIVE), encoding='utf-8')

@@ -21,7 +21,7 @@ $restore = 'C:\security-restore'
 $upstreamCache = 'C:\security-upstream'
 $statePath = Join-Path $evidence 'stage-state.json'
 $preflight = Join-Path $evidence 'checkpoint-preflight.json'
-$version = '159.0.8154.58'
+$version = '159.0.8154.112'
 $utf8 = [Text.UTF8Encoding]::new($false)
 $seven = (Get-Command 7z.exe -ErrorAction Stop).Source
 $python = (Get-Command python.exe -ErrorAction Stop).Source
@@ -456,8 +456,8 @@ function Invoke-SecurityPhase([string]$CurrentPhase) {
     'Acquire' {
       $pins = & "$PSScriptRoot\read-platform-pins.ps1" -Repo $repo
       if ($pins.ChromiumVersion -cne $version -or
-          $pins.UngoogledCommit -cne 'a0d83e70ad876025e7727266318c9e8d23b98a3b' -or
-          $pins.UngoogledWindowsCommit -cne 'c1ce31f871301152b3f3bd7b298fbdd1bcc03add') { throw 'Security lane target pins differ' }
+          $pins.UngoogledCommit -cne 'f14b2da7fafc8546ae2b303fcbb5df360ecb04a3' -or
+          $pins.UngoogledWindowsCommit -cne '605b889833622c8886334b148c7719ddaef1b856') { throw 'Security lane target pins differ' }
       if (Test-Path -LiteralPath $work) { throw 'Acquisition requires a fresh runner work path' }
       if ($Operation -in @('resume','upgrade')) {
         if (-not $SourceRun) { throw 'Checkpoint acquisition requires a numeric donor run' }

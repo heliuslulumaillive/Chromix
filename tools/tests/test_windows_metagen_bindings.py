@@ -106,8 +106,8 @@ class WindowsMetagenBindingsTest(unittest.TestCase):
             ninja.assert_not_called()
 
     def test159_fresh_x64_uses_exact_v8_and_offline_llvm23_bindings(self):
-        version = "159.0.8154.58"
-        self.put(self.src / "chrome/VERSION", b"MAJOR=159\nMINOR=0\nBUILD=8154\nPATCH=58\n")
+        version = "159.0.8154.112"
+        self.put(self.src / "chrome/VERSION", b"MAJOR=159\nMINOR=0\nBUILD=8154\nPATCH=112\n")
         self.put(self.src / "DEPS", b"vars = {'v8_revision': 'f2f87d7723b08e31fde6cca9148937ce907309cf'}")
         target = self.src / "third_party/llvm-libclang/bindings/python"
         args = ('target_cpu = "x64"\ntarget_os = "win"\nclang_version = "23"\n'
@@ -128,8 +128,8 @@ class WindowsMetagenBindingsTest(unittest.TestCase):
         self.assertEqual((self.out / "args.gn").read_bytes(), args.encode())
 
     def test159_refuses_old_v8_and_unreviewed_architecture_before_ninja(self):
-        version = "159.0.8154.58"
-        self.put(self.src / "chrome/VERSION", b"MAJOR=159\nMINOR=0\nBUILD=8154\nPATCH=58\n")
+        version = "159.0.8154.112"
+        self.put(self.src / "chrome/VERSION", b"MAJOR=159\nMINOR=0\nBUILD=8154\nPATCH=112\n")
         self.put(self.src / "DEPS", b"vars = {'v8_revision': 'b601a2347f005e8bfadd32f285df97ffba5cf1bd'}")
         with mock.patch.object(bindings.subprocess, "run") as ninja:
             with self.assertRaisesRegex(ValueError, "exact DEPS V8 revision"):

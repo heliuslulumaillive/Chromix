@@ -32,7 +32,7 @@ SUPPORTED_FINGERPRINT_BUILDS = {
     '157.0.8103.38': 'fingerprint-modes-win157',
     '157.0.8103.78': 'fingerprint-modes-win157',
     '158.0.8127.36': 'fingerprint-modes-win158',
-    '159.0.8154.58': 'fingerprint-modes-win159',
+    '159.0.8154.112': 'fingerprint-modes-win159',
 }
 
 
@@ -198,7 +198,7 @@ def recipe_identity(repo: Path, *, profile='legacy'):
 
 
 def verify_prepared_sources(src: Path, repo: Path, config: dict, *, product=False, **source_checks):
-    if product and config.get('chromium_version') == '159.0.8154.58':
+    if product and config.get('chromium_version') == '159.0.8154.112':
         try:
             from .verify_windows159_product_port import verify_source_checks
         except ImportError:

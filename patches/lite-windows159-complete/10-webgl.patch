@@ -1335,8 +1335,8 @@ diff --git a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_ba
    if (target == GL_TEXTURE_2D) {
      texture_units_[active_texture_unit_].texture2d_binding_ = texture;
    } else if (target == GL_TEXTURE_CUBE_MAP) {
-@@ -3066,6 +3251,7 @@
-     SynthesizeGLError(GL_INVALID_FRAMEBUFFER_OPERATION, "clear", reason);
+@@ -3063,6 +3248,7 @@
+   if (!ValidateFramebufferStatus("clear", framebuffer_binding_)) {
      return;
    }
 +

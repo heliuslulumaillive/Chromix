@@ -2095,7 +2095,7 @@ diff --git a/third_party/blink/renderer/core/inspector/inspector_css_agent.cc b/
 +  if (std::adjacent_find(tags.begin(), tags.end()) != tags.end()) {
 +    return String();
 +  }
-+  Digestor digest(kHashAlgorithmSha256);
++  Digestor digest(HashAlgorithm::kSha256);
 +  constexpr char kPrefix[] = "chromix-font-tables-v1";
 +  if (!digest.Update(base::as_byte_span(kPrefix))) {
 +    return String();

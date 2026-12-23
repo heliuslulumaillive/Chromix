@@ -25,7 +25,7 @@ class NativeChromiumBaseTests(unittest.TestCase):
     @unittest.skipUnless(os.name == 'nt', 'Uses the same Windows archive decoder as the runner')
     def test_full_archive_preserves_unicode_and_internal_aliases_without_linux_toolchains(self):
         sevenzip = shutil.which('7z.exe') or str(Path(os.environ['ProgramFiles']) / '7-Zip/7z.exe')
-        name = 'chromium-159.0.8154.58'
+        name = 'chromium-159.0.8154.112'
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             work = root / 'work'
@@ -37,7 +37,7 @@ class NativeChromiumBaseTests(unittest.TestCase):
             pgo = settings['win64-pgo']
             profile = b'fixture for the Windows profile'
             save(archive.parent/pgo['download_filename'], profile)
-            contents = {'chrome/VERSION':b'MAJOR=159\nMINOR=0\nBUILD=8154\nPATCH=58\n',
+            contents = {'chrome/VERSION':b'MAJOR=159\nMINOR=0\nBUILD=8154\nPATCH=112\n',
                         'chrome/build/win64.pgo.txt':(pgo['download_filename']+'\n').encode(),
                         'build/linux/sysroot_scripts/keep.py':b'keep',
                         'third_party/llvm-build-tools/keep/host.txt':b'host',
@@ -139,7 +139,7 @@ class NativeChromiumBaseTests(unittest.TestCase):
                     'pruning_sha256':native.digest(pruning)}
             raw=json.dumps(config).encode()
             save(root/native.POLICY,raw)
-            save(root/'build/lite-windows159.json',json.dumps({'runtime':{'chromium_version':'159.0.8154.58'},
+            save(root/'build/lite-windows159.json',json.dumps({'runtime':{'chromium_version':'159.0.8154.112'},
                                                               'chromium_base_sha256':native.digest(raw)}).encode())
             shutil.copy2(ROOT/native.ARCHIVE, root/native.ARCHIVE)
             save(work/'src'/resource,b'abc')

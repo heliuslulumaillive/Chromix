@@ -38,8 +38,8 @@ def load(repo: Path):
                      ('windows_commit', 'UngoogledWindowsCommit')):
         if runtime[key] != pins[pin]:
             raise ValueError('Product manifest/platform pins differ: ' + key)
-    if runtime['chromium_version'] != '159.0.8154.58':
-        raise ValueError('This reviewed product stack is limited to Chromium 159.0.8154.58')
+    if runtime['chromium_version'] != '159.0.8154.112':
+        raise ValueError('This reviewed product stack is limited to Chromium 159.0.8154.112')
     try:
         from .verify_windows159_product_port import load as load_port
     except ImportError:

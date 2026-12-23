@@ -57,7 +57,7 @@ class ProductSourceMigrationTests(unittest.TestCase):
                 for path in self.src.rglob('*') if path.is_file()}
 
     def bind_reviewed_donor(self):
-        runtime = {'chromium_version': '159.0.8154.58', 'core_commit': 'a' * 40, 'windows_commit': 'b' * 40}
+        runtime = {'chromium_version': '159.0.8154.112', 'core_commit': 'a' * 40, 'windows_commit': 'b' * 40}
         self.product['runtime'] = runtime
         donor = {'schema_version': 1, 'kind': stack.KIND, 'arch': 'x64', 'runtime': runtime,
                  'source_files': [{'path': name, 'after_sha256': digest(raw)}

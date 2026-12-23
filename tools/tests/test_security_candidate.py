@@ -35,7 +35,7 @@ def product_receipt():
             'preparation_inputs': inputs}
 
 FP159 = 'fingerprint-modes-win159'
-V159 = '159.0.8154.58'
+V159 = '159.0.8154.112'
 
 
 def native_report():

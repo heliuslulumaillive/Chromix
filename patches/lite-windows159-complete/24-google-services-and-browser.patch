@@ -367,7 +367,7 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
  #include "components/search/ntp_features.h"
  #include "components/search_engines/search_engines_switches.h"
  #include "components/security_state/core/security_state.h"
-@@ -3151,6 +3152,8 @@
+@@ -3153,6 +3154,8 @@
    static const char* const kCommonSwitchNames[] = {
        embedder_support::kUserAgent,
        switches::kUserDataDir,  // Make logs go to the right file.
@@ -376,22 +376,6 @@ diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/ch
    };
    command_line->CopySwitchesFrom(browser_command_line, kCommonSwitchNames);
  
-@@ -5467,6 +5470,7 @@
- #endif
-     case sandbox::mojom::Sandbox::kPrintCompositor:
-     case sandbox::mojom::Sandbox::kAudio:
-+    case sandbox::mojom::Sandbox::kScreenAI:
-     case sandbox::mojom::Sandbox::kPlatformRuntime:
-     case sandbox::mojom::Sandbox::kSpeechRecognition:
-     case sandbox::mojom::Sandbox::kPdfConversion:
-@@ -5575,6 +5579,7 @@
-     case sandbox::mojom::Sandbox::kPrintBackend:
- #endif
-     case sandbox::mojom::Sandbox::kPrintCompositor:
-+    case sandbox::mojom::Sandbox::kScreenAI:
-     case sandbox::mojom::Sandbox::kAudio:
-     case sandbox::mojom::Sandbox::kOnDeviceModelExecution:
-     case sandbox::mojom::Sandbox::kSpeechRecognition:
 diff --git a/chrome/browser/chrome_content_browser_client_navigation_throttles.cc b/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
 --- a/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
 +++ b/chrome/browser/chrome_content_browser_client_navigation_throttles.cc

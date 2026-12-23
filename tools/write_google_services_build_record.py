@@ -11,7 +11,7 @@ import re
 FINGERPRINT_VERSIONS = {
     'fingerprint-modes-win155': '155.0.8059.39',
     'fingerprint-modes-win158': '158.0.8127.36',
-    'fingerprint-modes-win159': '159.0.8154.58',
+    'fingerprint-modes-win159': '159.0.8154.112',
 }
 
 

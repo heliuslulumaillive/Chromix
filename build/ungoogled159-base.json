@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
-  "chromium_version": "159.0.8154.58",
-  "chromium_commit": "dddaafb376caed960222ec039fe068737c3bb2db",
-  "original_source_archive_sha256": "1d437b9d91bb37dc6fb8b26ceada200d632f9b97df8b58d4227e69609b943d2b",
+  "chromium_version": "159.0.8154.112",
+  "chromium_commit": "320e043c27115e490236803d38a3bac84239eff5",
+  "original_source_archive_sha256": "10e4991b2c524301fa4979ac2cb9af9fc60a5e4da99050bd092e8336e35ad992",
   "layers": {
     "core": {
-      "commit": "a0d83e70ad876025e7727266318c9e8d23b98a3b",
+      "commit": "f14b2da7fafc8546ae2b303fcbb5df360ecb04a3",
       "patch_count": 107,
-      "patch_list_sha256": "7211b4fdadc87cb009b3c1f00ceb27b4f77483485a553a1901f3523c114ac1ef",
+      "patch_list_sha256": "8a38522a5302ba4b485b327a30025fdf8eb23426ded9d32e0c9b885a91d0c49a",
       "pruning_sha256": "8323fed5adca5fc91c58c717673d01f49b75461276e8a2e45db16e6142f12c57"
     },
     "windows": {
-      "commit": "c1ce31f871301152b3f3bd7b298fbdd1bcc03add",
+      "commit": "605b889833622c8886334b148c7719ddaef1b856",
       "patch_count": 25,
-      "patch_list_sha256": "839f5ee0fe8d0031b7609347f3918afc656c55b5a6b572d69a165250c22d3c4e",
+      "patch_list_sha256": "64bafd1ff35451d8d47ae7a63d6e89bf5f17e0c6f21459a6bb5abcb75388e497",
       "pruning_sha256": "8323fed5adca5fc91c58c717673d01f49b75461276e8a2e45db16e6142f12c57"
     }
   },

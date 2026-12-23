@@ -1,32 +1,27 @@
 # Windows product builds
 
-## Windows x64 candidate for 159.0.8154.58
+## Windows x64 candidate for 159.0.8154.112
 
-The 159 branch starts from the complete Windows 158 Lite release at `3716652`.
-[Platform pins](build/ungoogled-revisions.psd1) select ungoogled-chromium
-`a0d83e7` and its [Windows overlay](https://github.com/ungoogled-software/ungoogled-chromium-windows/releases/tag/159.0.8154.58-1.1)
-`c1ce31f`. The [recipe](build/lite-windows159.json) uses the full Chromium archive,
-the matching win64 PGO profile, all 107 core and 25 Windows patches, 26 Lite
-product topics and the MIDL repair. The older sections document prior builds.
+[Windows 159.0.8154.112-1.1](https://github.com/ungoogled-software/ungoogled-chromium-windows/releases/tag/159.0.8154.112-1.1)
+pins core `f14b2da` and overlay `605b889`. The [recipe](build/lite-windows159.json)
+retains the complete 158 Lite release from `3716652` through the .58 port
+`bfa63da`. It uses the full Chromium archive, matching win64 PGO profile,
+107 core patches, 25 Windows patches, 26 product topics and the MIDL repair.
 
-The [source manifest](build/windows159-product-port.json) and [path mapping](tools/verify_browser_services159.py)
-track the original product files through directory moves. Source verification
-replayed 686 paths in both directions, parsed 44 GN/GNI files with GN
-`4df39f484f1f` and rejected 11 deliberately broken inputs. The complete
-recipe covers 1,039 preimages and postimages. This is source evidence only.
-The local deployment remains on its accepted release until a separate runtime
-acceptance and release.
+[Run 49246362579](https://github.com/heliuslulumaillive/Chromix/actions/runs/49246362579)
+exposed the removed Blink hash constant in the DevTools font digest.
+The .112 patch uses `HashAlgorithm::kSha256`. The [source replay](tools/verify_windows159_product_port.py)
+also tests rejection of the obsolete form. Source verification alone does
+not qualify a runtime for installation.
 
-The first Windows x64 build uses the existing dispatch entry on the new branch.
-Never use a 158 checkpoint for a 159 build.
+The .58 checkpoints have different Chromium and ungoogled revisions.
+Start .112 fresh. Resume only a matching .112 checkpoint. Any subsequent
+recipe change requires a reviewed migration for an incremental upgrade.
 
 ```powershell
-python -B tools/plan_kernel_upgrade.py --version 159.0.8154.58
-gh workflow run security-win156.yml --repo heliuslulumaillive/Chromix --ref codex/ungoogled159-from-release158-20261212 -f operation=fresh -f retain_checkpoint=true -f max_stages=4
+python -B tools/plan_kernel_upgrade.py --version 159.0.8154.112
+gh workflow run security-win156.yml --repo heliuslulumaillive/Chromix --ref codex/ungoogled159112-20261222 -f operation=fresh -f retain_checkpoint=true -f max_stages=4
 ```
-
-Resume only a matching 159 checkpoint. Changes after the first 159 build
-require reviewed migration inputs for an incremental upgrade.
 
 ## Ungoogled 158.0.8127.36 Windows x64 source port
 

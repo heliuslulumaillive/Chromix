@@ -8,10 +8,10 @@ import os
 from pathlib import Path
 import re
 
-VERSION = '159.0.8154.58'
+VERSION = '159.0.8154.112'
 VARIANT = 'security-win159'
-CORE = 'a0d83e70ad876025e7727266318c9e8d23b98a3b'
-WINDOWS = 'c1ce31f871301152b3f3bd7b298fbdd1bcc03add'
+CORE = 'f14b2da7fafc8546ae2b303fcbb5df360ecb04a3'
+WINDOWS = '605b889833622c8886334b148c7719ddaef1b856'
 REQUIRED_FLAGS = {'safe_browsing_mode': '1', 'is_official_build': 'true',
                   'is_debug': 'false', 'is_component_build': 'false',
                   'target_cpu': '"x64"', 'target_os': '"win"'}

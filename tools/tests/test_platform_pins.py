@@ -63,8 +63,8 @@ def save(root, values):
      "025d99db1673a21992534551598b73ca79360762"),
     ("macos", "154.0.8037.97", "3e46b13825f808f0886e484d44532372655e5fe4",
      "f7ba75f94442abda7ac3ea81790c217f8636d3ba"),
-    ("windows", "159.0.8154.58", "a0d83e70ad876025e7727266318c9e8d23b98a3b",
-     "c1ce31f871301152b3f3bd7b298fbdd1bcc03add"),
+    ("windows", "159.0.8154.112", "f14b2da7fafc8546ae2b303fcbb5df360ecb04a3",
+     "605b889833622c8886334b148c7719ddaef1b856"),
 ])
 def test_checked_in_target_pins(platform, version, core, overlay):
     result = pins.load_pins(pins.ROOT, platform)
@@ -76,8 +76,8 @@ def test_checked_in_target_pins(platform, version, core, overlay):
     assert result["Ungoogled" + pins.PLATFORMS[platform] + "Version"] == version + suffix
     assert (pins.ROOT / "CHROMIUM_VERSION").read_text().strip() == LINUX_VERSION
     assert (pins.ROOT / "UNGOOGLED_VERSION").read_text().strip() == LINUX_VERSION + "-1"
-    assert (pins.ROOT / "CHROMIUM_WINDOWS_VERSION").read_text().strip() == "159.0.8154.58"
-    assert (pins.ROOT / "UNGOOGLED_WINDOWS_VERSION").read_text().strip() == "159.0.8154.58-1.1"
+    assert (pins.ROOT / "CHROMIUM_WINDOWS_VERSION").read_text().strip() == "159.0.8154.112"
+    assert (pins.ROOT / "UNGOOGLED_WINDOWS_VERSION").read_text().strip() == "159.0.8154.112-1.1"
 
 
 def test_windows_overlay_file_checks_revision_only_on_windows(tmp_path):
@@ -93,7 +93,7 @@ def test_windows_overlay_file_checks_revision_only_on_windows(tmp_path):
 
 @pytest.mark.parametrize("version,core,overlay", [
     ("158.0.8127.36", "76f39e0fead37326b9ba0440831336b198a17246", "76a692e3e39e1456e4691e7d9de28d32de1cdd87"),
-    ("159.0.8154.58", "a0d83e70ad876025e7727266318c9e8d23b98a3b", "c1ce31f871301152b3f3bd7b298fbdd1bcc03add"),
+    ("159.0.8154.112", "f14b2da7fafc8546ae2b303fcbb5df360ecb04a3", "605b889833622c8886334b148c7719ddaef1b856"),
 ])
 def test_windows_source_base_pins(version, core, overlay):
     path = pins.ROOT / "build" / f"ungoogled{version.split('.')[0]}-base.json"

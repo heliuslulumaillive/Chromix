@@ -214,10 +214,10 @@ def verify(src: Path, repo: Path, *, config=None):
     capabilities = json.loads((repo / CAPABILITIES).read_text(encoding='utf-8'))
     if (capabilities.get('schema_version') != 1 or capabilities.get('contract') != CONTRACT
             or capabilities.get('chromium_version') != config.get('chromium_version')
-            or config.get('chromium_version') not in ('156.0.8078.79', '157.0.8103.38', '157.0.8103.78', '158.0.8127.36', '159.0.8154.58')
+            or config.get('chromium_version') not in ('156.0.8078.79', '157.0.8103.38', '157.0.8103.78', '158.0.8127.36', '159.0.8154.112')
             or capabilities.get('managed_environment', {}).get('flag') != 'shardx-managed-environment'):
         raise ValueError('Native browser capability identity is invalid')
-    account_overlay = not legacy and config['chromium_version'] in ('157.0.8103.78', '158.0.8127.36', '159.0.8154.58')
+    account_overlay = not legacy and config['chromium_version'] in ('157.0.8103.78', '158.0.8127.36', '159.0.8154.112')
     if account_overlay:
         avatar = capabilities.get('windows_avatar', {})
         if (avatar.get('source') != 'native-primary-account-kSignin' or avatar.get('window_icon') is not False

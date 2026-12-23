@@ -20,7 +20,7 @@ if ($Arch -cnotin @("x64", "arm64")) { throw "Arch/CHROMIX_TARGET_ARCH must be x
 if ($Profile -eq 'lite' -and $Arch -ne 'x64') { throw 'The reviewed Lite product profile requires x64.' }
 
 $Revisions = & "$PSScriptRoot\read-platform-pins.ps1" -Repo $Repo
-$NativeLite = $Profile -ceq 'lite' -and $Revisions.ChromiumVersion -ceq '159.0.8154.58'
+$NativeLite = $Profile -ceq 'lite' -and $Revisions.ChromiumVersion -ceq '159.0.8154.112'
 $Tooling = Join-Path $Root "tooling"
 $Ungoogled = Join-Path $Tooling "ungoogled-chromium"
 $Windows = Join-Path $Tooling "ungoogled-chromium-windows"

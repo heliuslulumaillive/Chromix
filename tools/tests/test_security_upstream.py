@@ -12,16 +12,16 @@ LEGACY157_ROOT = Path(__file__).resolve().parent / 'fixtures/windows157-upstream
 
 class Windows159CacheBoundaryTests(unittest.TestCase):
     def test_current159_pins_the_reviewed_windows_artifact(self):
-        pin, _ = cache.load_manifest('windows', 'x64', 48379224870)
-        self.assertEqual(pin['chromium_version'], '159.0.8154.58')
-        self.assertEqual(pin['ungoogled_commit'], 'a0d83e70ad876025e7727266318c9e8d23b98a3b')
-        self.assertEqual(pin['head_sha'], 'c1ce31f871301152b3f3bd7b298fbdd1bcc03add')
-        self.assertEqual(pin['artifact']['id'], 16540159421)
-        self.assertEqual(pin['artifact']['size_in_bytes'], 16622150186)
-        self.assertEqual(pin['artifact']['digest'], 'sha256:067dfc279296a8fe0e2bddf558f24cb67a0303373574d993ced690bbb5e62bba')
+        pin, _ = cache.load_manifest('windows', 'x64', 50365783134)
+        self.assertEqual(pin['chromium_version'], '159.0.8154.112')
+        self.assertEqual(pin['ungoogled_commit'], 'f14b2da7fafc8546ae2b303fcbb5df360ecb04a3')
+        self.assertEqual(pin['head_sha'], '605b889833622c8886334b148c7719ddaef1b856')
+        self.assertEqual(pin['artifact']['id'], 17333946776)
+        self.assertEqual(pin['artifact']['size_in_bytes'], 16440001144)
+        self.assertEqual(pin['artifact']['digest'], 'sha256:83d59f51039a3e3a3dda4f5726bc0adda8c5c30edc8c0ffd68c9ca7db6f20bd3')
 
     def test_current159_cannot_adopt_previous_upstream_snapshots(self):
-        for run in (43476895250, 45982157458):
+        for run in (43476895250, 45982157458, 48379224870):
             with self.subTest(run=run), self.assertRaisesRegex(cache.CacheMiss, 'run_id_mismatch'):
                 cache.load_manifest('windows', 'x64', run)
 

@@ -65,7 +65,7 @@ class ProductTests(unittest.TestCase):
         self.assertEqual(manifest['legacy_equivalence']['result'], 'ported-to-reviewed-ungoogled159-source')
         self.assertEqual(manifest['legacy_equivalence']['baseline_version'], '158.0.8127.36')
         self.assertIs(manifest['legacy_equivalence']['cross_version_byte_equivalence_claimed'], False)
-        self.assertEqual(manifest['runtime']['chromium_version'], '159.0.8154.58')
+        self.assertEqual(manifest['runtime']['chromium_version'], '159.0.8154.112')
         self.assertEqual(manifest['upstream_port']['source_commit'], '3716652de7c651cea1309a62ea646145d20471f8')
         self.assertEqual([Path(row['path']).name for row in manifest['patches'][-3:-1]],
                          ['25-signin-failure-recovery.patch', '26-history-sync-default.patch'])
@@ -113,7 +113,7 @@ class ProductTests(unittest.TestCase):
 
     def test_unknown_version_cannot_reuse_product_stack(self):
         with mock.patch.object(stack, 'load_pins', return_value={'ChromiumVersion': '157.0.0.1',
-                'UngoogledWindowsVersion': '159.0.8154.58-1.1', 'UngoogledCommit': '0' * 40,
+                'UngoogledWindowsVersion': '159.0.8154.112-1.1', 'UngoogledCommit': '0' * 40,
                 'UngoogledWindowsCommit': '0' * 40}):
             with self.assertRaises(ValueError):
                 stack.load(ROOT)
@@ -152,7 +152,7 @@ class ProductTests(unittest.TestCase):
             src, core = root / 'src', root / 'core'
             (src / 'chrome').mkdir(parents=True)
             core.mkdir()
-            (core / 'chromium_version.txt').write_text('159.0.8154.58\n')
+            (core / 'chromium_version.txt').write_text('159.0.8154.112\n')
             (src / 'chrome/VERSION').write_text('MAJOR=157\nMINOR=0\nBUILD=8078\nPATCH=79\n')
             (root / 'google-services-source.json').write_text(json.dumps({'patch_kind': stack.KIND,
                 'patch_sha256': product['stack_sha256']}))
@@ -170,9 +170,9 @@ class ProductTests(unittest.TestCase):
                 mock.patch.object(prepare_google_services, 'pinned_inverse_rules', return_value=[]):
             work = Path(tmp)
             (work / 'src/chrome').mkdir(parents=True)
-            (work / 'src/chrome/VERSION').write_text('MAJOR=159\nMINOR=0\nBUILD=8154\nPATCH=58\n')
+            (work / 'src/chrome/VERSION').write_text('MAJOR=159\nMINOR=0\nBUILD=8154\nPATCH=112\n')
             saved = {'patch_kind': stack.KIND, 'patch_sha256': product['stack_sha256'],
-                     'chromium_version': '159.0.8154.58', 'variant': 'wrong',
+                     'chromium_version': '159.0.8154.112', 'variant': 'wrong',
                      'build_variant': 'fingerprint-modes-win159', 'preparation_inputs': {},
                      'preparation_sha256': hashlib.sha256(b'{}').hexdigest()}
             (work / 'google-services-source.json').write_text(json.dumps(saved))

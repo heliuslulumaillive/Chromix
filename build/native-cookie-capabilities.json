@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "contract": "shardx-native-cookie-v1",
-  "chromium_version": "159.0.8154.58",
+  "chromium_version": "159.0.8154.112",
   "build_variant": "fingerprint-modes-win159",
   "platform": "windows",
   "qualification": "Source contract only; compiled native and real first-request acceptance are required.",
