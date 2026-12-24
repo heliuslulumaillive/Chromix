@@ -204,7 +204,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: security-win159-s${{ inputs.stage }}-part1
-          path: C:/security-parts/tree.7z.001
+          path: ${{ steps.checkpoint.outputs.parts_root }}/tree.7z.001
           if-no-files-found: error
           retention-days: 30
           compression-level: 0
@@ -214,7 +214,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: security-win159-s${{ inputs.stage }}-part2
-          path: C:/security-parts/tree.7z.002
+          path: ${{ steps.checkpoint.outputs.parts_root }}/tree.7z.002
           if-no-files-found: error
           retention-days: 30
           compression-level: 0
@@ -224,7 +224,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: security-win159-s${{ inputs.stage }}-part3
-          path: C:/security-parts/tree.7z.003
+          path: ${{ steps.checkpoint.outputs.parts_root }}/tree.7z.003
           if-no-files-found: error
           retention-days: 30
           compression-level: 0
@@ -234,7 +234,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: security-win159-s${{ inputs.stage }}-part4
-          path: C:/security-parts/tree.7z.004
+          path: ${{ steps.checkpoint.outputs.parts_root }}/tree.7z.004
           if-no-files-found: error
           retention-days: 30
           compression-level: 0
@@ -248,7 +248,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: security-win159-checkpoint-s${{ inputs.stage }}
-          path: C:/security-parts/checkpoint.json
+          path: ${{ steps.checkpoint.outputs.parts_root }}/checkpoint.json
           if-no-files-found: error
           retention-days: 30
       - name: Retain current-stage evidence

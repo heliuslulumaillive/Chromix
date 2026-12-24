@@ -23,7 +23,7 @@ $ErrorActionPreference = 'Stop'
 $tokens = $null; $parseErrors = $null
 $ast = [Management.Automation.Language.Parser]::ParseFile($env:PHASE_TEST_SOURCE,[ref]$tokens,[ref]$parseErrors)
 if ($parseErrors.Count) { throw ($parseErrors.Message -join '; ') }
-$allowed = @('Assert-PhasePredecessor','Get-StageContinuation','Get-CheckpointDiskBudget','Select-CheckpointTransferRoot','Get-OwnedCommandStatus','Get-NinjaFailureSummary','Get-OwnedFailureSummary','Write-OwnedFailureAnnotation','Invoke-Owned','Invoke-VerificationPlan','Read-State','Assert-Plain','Write-MetagenHostArgs','Select-WindowsRustCompiler')
+$allowed = @('Assert-PhasePredecessor','Get-StageContinuation','Get-CheckpointDiskBudget','Select-CheckpointTransferRoot','Test-SecondaryBuildVolume','Select-CheckpointOutputRoot','Get-OwnedCommandStatus','Get-NinjaFailureSummary','Get-OwnedFailureSummary','Write-OwnedFailureAnnotation','Invoke-Owned','Invoke-VerificationPlan','Read-State','Assert-Plain','Write-MetagenHostArgs','Select-WindowsRustCompiler')
 $definitions = $ast.FindAll({param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -in $allowed}, $false)
 if (@($definitions).Count -ne $allowed.Count) { throw 'Guard function inventory mismatch' }
 . ([scriptblock]::Create(($definitions.Extent.Text -join "`n")))
@@ -44,6 +44,9 @@ try {
       $result=Read-State
     }
     'disk' { $result=Get-CheckpointDiskBudget $request }
+    'output-root' {
+      $result=@{root=(Select-CheckpointOutputRoot $request.reserve $request.free $request.build $request.transfer)}
+    }
     'transfer-root' {
       $budget=Get-CheckpointDiskBudget $request.manifest $request.artifacts
       $budget.available_bytes=$request.free
@@ -411,6 +414,21 @@ class PhaseGuardTests(unittest.TestCase):
             with self.subTest(change=change):
                 self.assertIsNone(self.run_guard('transfer-root', {**request, **change})['root'])
 
+    def test_checkpoint_output_respects_reserve_on_distinct_fixed_volume(self):
+        reserve = 25 * 1024**3
+        request = {'reserve': reserve, 'free': reserve - 1,
+                   'build': {'DriveLetter': 'C', 'UniqueId': 'system'},
+                   'transfer': {'DriveLetter': 'D', 'UniqueId': 'data', 'DriveType': 'Fixed',
+                                'FileSystem': 'NTFS', 'SizeRemaining': reserve}}
+        self.assertEqual(self.run_guard('output-root', request)['root'], r'D:\security-parts')
+        self.assertEqual(self.run_guard('output-root', {**request, 'free': reserve, 'transfer': None})['root'],
+                         r'C:\security-parts')
+        for change in ({'UniqueId': 'system'}, {'DriveType': 'Network'}, {'DriveLetter': 'E'},
+                       {'FileSystem': 'FAT32'}, {'SizeRemaining': reserve - 1}):
+            with self.subTest(change=change):
+                bad = {**request, 'transfer': {**request['transfer'], **change}}
+                self.assertIsNone(self.run_guard('output-root', bad)['root'])
+
 
 class WorkflowPhaseTests(unittest.TestCase):
     def setUp(self):
@@ -437,6 +455,10 @@ class WorkflowPhaseTests(unittest.TestCase):
         indexed = {row.get('id'): row for row in self.steps if row.get('id')}
         self.assertEqual(self.worker['on']['workflow_call']['inputs']['retain_checkpoint']['default'], 'true')
         self.assertIn('inputs.retain_checkpoint', indexed['checkpoint']['if'])
+        root = '${{ steps.checkpoint.outputs.parts_root }}/'
+        for i in range(1, 5):
+            self.assertEqual(indexed[f'part{i}']['with']['path'], root + f'tree.7z.{i:03d}')
+        self.assertEqual(indexed['manifest']['with']['path'], root + 'checkpoint.json')
         for part in ['part1', 'part2', 'part3', 'part4']:
             self.assertIn(f"steps.{part}.outcome == 'success'", indexed['manifest']['if'])
         self.assertEqual(indexed['result']['env']['RETAIN_CHECKPOINT'], '${{ inputs.retain_checkpoint }}')

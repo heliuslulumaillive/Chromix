@@ -136,14 +136,24 @@ function Get-CheckpointDiskBudget([System.Collections.IDictionary]$Manifest,[obj
     download_artifact_bytes=$downloadBytes; split_build_required_bytes=([Math]::Max($treeBytes,$downloadBytes) + 24GB);
     split_transfer_required_bytes=($transferBytes + 1MB) }
 }
-function Select-CheckpointTransferRoot([System.Collections.IDictionary]$Budget,$BuildVolume,$TransferVolume) {
-  if ($Budget.available_bytes -ge $Budget.required_free_bytes) { return 'C:\security-restore' }
-  if (-not $Budget.tree_size_known -or -not $Budget.download_artifact_bytes -or
-      @($BuildVolume).Count -ne 1 -or @($TransferVolume).Count -ne 1 -or
+function Test-SecondaryBuildVolume($BuildVolume,$TransferVolume) {
+  if (@($BuildVolume).Count -ne 1 -or @($TransferVolume).Count -ne 1 -or
       -not $BuildVolume.UniqueId -or -not $TransferVolume.UniqueId -or
       $BuildVolume.UniqueId -ieq $TransferVolume.UniqueId -or
       $BuildVolume.DriveLetter -ine 'C' -or $TransferVolume.DriveLetter -ine 'D' -or
-      $TransferVolume.DriveType -ine 'Fixed' -or $TransferVolume.FileSystem -notin @('NTFS','ReFS')) { return }
+      $TransferVolume.DriveType -ine 'Fixed' -or $TransferVolume.FileSystem -notin @('NTFS','ReFS')) { return $false }
+  return $true
+}
+function Select-CheckpointOutputRoot([long]$MinimumFree,[long]$Free,$BuildVolume,$TransferVolume) {
+  if ($MinimumFree -lt 24GB) { throw 'Invalid checkpoint reserve' }
+  if ($Free -ge $MinimumFree) { return 'C:\security-parts' }
+  if ((Test-SecondaryBuildVolume $BuildVolume $TransferVolume) -and
+      [long]$TransferVolume.SizeRemaining -ge $MinimumFree) { return 'D:\security-parts' }
+}
+function Select-CheckpointTransferRoot([System.Collections.IDictionary]$Budget,$BuildVolume,$TransferVolume) {
+  if ($Budget.available_bytes -ge $Budget.required_free_bytes) { return 'C:\security-restore' }
+  if (-not $Budget.tree_size_known -or -not $Budget.download_artifact_bytes -or
+      -not (Test-SecondaryBuildVolume $BuildVolume $TransferVolume)) { return }
   # D: holds the verified 7z volumes, their ownership and manifest receipts.
   if ($Budget.available_bytes -ge $Budget.split_build_required_bytes -and
       [long]$TransferVolume.SizeRemaining -ge $Budget.split_transfer_required_bytes) { return 'D:\security-restore' }
@@ -221,12 +231,25 @@ if ($Phase -eq 'Checkpoint') {
     Write-Host 'Retaining diagnostics and the original donor; partial source is not resume-safe.'
     return
   }
-  if (Test-Path -LiteralPath $parts) { throw 'Checkpoint destination already exists; refusing duplicate compression' }
-  $null = New-Item -ItemType Directory -Path $parts
   Json (Join-Path $work 'security-phase-state.json') $saved
   $treeBytes = (Get-ChildItem -LiteralPath $work -File -Force -Recurse | Measure-Object Length -Sum).Sum
   $minimumFree = [Math]::Max(24GB, [Math]::Ceiling($treeBytes * 0.25 + 5GB))
-  if ((Get-PSDrive C).Free -lt $minimumFree) { throw 'Insufficient free space to preserve the complete checkpoint' }
+  $free = (Get-PSDrive C).Free
+  $buildVolume = $null
+  $transferVolume = $null
+  if ($free -lt $minimumFree) {
+    $buildVolume = Get-Volume -DriveLetter C -ErrorAction SilentlyContinue
+    $transferVolume = Get-Volume -DriveLetter D -ErrorAction SilentlyContinue
+  }
+  $parts = Select-CheckpointOutputRoot $minimumFree $free $buildVolume $transferVolume
+  Json (Join-Path $evidence 'checkpoint-disk-budget.json') @{
+    tree_bytes=$treeBytes; required_free_bytes=$minimumFree; available_bytes=$free
+    secondary_available_bytes=$transferVolume.SizeRemaining; destination=$parts
+  }
+  if (-not $parts) { throw 'Insufficient free space to preserve the complete checkpoint' }
+  Assert-Plain $parts
+  if (Test-Path -LiteralPath $parts) { throw 'Checkpoint destination already exists; refusing duplicate compression' }
+  $null = New-Item -ItemType Directory -Path $parts
   Push-Location $root
   try {
     Checked { & $seven a -v8g -mx=1 -mtc=on (Join-Path $parts 'tree.7z') chromix -bsp0 | Select-Object -Last 8 }
@@ -237,6 +260,7 @@ if ($Phase -eq 'Checkpoint') {
   $manifestArgs += '--resume-safe'
   Checked { & $python @manifestArgs }
   $count = @(Get-ChildItem -LiteralPath $parts -Filter 'tree.7z.*' -File).Count
+  Output parts_root ($parts.Replace('\','/'))
   Output parts "$count"
   Output checkpoint 'true'
   Output resume_safe 'true'
