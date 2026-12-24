@@ -14,8 +14,8 @@ QUERY = '''async term => {
     handler.setPage(router.$.bindNewPipeAndPassRemote());
     window.__shardxHistory = {handler, router};
   }
-  // An empty client list selects all devices in the 158 History WebUI.
-  const {results} = await window.__shardxHistory.handler.queryHistory(term, 100, null, true, false, []);
+  // Chromium 159 takes both time bounds, then two visit flags and the device list.
+  const {results} = await window.__shardxHistory.handler.queryHistory(term, 100, null, null, true, false, []);
   return results.value.map(row => ({url: row.url, time: row.time, timestamps: row.allTimestamps}));
 }'''
 DELETE = '''async row => {

@@ -1631,6 +1631,25 @@
       "target_aggregate_sha256": "8899fc9315a0aecd1f6753fc6c2571f30d84b5569e33ac8e17c6b05ef37fae0d",
       "target_patch_kind": "lite-windows159-product",
       "scope": "Correct the Windows metagen V8 revision for Chromium 159.0.8154.112 and check it during source verification. Reuse only the stage 1 source checkpoint with unchanged product patches and GN inputs. No runtime acceptance is inherited."
+    },
+    {
+      "id": "lite159112-history-and-passkey-verification",
+      "chromium_version": "159.0.8154.112",
+      "core_commit": "f14b2da7fafc8546ae2b303fcbb5df360ecb04a3",
+      "windows_commit": "605b889833622c8886334b148c7719ddaef1b856",
+      "source_commit": "b272275c08e1f2967cd2ee240cd51e0e8efc47e6",
+      "arch": "x64",
+      "source_run": "51570761161",
+      "source_stage": 2,
+      "source_recipe_sha256": "5778d9ab850ebb0b7f3a426d2bab5cc57639758be11b5b94ae9e8147308d6825",
+      "source_preparation_sha256": "5778d9ab850ebb0b7f3a426d2bab5cc57639758be11b5b94ae9e8147308d6825",
+      "source_aggregate_sha256": "8899fc9315a0aecd1f6753fc6c2571f30d84b5569e33ac8e17c6b05ef37fae0d",
+      "source_patch_kind": "lite-windows159-product",
+      "target_recipe_sha256": "27227f17e46b55ec4f50b0a52372e3049e903c31134e20d57f4335f6e38e0eb1",
+      "target_preparation_sha256": "27227f17e46b55ec4f50b0a52372e3049e903c31134e20d57f4335f6e38e0eb1",
+      "target_aggregate_sha256": "8899fc9315a0aecd1f6753fc6c2571f30d84b5569e33ac8e17c6b05ef37fae0d",
+      "target_patch_kind": "lite-windows159-product",
+      "scope": "Preserve the exact .112 product sources and GN inputs. Re-run all runtime checks with the seven-argument History query and the full 68-test Windows passkey suite. No verification result is inherited."
     }
   ]
 }

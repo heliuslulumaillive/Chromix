@@ -1,4 +1,4 @@
-"""Reviewed Windows 157 suites bound to the immutable pretest build record."""
+"""Reviewed Windows 159 suites bound to the immutable pretest build record."""
 from __future__ import annotations
 
 import argparse
@@ -24,7 +24,7 @@ TEST_EXECUTABLE = 'native_passkey_unittests.exe'
 # The frozen list comes from the actual Chromium 156 v3 native execution, not
 # a list supplied by a candidate under evaluation. Audit records retain bytes.
 PASSKEY_SUITE_SOURCE_SHA256 = 'd1e9c617ca04e7ab919002e4e05b12e01658d62a45e5a436b9d3c97548382802'
-PASSKEY_TESTS = frozenset([
+WINDOWS156_PASSKEY_TESTS = frozenset([
     'AuthenticatorRequestDialogControllerTest.AdvanceThroughCableV2States',
     'AuthenticatorRequestDialogControllerTest.AdvanceThroughCableV2StatesStopTimer',
     'AuthenticatorRequestDialogControllerTest.AwaitingAcknowledgement',
@@ -93,6 +93,10 @@ PASSKEY_TESTS = frozenset([
     'WinAuthenticatorTest.SignalUnknownCredential_NotSupported',
     'WinAuthenticatorTest.SignalUnknownCredential_WrongRpId',
 ])
+# Chromium 159.0.8154.112, chrome/browser/webauthn/authenticator_request_dialog_model_unittest.cc:3079
+PASSKEY_TESTS = WINDOWS156_PASSKEY_TESTS | frozenset({
+    'AuthenticatorRequestDialogControllerTest.ModalProviderIconsForApplePasswordsAndThirdPartyProviders',
+})
 WINDOWS156_BROWSER_TESTS = frozenset({
     'ShardXNativeBrowserTest.TranslationInitWaitAllowsSlowLibrary',
     'ShardXNativeBrowserTest.TranslationInitWaitExpiresAtDeadline',
@@ -164,11 +168,11 @@ def _utc(value):
 
 def validate_compiled_suite(summary_path, launcher_path, build_record_path, kind):
     if kind not in REQUIRED_TESTS:
-        raise ValueError('Unknown Windows 157 native suite')
+        raise ValueError('Unknown Windows 159 native suite')
     required = REQUIRED_TESTS[kind]
-    if ({name: len(tests) for name, tests in REQUIRED_TESTS.items()} != {'passkey': 67, 'browser': 10, 'cookie': 10}
+    if ({name: len(tests) for name, tests in REQUIRED_TESTS.items()} != {'passkey': 68, 'browser': 10, 'cookie': 10}
             or REQUIRED_TESTS['browser'] != WINDOWS157_BROWSER_TESTS):
-        raise ValueError('Native suites differ from the reviewed Windows 157 inventory')
+        raise ValueError('Native suites differ from the reviewed Windows 159 inventory')
     summary, summary_hash = _read(summary_path)
     launcher, launcher_hash = _read(launcher_path)
     build, build_hash = _read(build_record_path)

@@ -174,13 +174,13 @@ class NativeEvidenceTests(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError): verify()
 
 
-    def test_complete_evidence_requires_each_new_receipt_and_all_67_passkeys(self):
+    def test_complete_evidence_requires_each_new_receipt_and_all_68_passkeys(self):
         write_native_integration_evidence(self.root, self.bundle, self.source)
         payload = candidate.inventory(self.bundle)
         verify = lambda: candidate.validate_native_integration(self.root, self.bundle, payload, self.source)
         result = verify()
         self.assertEqual({kind: result[kind + '_compiled_tests']['required_count']
-                          for kind in ('passkey', 'browser', 'cookie')}, {'passkey': 67, 'browser': 10, 'cookie': 10})
+                          for kind in ('passkey', 'browser', 'cookie')}, {'passkey': 68, 'browser': 10, 'cookie': 10})
         for name in ('native-browser-unittests.json', 'native-browser-launcher.json',
                      'native-browser-runtime.json', 'verification-results.json',
                      'native-cookie-unittests.json', 'native-cookie-launcher.json', 'native-cookie-runtime.json',

@@ -60,8 +60,11 @@ class ExactCompiledGateTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
 
-    def test_exact_157_67_10_10_and_retained_156_browser_inventory(self):
-        self.assertEqual({key: len(value) for key, value in gate.REQUIRED_TESTS.items()}, {'passkey': 67, 'browser': 10, 'cookie': 10})
+    def test_exact_159_68_10_10_and_retained_156_browser_inventory(self):
+        self.assertEqual({key: len(value) for key, value in gate.REQUIRED_TESTS.items()}, {'passkey': 68, 'browser': 10, 'cookie': 10})
+        self.assertEqual(len(gate.WINDOWS156_PASSKEY_TESTS), 67)
+        self.assertEqual(gate.PASSKEY_TESTS - gate.WINDOWS156_PASSKEY_TESTS, {
+            'AuthenticatorRequestDialogControllerTest.ModalProviderIconsForApplePasswordsAndThirdPartyProviders'})
         self.assertEqual(len(gate.WINDOWS156_BROWSER_TESTS), 9)
         self.assertEqual(gate.REQUIRED_TESTS['browser'] - gate.WINDOWS156_BROWSER_TESTS,
                          {'ShardXNativeBrowserTest.RestoredSecurityPrefsHaveNativeSyncMetadata'})
@@ -77,7 +80,7 @@ class ExactCompiledGateTests(unittest.TestCase):
                    '--launcher', str(paths[1]), '--build-record', str(paths[2]), '--kind', 'passkey']
         passed = subprocess.run(command, capture_output=True, text=True, timeout=15)
         self.assertEqual(passed.returncode, 0, passed.stderr)
-        self.assertEqual(json.loads(passed.stdout), {'status': 'passed', 'kind': 'passkey', 'required_count': 67})
+        self.assertEqual(json.loads(passed.stdout), {'status': 'passed', 'kind': 'passkey', 'required_count': 68})
         receipt = json.loads(paths[1].read_text()); receipt['source_commit'] = 'e' * 40; write(paths[1], receipt)
         refused = subprocess.run(command, capture_output=True, text=True, timeout=15)
         self.assertNotEqual(refused.returncode, 0)

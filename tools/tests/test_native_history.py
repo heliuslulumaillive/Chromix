@@ -31,6 +31,9 @@ def good_history():
 
 
 class HistoryRuntimeEvidenceTests(unittest.TestCase):
+    def test_history_mojo_uses_both_unbounded_times_and_all_devices(self):
+        self.assertIn('queryHistory(term, 100, null, null, true, false, [])', runtime.QUERY)
+
     def test_native_search_expiration_manual_delete_and_private_results_required(self):
         good = good_history()
         self.assertTrue(all(row['passed'] for row in runtime.assess(good)))
