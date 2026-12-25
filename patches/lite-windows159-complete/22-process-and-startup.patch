@@ -21,7 +21,7 @@ diff --git a/chrome/app/chrome_main.cc b/chrome/app/chrome_main.cc
  #include "base/functional/bind.h"
  #include "base/functional/callback_helpers.h"
  #include "base/logging.h"
-@@ -164,6 +172,705 @@
+@@ -164,6 +172,703 @@
  
    base::CommandLine* command_line(base::CommandLine::ForCurrentProcess());
  
@@ -406,8 +406,6 @@ diff --git a/chrome/app/chrome_main.cc b/chrome/app/chrome_main.cc
 +      append_default("uxr-screen-height", mac ? "900" : "1080");
 +      if (!command_line->HasSwitch("uxr-screen-avail-height"))
 +        append_default("uxr-taskbar-height", win ? "48" : mac ? "95" : "0");
-+      if (public_fingerprint)
-+        append_default("uxr-storage-quota", "102400");
 +      if (public_fingerprint && win && !command_line->HasSwitch("fingerprint-sapi-voices"))
 +        append_default("uxr-voices", "true");
 +    }

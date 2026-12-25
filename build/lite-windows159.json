@@ -391,7 +391,7 @@
     },
     {
       "path": "patches/lite-windows159-complete/22-process-and-startup.patch",
-      "sha256": "b52d87d4593d49b4d8200abba995fcd27601e92416d5a968abab204cbb3c5bba",
+      "sha256": "0f8350a845f45394c76a9c516897e11fb5e9e16f3b5c289f21bb927aae883c47",
       "files": [
         "chrome/app/chrome_main.cc",
         "content/browser/gpu/gpu_data_manager_impl_private.cc",
@@ -760,7 +760,7 @@
     {
       "path": "chrome/app/chrome_main.cc",
       "before_sha256": "9bca15fa0892300b0696f4fab3d4d6559bd62abaab746be00512a674fc2a1d43",
-      "after_sha256": "21800a85b28a9ea2da07bc9b4b45543de74aeac5938e7e5ca58faf6a0553dafe"
+      "after_sha256": "422d9e88f371d070a200390e9da93fe5ae42e870c85560a5b2c27131af05d1c9"
     },
     {
       "path": "chrome/app/etw_events/MSG00001.bin",
@@ -6224,7 +6224,7 @@
     "v8/src/inspector/v8-runtime-agent-impl.cc",
     "v8/src/inspector/v8-runtime-agent-impl.h"
   ],
-  "source_port_manifest_sha256": "3b1cef76b4da3a7c73dfd7f765d3417bfe0a900f40e5c1a46709998dbc207a9c",
+  "source_port_manifest_sha256": "6f995eae6d37c64feff8aa0dcebca9c1f7d61e6d2e688a7d30803ac5b4433305",
   "chromium_base_sha256": "0232e9c7dbbfca2397033706a557dcad49c552006a71a8bdf547a5af2d3e24ab",
   "upstream_port": {
     "chromium_version": "159.0.8154.112",
@@ -6243,5 +6243,5 @@
       "build/toolchain/win/midl.py"
     ]
   },
-  "stack_sha256": "234774594bf3c576d10f357e3b10440d0d9cb773e0f85b44a49a6b25b28e80a3"
+  "stack_sha256": "36e79f3a2f0dd83bc0aaa1b08f4e5bf422bfbd4fe85c7cfa302f725c6cc5fe4e"
 }

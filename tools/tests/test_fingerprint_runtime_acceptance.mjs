@@ -10,6 +10,23 @@ import { audioAcceptanceProbe, validateAudioAcceptance } from "../fingerprint_au
 import { fontAcceptanceProbe, validateFontAcceptance } from "../fingerprint_font_acceptance.mjs";
 import { summarizePositiveAcceptance, verifyResults, scenarios, BASIC_SCENARIOS, POSITIVE_GROUPS } from "../verify_fingerprint_modes_runtime.mjs";
 
+import { validStorageQuota } from "../verify_fingerprint_modes_runtime.mjs";
+
+test("storage quota is opt-in, with a separate explicit 64 MiB control", () => {
+  const native = { bytes: 100 * 1024 ** 3, switches: [] };
+  const flags = scenarios().find(s => s.id === "memory_custom").flags;
+  assert.ok(flags.includes("--fingerprint-storage-quota=64"));
+  for (const id of ["all_native", "native_off_control"]) {
+    assert.ok(validStorageQuota(id, native));
+    assert.equal(validStorageQuota(id, { ...native, switches: ["--uxr-storage-quota=102400"] }), false);
+    assert.equal(validStorageQuota(id, { ...native, bytes: 0 }), false);
+  }
+  const explicit = { bytes: 64 * 1048576, switches: ["--uxr-storage-quota=64", "--fingerprint-storage-quota=64"] };
+  assert.ok(validStorageQuota("memory_custom", explicit));
+  assert.equal(validStorageQuota("memory_custom", { ...explicit, bytes: native.bytes }), false);
+  assert.equal(validStorageQuota("memory_custom", { ...explicit, switches: [] }), false);
+});
+
 const oracle = JSON.parse(fs.readFileSync(new URL("./fixtures/fingerprint-runtime-v1/positive-oracles.json", import.meta.url)));
 const clone = value => JSON.parse(JSON.stringify(value));
 function referenceFixture() {

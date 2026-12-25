@@ -2,6 +2,11 @@
 
 ## 159.0.8154.112 slim source candidate
 
+The A1 follow-up to `f42932f` leaves the site storage quota to Chromium by
+default. The public MiB override and the backend are unchanged. The hosted
+runtime suite now checks a seeded launch, an off control and an explicit
+64 MiB override. These cases await a new binary.
+
 Base commit `58eaa6d`, Windows x64. This is a source-only candidate. The
 installed release and its DLL admission remain unchanged.
 

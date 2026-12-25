@@ -312,6 +312,11 @@ def verify_slim_changes(src: Path) -> list[str]:
                 'CreateGaiaPasswordReuseModalWarningDialog(message_body_label);'],
         'components/autofill/core/common/autofill_prefs.cc':
             ['kAutofillProfileEnabled, true,', 'kAutofillCreditCardEnabled, false,'],
+        'chrome/app/chrome_main.cc': ['{"fingerprint-storage-quota", "uxr-storage-quota"}'],
+        'storage/browser/quota/quota_manager_impl.cc': [
+            'GetSwitchValueASCII("uxr-storage-quota")',
+            'if (const auto quota = FingerprintStorageQuotaBytes()) return *quota;',
+            'return settings.per_storage_key_quota;', 'return FingerprintStorageQuotaBytes();'],
         'base/uxr_config.cc': ['UxrSurfacePolicy UxrConfig::RectPolicy() const',
                               'surface_modes_.noise_disabled || surface_modes_.raw'],
         blink + 'platform/fonts/font_cache.cc': [
@@ -326,6 +331,9 @@ def verify_slim_changes(src: Path) -> list[str]:
     for name, tokens in checks.items():
         text = read(src, name)
         require(body(text, 'ClearPrefsForOtrProfile') if name == SIGNIN_CLIENT else text, tokens, name)
+    # Only the explicit public/internal alias pair may mention the quota in startup.
+    if read(src, 'chrome/app/chrome_main.cc').count('storage-quota') != 2:
+        raise ValueError('Storage quota must be opt-in, including for seeded launches')
     for name in RETIRED_HELPERS:
         if owned(src, name).exists():
             raise ValueError('Retired source still present: ' + name)
@@ -379,6 +387,10 @@ def verify_negative_controls(src: Path) -> list[str]:
          'kAutofillProfileEnabled, true,', 'kAutofillProfileEnabled, false,'),
         ('slim-card-default', 'components/autofill/core/common/autofill_prefs.cc',
          'kAutofillCreditCardEnabled, false,', 'kAutofillCreditCardEnabled, true,'),
+        ('slim-implicit-quota', 'chrome/app/chrome_main.cc',
+         'append_default("uxr-hw-concurrency", "8");', 'append_default("uxr-storage-quota", "102400");'),
+        ('slim-explicit-quota', 'chrome/app/chrome_main.cc',
+         '"fingerprint-storage-quota"', '"retired-argument"'),
         ('slim-font-list', 'third_party/blink/renderer/platform/fonts/font_cache.cc',
          'config.Has("uxr-fonts-local-allowlist");', 'false;'),
         ('slim-legacy-rects', 'third_party/blink/renderer/core/dom/range.cc',

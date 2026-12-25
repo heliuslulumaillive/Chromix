@@ -521,7 +521,7 @@ export function scenarios() {
     make("shard_surfaces", { audio: "shardx", rects: "shardx", text: "shardx", sensors: "shardx", media: "shardx" },
       ["--fingerprint-audio-mode-seed=314159", "--fingerprint-rects-mode-seed=314159", "--fingerprint-text-mode-seed=314159",
         "--fingerprint-sensors-mode-seed=314159", "--fingerprint-media-audio-inputs=0", "--fingerprint-media-audio-outputs=0", "--fingerprint-media-video-inputs=0"]),
-    make("memory_custom", { cpu: "custom", memory: "custom" }, ["--fingerprint-hardware-concurrency=4", "--fingerprint-device-memory=2"]),
+    make("memory_custom", { cpu: "custom", memory: "custom" }, ["--fingerprint-hardware-concurrency=4", "--fingerprint-device-memory=2", "--fingerprint-storage-quota=64"]),
     make("hardware_cloak", { canvas: "cloak", audio: "native", text: "cloak", cpu: "omit", memory: "omit", gpu: "omit", "webgpu-features": "cloak", "webgpu-limits": "cloak" },
       ["--fingerprint-hardware-profile=cloak", "--fingerprint-hardware-vendor=nvidia"]),
     make("gpu_custom", { "webgl-capabilities": "custom", "webgpu-features": "custom" },
@@ -593,6 +593,15 @@ export function summarizePositiveAcceptance(checks, notTested) {
   return { positive_acceptance, full_strategy_acceptance, partial: !full_strategy_acceptance };
 }
 
+export function validStorageQuota(id, sample) {
+  if (!Number.isSafeInteger(sample?.bytes) || sample.bytes <= 0 || !Array.isArray(sample.switches)) return false;
+  // The native quota depends on the volume. Even 100 GiB can be a legitimate native value.
+  if (id === "all_native" || id === "native_off_control") return sample.switches.length === 0;
+  return id === "memory_custom" && sample.bytes === 64 * 1048576 &&
+    sample.switches.length === 2 && sample.switches.includes("--fingerprint-storage-quota=64") &&
+    sample.switches.includes("--uxr-storage-quota=64");
+}
+
 export function verifyResults(records, baselineOnly = false, oracle = null, options = {}) {
   const checks = [], notTested = [];
   const check = (scenario, name, passed, detail = null) => checks.push({ scenario, name, passed: passed === true, detail });
@@ -607,6 +616,9 @@ export function verifyResults(records, baselineOnly = false, oracle = null, opti
     if (!p) continue;
     check(id, "secure_loopback", p.secureContext && p.origin?.startsWith("http://127.0.0.1:"));
     check(id, "no_internal_probe_errors", Array.isArray(p.errors) && p.errors.length === 0, p.errors);
+    if (["all_native", "native_off_control", "memory_custom"].includes(id)) {
+      check(id, "storage_quota_opt_in", validStorageQuota(id, record.extra?.storageQuota));
+    }
     check(id, "window_worker_cpu_memory", Number.isFinite(p.navigator?.cpu) && p.navigator.cpu > 0 &&
       Number.isFinite(p.navigator.memory) && p.navigator.memory > 0 &&
       p.worker?.cpu === p.navigator.cpu && p.worker?.memory === p.navigator.memory);
@@ -1136,6 +1148,14 @@ async function main() {
           basicOnly: BASIC_SCENARIOS.has(scenario.id),
         })})`);
         record.extra = {};
+        if (["all_native", "native_off_control", "memory_custom"].includes(scenario.id)) {
+          const {commandLine} = await cdp.send("SystemInfo.getInfo");
+          if (!commandLine) throw new Error("Missing effective command line for storage quota check");
+          record.extra.storageQuota = {
+            bytes: await evaluate(cdp, sessionId, "navigator.storage.estimate().then(s => s.quota)", true),
+            switches: commandLine.match(/--(?:fingerprint|uxr)-storage-quota(?:=[^\s"]*)?/g) ?? [],
+          };
+        }
         if (INPUT_SCENARIOS.includes(scenario.id)) {
           record.extra.input_preservation = await evaluate(cdp, sessionId, `(${inputPreservationProbe.toString()})()`);
         }

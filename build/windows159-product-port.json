@@ -8,7 +8,7 @@
   "chromiumVersion": "159.0.8154.112",
   "coreCommit": "f14b2da7fafc8546ae2b303fcbb5df360ecb04a3",
   "windowsCommit": "605b889833622c8886334b148c7719ddaef1b856",
-  "scope": "Windows x64 Lite 159 source cleanup based on 58eaa6d, including reviewed Chromium restorations.",
+  "scope": "Windows x64 Lite 159 cleanup with reviewed restorations and native default storage quota. Explicit overrides retained.",
   "compiled": false,
   "runtimeAccepted": false,
   "installed": false,
@@ -695,7 +695,7 @@
       "releasePatch": "patches/lite-windows157/22-process-and-startup.patch",
       "releaseSha256": "fabac92358e86c2bfad69883fa5201d4e1ae9fee8a4007a1f3232cc766f0cc36",
       "path": "patches/lite-windows159-complete/22-process-and-startup.patch",
-      "sha256": "b52d87d4593d49b4d8200abba995fcd27601e92416d5a968abab204cbb3c5bba",
+      "sha256": "0f8350a845f45394c76a9c516897e11fb5e9e16f3b5c289f21bb927aae883c47",
       "files": [
         "chrome/app/chrome_main.cc",
         "content/browser/gpu/gpu_data_manager_impl_private.cc",
@@ -971,7 +971,7 @@
     {
       "path": "chrome/app/chrome_main.cc",
       "before": "9bca15fa0892300b0696f4fab3d4d6559bd62abaab746be00512a674fc2a1d43",
-      "after": "21800a85b28a9ea2da07bc9b4b45543de74aeac5938e7e5ca58faf6a0553dafe"
+      "after": "422d9e88f371d070a200390e9da93fe5ae42e870c85560a5b2c27131af05d1c9"
     },
     {
       "path": "chrome/app/etw_events/MSG00001.bin",
@@ -4628,5 +4628,5 @@
       "size": 1402
     }
   },
-  "manifestSha256": "486be881f0296d8e74afe1be4039dc3f9e74b95761e2595280d604ebb0a87616"
+  "manifestSha256": "004f31e1c13b9c8cb5401d4e9022ea24f22b177cb9728a09ee9b1a16116a5c2e"
 }
