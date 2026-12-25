@@ -1,5 +1,26 @@
 # Windows product builds
 
+## 159.0.8154.112 slim source candidate
+
+Base commit `58eaa6d`, Windows x64. This is a source-only candidate. The
+installed release and its DLL admission remain unchanged.
+
+The fresh path caches pinned Chromium originals before the 107 core and
+25 Windows patches. It verifies the complete ungoogled baseline and restores
+348 reviewed text paths (including one expected absence). The three binary
+resources retain their separate checks. The remaining 26 topics and the MIDL
+repair keep the existing source and runtime contracts. Use the matching
+pristine archive projection as well as the ungoogled projection for replay.
+
+```powershell
+python -B tools/verify_windows159_product_port.py --baseline $Ungoogled159 --chromium $Chromium159 --gn-bin $Gn159
+```
+
+The registered source transition is from 51663552371 stage 1. Checkpoint
+availability and contents still require hosted validation. No new runtime has
+been built, tested, admitted or installed. Keep the launcher's missing-form-
+preference fallback until the new default passes an independent runtime test.
+
 ## Windows x64 candidate for 159.0.8154.112
 
 [Windows 159.0.8154.112-1.1](https://github.com/ungoogled-software/ungoogled-chromium-windows/releases/tag/159.0.8154.112-1.1)

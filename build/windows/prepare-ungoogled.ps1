@@ -572,6 +572,10 @@ if ($NativeLite) {
 }
 
 if (-not (Test-Marker ".chromix-ungoogled-core" $Revisions.UngoogledCommit)) {
+  if ($NativeLite) {
+    Invoke-Checked $Python @('-B','-X','utf8',(Join-Path $Repo 'tools\chromium159_base.py'),
+      '--repo',$Repo,'--work',$Root,'--cache-originals')
+  }
   Write-Host "==> applying ungoogled-chromium core patches"
   Set-Marker ".chromix-layer-in-progress" "ungoogled-core"
   Invoke-PatchDirectory $corePatches
@@ -605,6 +609,10 @@ if (-not (Test-Marker ".chromix-patches" $patchSetKey)) {
   Write-Host "==> applying Chromix patches"
   Set-Marker ".chromix-layer-in-progress" "chromix"
   Set-Marker ".chromix-patch-selection" $patchSetKey
+  if ($NativeLite -and -not $resumeChromixPatch) {
+    Invoke-Checked $Python @('-B','-X','utf8',(Join-Path $Repo 'tools\chromium159_base.py'),
+      '--repo',$Repo,'--work',$Root,'--restore-originals')
+  }
   Invoke-ChromixPatches $resumeChromixPatch $resumeChromixPatchIsClean $resumeChromixPatchHash
   Set-Marker ".chromix-patches" $patchSetKey
   Remove-Item (Join-Path $Src ".chromix-layer-in-progress") -Force

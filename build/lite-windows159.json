@@ -65,35 +65,14 @@
   "patches": [
     {
       "path": "patches/lite-windows159-complete/01-build-integration.patch",
-      "sha256": "06d2b1ca4a5844c22bbbf426666557c5bb671dd4d065780fedaaee5b96101e6e",
+      "sha256": "2cc3639edfbd97e546c119bfccd82ba7e801b0f53b23c0d498cca838dd446f83",
       "files": [
         "BUILD.gn",
         "base/BUILD.gn",
-        "chrome/app/BUILD.gn",
         "chrome/browser/BUILD.gn",
-        "chrome/browser/download/BUILD.gn",
-        "chrome/browser/enterprise/BUILD.gn",
-        "chrome/browser/enterprise/data_protection/BUILD.gn",
-        "chrome/browser/extensions/BUILD.gn",
-        "chrome/browser/feedback/BUILD.gn",
-        "chrome/browser/feedback/report_unsafe_site/BUILD.gn",
         "chrome/browser/profiles/BUILD.gn",
-        "chrome/browser/safe_browsing/BUILD.gn",
-        "chrome/browser/ui/autofill/BUILD.gn",
-        "chrome/browser/ui/tab_contents/BUILD.gn",
-        "chrome/browser/ui/views/file_system_access/BUILD.gn",
-        "chrome/browser/ui/views/page_info/BUILD.gn",
-        "chrome/browser/ui/webui/feedback/report_unsafe_site/BUILD.gn",
-        "chrome/browser/webshare/BUILD.gn",
         "chrome/test/BUILD.gn",
-        "components/browser_sync/BUILD.gn",
-        "components/enterprise/buildflags/buildflags.gni",
         "components/history/core/browser/BUILD.gn",
-        "components/safe_browsing/buildflags.gni",
-        "components/safe_browsing/core/browser/BUILD.gn",
-        "components/safe_browsing/core/common/BUILD.gn",
-        "components/signin/core/browser/BUILD.gn",
-        "components/signin/public/base/BUILD.gn",
         "components/translate/core/common/BUILD.gn",
         "components/ungoogled/BUILD.gn",
         "components/web_package/BUILD.gn",
@@ -101,8 +80,7 @@
         "net/BUILD.gn",
         "third_party/blink/renderer/modules/BUILD.gn",
         "third_party/blink/renderer/modules/webgl/BUILD.gn",
-        "third_party/blink/renderer/platform/BUILD.gn",
-        "tools/metrics/BUILD.gn"
+        "third_party/blink/renderer/platform/BUILD.gn"
       ]
     },
     {
@@ -127,12 +105,8 @@
     },
     {
       "path": "patches/lite-windows159-complete/04-history.patch",
-      "sha256": "4d25fd8dd3f66faf8c3bc20fc2101a5a9943e0fd91ad9e507b03ec0b97e86625",
+      "sha256": "7c218983e6cb580a814b795dc18e0ed4fe588aa20adea44815c55220bf07158b",
       "files": [
-        "chrome/browser/resources/history/side_bar.html.ts",
-        "chrome/browser/resources/history/side_bar.ts",
-        "chrome/browser/ui/webui/cr_components/history/history_util.cc",
-        "chrome/browser/ui/webui/history/browsing_history_handler.cc",
         "components/history/core/browser/expire_history_backend.cc",
         "components/history/core/browser/expire_history_backend.h",
         "components/history/core/browser/history_backend.cc",
@@ -140,39 +114,32 @@
       ]
     },
     {
-      "path": "patches/lite-windows157/05-translation.patch",
-      "sha256": "37ab525275b54909e015c79606818b42515b6286c62e489d311f2e492605ddd2",
+      "path": "patches/lite-windows159-complete/05-translation.patch",
+      "sha256": "004065668435981d0b5948e63e17cff2745e7e3ea1c68f6f5bd6d86c1e654743",
       "files": [
         "components/translate/content/browser/content_translate_driver.cc",
         "components/translate/content/renderer/translate_agent.cc",
         "components/translate/content/renderer/translate_agent.h",
-        "components/translate/core/browser/ranker_url_fetcher.cc",
-        "components/translate/core/browser/translate_language_list.cc",
-        "components/translate/core/browser/translate_manager.cc",
-        "components/translate/core/browser/translate_ranker_impl.cc",
-        "components/translate/core/browser/translate_script.cc",
         "components/translate/core/common/translation_init_wait.h"
       ]
     },
     {
-      "path": "patches/lite-windows157/06-passkeys.patch",
-      "sha256": "70d806168bc2700f4f1d8983c82c1c6461823883707b836646f749526d03f701",
+      "path": "patches/lite-windows159-complete/06-passkeys.patch",
+      "sha256": "78b50b7e5fdd9dfd415989d7d09c6f7a0960cf442f8aff698f01314ace524fd5",
       "files": [
         "chrome/browser/webauthn/authenticator_request_dialog_controller.cc",
         "chrome/browser/webauthn/authenticator_request_dialog_model_unittest.cc",
         "device/fido/win/authenticator.cc",
         "device/fido/win/authenticator.h",
-        "device/fido/win/authenticator_unittest.cc",
-        "third_party/blink/renderer/modules/credentialmanagement/public_key_credential.cc"
+        "device/fido/win/authenticator_unittest.cc"
       ]
     },
     {
-      "path": "patches/lite-windows157/07-network-and-proxy.patch",
-      "sha256": "d995d87c2d58fadfcbf4d5d73a0d098ebe97a9a163afc8c42c435ddd3c65b9eb",
+      "path": "patches/lite-windows159-complete/07-network-and-proxy.patch",
+      "sha256": "86b3c49f8d86585f91049e6647a205bf8bf0a971ee6654d68a1f127e14408105",
       "files": [
         "net/base/port_util.cc",
         "net/base/shardx_environment_controls.h",
-        "net/base/url_util.cc",
         "net/socket/socks5_client_socket.cc",
         "net/socket/socks5_client_socket.h",
         "net/socket/socks5_client_socket_unittest.cc",
@@ -213,13 +180,11 @@
     },
     {
       "path": "patches/lite-windows159-complete/10-webgl.patch",
-      "sha256": "9a0d49faafc6c22f973f6a611b96fecf0b6d62313a33e1fbf24a8bcd7504e9b1",
+      "sha256": "e8b5f68970f3966b17e2f78fb7790822574cd6936d034e083d86772c4daf9e4b",
       "files": [
         "base/uxr_shard_webgl_v2_properties.h",
         "third_party/blink/renderer/modules/webgl/gpu_fingerprint.cc",
         "third_party/blink/renderer/modules/webgl/gpu_fingerprint.h",
-        "third_party/blink/renderer/modules/webgl/gpu_info.cc",
-        "third_party/blink/renderer/modules/webgl/gpu_info.h",
         "third_party/blink/renderer/modules/webgl/uxr_shard_readback.h",
         "third_party/blink/renderer/modules/webgl/webgl2_rendering_context_base.cc",
         "third_party/blink/renderer/modules/webgl/webgl_debug_shaders.cc",
@@ -228,10 +193,9 @@
       ]
     },
     {
-      "path": "patches/lite-windows158-complete/11-webgpu.patch",
-      "sha256": "6f68e902e7c32d73338765ca2df655de916cfa82f651a7c3a027ec696523c3dd",
+      "path": "patches/lite-windows159-complete/11-webgpu.patch",
+      "sha256": "a6089fe77e6b96da5af54b95e915ffc08e36ac597208c0fecb0e2e633e3173b4",
       "files": [
-        "third_party/blink/renderer/modules/webgpu/gpu.cc",
         "third_party/blink/renderer/modules/webgpu/gpu_adapter.cc",
         "third_party/blink/renderer/modules/webgpu/gpu_adapter_info.cc",
         "third_party/blink/renderer/modules/webgpu/gpu_supported_limits.cc",
@@ -240,7 +204,7 @@
     },
     {
       "path": "patches/lite-windows159-complete/12-canvas-and-pixels.patch",
-      "sha256": "eeffb3ff578e569fb3f19d0d4bbd4fbf0f6e6edc8deb33301560631e0842885c",
+      "sha256": "69af01c689620e4a1ac35a7570258d1372215fbb5aa4677dd8f1aa001f578f77",
       "files": [
         "base/uxr_graphics_noise.cc",
         "base/uxr_graphics_noise.h",
@@ -257,27 +221,23 @@
         "third_party/blink/renderer/core/offscreencanvas/offscreen_canvas.cc",
         "third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc",
         "third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.h",
-        "third_party/blink/renderer/modules/canvas/canvas2d/canvas_path.cc",
         "third_party/blink/renderer/modules/canvas/canvas2d/canvas_path.h",
         "third_party/blink/renderer/platform/graphics/canvas_fingerprint_context.h",
         "third_party/blink/renderer/platform/graphics/image_data_buffer.cc",
-        "third_party/blink/renderer/platform/graphics/image_data_buffer.h",
-        "third_party/blink/renderer/platform/image-encoders/image_encoder.cc"
+        "third_party/blink/renderer/platform/graphics/image_data_buffer.h"
       ]
     },
     {
-      "path": "patches/lite-windows158-complete/13-fonts.patch",
-      "sha256": "6c5ca938f5b200959f6fa4978d5533ab694207767e6daad5db1ee76445b11039",
+      "path": "patches/lite-windows159-complete/13-fonts.patch",
+      "sha256": "1741c0876b2404c29b235ae76d3d280346e4e8d18c8df322cab7721238be2463",
       "files": [
         "base/uxr_font_allowlist.h",
         "base/uxr_font_allowlist_tests.cc",
-        "third_party/blink/renderer/core/layout/layout_theme_font_provider_default.cc",
         "third_party/blink/renderer/modules/font_access/font_access.cc",
         "third_party/blink/renderer/platform/fonts/font_cache.cc",
         "third_party/blink/renderer/platform/fonts/font_cache.h",
         "third_party/blink/renderer/platform/fonts/font_metrics.cc",
         "third_party/blink/renderer/platform/fonts/mac/font_cache_mac.mm",
-        "third_party/blink/renderer/platform/fonts/simple_font_data.cc",
         "third_party/blink/renderer/platform/fonts/skia/font_cache_skia.cc",
         "third_party/blink/renderer/platform/fonts/skia/skia_text_metrics.cc",
         "third_party/blink/renderer/platform/fonts/skia/skia_text_metrics.h",
@@ -291,7 +251,7 @@
     },
     {
       "path": "patches/lite-windows159-complete/14-audio.patch",
-      "sha256": "59720f53ffa752c6baf621312da8aa419f0b5c22a6f2c8a31771c627f8a3eb58",
+      "sha256": "4362e1e0bd932e731481f8a963569adb03308f06f086e886e3d97f50a8bfe33a",
       "files": [
         "base/uxr_audio_defaults.h",
         "base/uxr_audio_defaults_tests.cc",
@@ -299,7 +259,6 @@
         "third_party/blink/renderer/modules/webaudio/audio_buffer.h",
         "third_party/blink/renderer/modules/webaudio/audio_context.cc",
         "third_party/blink/renderer/modules/webaudio/audio_handler.cc",
-        "third_party/blink/renderer/modules/webaudio/base_audio_context.h",
         "third_party/blink/renderer/modules/webaudio/offline_audio_context.cc",
         "third_party/blink/renderer/modules/webaudio/realtime_analyser.cc",
         "third_party/blink/renderer/modules/webaudio/realtime_audio_destination_handler.cc",
@@ -308,13 +267,11 @@
     },
     {
       "path": "patches/lite-windows159-complete/15-media.patch",
-      "sha256": "09fe156649c69adee24c06575ffc529888120322804d5add776a416230a367b6",
+      "sha256": "164bd401a49f2c39ee4fc2212459ae42a4dc16749eccde991131bffbc755128d",
       "files": [
         "content/browser/renderer_host/media/media_stream_manager.cc",
-        "third_party/blink/renderer/core/css/media_values.cc",
         "third_party/blink/renderer/modules/media_capabilities/media_capabilities.cc",
         "third_party/blink/renderer/modules/media_capabilities/media_capabilities.h",
-        "third_party/blink/renderer/modules/mediarecorder/media_recorder.cc",
         "third_party/blink/renderer/modules/mediarecorder/media_recorder_handler.cc",
         "third_party/blink/renderer/modules/mediarecorder/video_track_recorder.cc",
         "third_party/blink/renderer/modules/mediastream/media_devices.cc",
@@ -323,12 +280,9 @@
     },
     {
       "path": "patches/lite-windows159-complete/16-display.patch",
-      "sha256": "e150f94ceda8a215d2bc72024fd1a95ab22a2a95e7b96ca21edf14f26e7020bf",
+      "sha256": "6f134d700df7580bf57b9f40f81ae8c0790d81e760cd1e96a5dbfd7ac64362a2",
       "files": [
         "base/uxr_headless_screen.h",
-        "chrome/browser/feedback/report_unsafe_site/screenshot_taker.cc",
-        "chrome/browser/ui/views/extensions/extension_view_views.cc",
-        "components/send_tab_to_self/entry_point_display_reason.cc",
         "content/browser/renderer_host/cross_process_frame_connector.cc",
         "content/browser/renderer_host/render_widget_host_impl.cc",
         "content/browser/renderer_host/render_widget_host_impl.h",
@@ -343,12 +297,9 @@
         "third_party/blink/public/mojom/widget/visual_properties.mojom",
         "third_party/blink/renderer/core/frame/remote_frame.cc",
         "third_party/blink/renderer/core/frame/remote_frame.h",
-        "third_party/blink/renderer/core/frame/screen.cc",
         "third_party/blink/renderer/core/frame/screen_metrics_emulator.cc",
         "third_party/blink/renderer/core/frame/screen_metrics_emulator.h",
         "third_party/blink/renderer/core/frame/web_remote_frame_impl.cc",
-        "third_party/blink/renderer/modules/screen_details/screen_detailed.cc",
-        "third_party/blink/renderer/modules/screen_orientation/screen_orientation.cc",
         "third_party/blink/renderer/modules/screen_orientation/screen_orientation_controller.cc"
       ]
     },
@@ -365,124 +316,17 @@
     },
     {
       "path": "patches/lite-windows159-complete/18-browser-protection.patch",
-      "sha256": "e1426c352cc7baa46e53952d671a158b036bf6fe94c2686ce8d39cb046a711b7",
+      "sha256": "6fd5d548acf3ec6ec06315697616b7a6ad756dbb6617e5b2904f7dd5cbb0f21d",
       "files": [
-        "chrome/browser/download/bubble/download_bubble_ui_controller.cc",
-        "chrome/browser/download/chrome_download_manager_delegate.cc",
-        "chrome/browser/download/download_browsertest.cc",
-        "chrome/browser/download/download_item_model.cc",
-        "chrome/browser/download/download_target_determiner.cc",
-        "chrome/browser/download/download_ui_model.cc",
-        "chrome/browser/download/download_ui_safe_browsing_util.cc",
-        "chrome/browser/download/download_warning_desktop_hats_utils.cc",
-        "chrome/browser/extensions/api/downloads/downloads_api.cc",
-        "chrome/browser/extensions/api/safe_browsing_private/safe_browsing_private_event_router.cc",
-        "chrome/browser/extensions/api/safe_browsing_private/safe_browsing_private_event_router_unittest.cc",
-        "chrome/browser/extensions/extension_safety_check_utils.cc",
-        "chrome/browser/extensions/safe_browsing_verdict_handler.cc",
-        "chrome/browser/resources/settings/privacy_page/security/security_page.html.ts",
         "chrome/browser/resources/settings/privacy_page/security/security_page.ts",
-        "chrome/browser/safe_browsing/advanced_protection/advanced_protection_status_manager_desktop.cc",
-        "chrome/browser/safe_browsing/advanced_protection/advanced_protection_status_manager_unittest.cc",
-        "chrome/browser/safe_browsing/android/services_delegate_android.h",
-        "chrome/browser/safe_browsing/password_protection/chrome_password_protection_service.cc",
-        "chrome/browser/safe_browsing/password_protection/chrome_password_protection_service.h",
-        "chrome/browser/safe_browsing/password_protection/chrome_password_protection_service_browsertest.cc",
-        "chrome/browser/safe_browsing/password_protection/chrome_password_protection_service_sync_browsertest.cc",
-        "chrome/browser/safe_browsing/interstitials/chrome_safe_browsing_blocking_page_factory.cc",
-        "chrome/browser/safe_browsing/download_protection/check_client_download_request.cc",
-        "chrome/browser/safe_browsing/download_protection/check_client_download_request_base.cc",
-        "chrome/browser/safe_browsing/download_protection/download_protection_service_unittest.cc",
-        "chrome/browser/safe_browsing/settings/generated_safe_browsing_pref.cc",
-        "chrome/browser/safe_browsing/settings/generated_safe_browsing_pref.h",
-        "chrome/browser/safe_browsing/generated_security_settings_bundle_pref.cc",
-        "chrome/browser/safe_browsing/incident_reporting/extension_data_collection_unittest.cc",
-        "chrome/browser/safe_browsing/incident_reporting/incident_report_uploader_impl.cc",
-        "chrome/browser/safe_browsing/incident_reporting/incident_reporting_service.cc",
-        "chrome/browser/safe_browsing/incident_reporting/incident_reporting_service_unittest.cc",
-        "chrome/browser/safe_browsing/incident_reporting/last_download_finder_unittest.cc",
-        "chrome/browser/safe_browsing/incident_reporting/state_store.cc",
-        "chrome/browser/safe_browsing/incident_reporting/state_store_unittest.cc",
-        "chrome/browser/safe_browsing/metrics/safe_browsing_metrics_provider.cc",
-        "chrome/browser/safe_browsing/interstitials/safe_browsing_blocking_page_test.cc",
-        "chrome/browser/safe_browsing/safe_browsing_dummy.cc",
-        "chrome/browser/safe_browsing/safe_browsing_service.cc",
-        "chrome/browser/safe_browsing/safe_browsing_service.h",
-        "chrome/browser/safe_browsing/telemetry/android/android_telemetry_service.cc",
-        "chrome/browser/safe_browsing/telemetry/android/android_telemetry_service_unittest.cc",
-        "chrome/browser/safe_browsing/url_checker_delegate_impl.cc",
-        "chrome/browser/safe_browsing/realtime/url_lookup_service_factory.cc",
         "chrome/browser/ui/hats/trust_safety_sentiment_service.cc",
-        "chrome/browser/ui/safety_hub/abusive_notification_permissions_manager.cc",
-        "chrome/browser/ui/safety_hub/menu_notification_service.cc",
-        "chrome/browser/ui/safety_hub/revoked_permissions_service.cc",
-        "chrome/browser/ui/safety_hub/safe_browsing_result.cc",
-        "chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc",
-        "chrome/browser/ui/views/safe_browsing/password_protection/password_reuse_modal_warning_dialog.h",
-        "chrome/browser/ui/webui/downloads/downloads_dom_handler.cc",
-        "chrome/browser/ui/webui/downloads/downloads_dom_handler.h",
-        "chrome/browser/ui/webui/settings/safety_hub_handler.cc",
-        "components/download/internal/common/base_file.cc",
-        "components/download/internal/common/download_item_impl.cc",
-        "components/safe_browsing/content/browser/interstitials/base_blocking_page.cc",
-        "components/safe_browsing/content/browser/client_side_detection_service.cc",
-        "components/safe_browsing/content/browser/navigation_observer/safe_browsing_navigation_observer_manager.cc",
-        "components/safe_browsing/content/browser/triggers/suspicious_site_trigger_unittest.cc",
-        "components/safe_browsing/content/browser/triggers/trigger_manager.cc",
-        "components/safe_browsing/content/browser/triggers/trigger_throttler.cc",
-        "components/safe_browsing/content/browser/triggers/trigger_throttler_unittest.cc",
-        "components/safe_browsing/content/browser/interstitials/ui_manager.cc",
-        "components/safe_browsing/content/browser/interstitials/ui_manager_unittest.cc",
-        "components/safe_browsing/content/common/safe_browsing.mojom",
-        "components/safe_browsing/core/browser/client_side_detection_service_base.cc",
-        "components/safe_browsing/core/browser/db/hash_prefix_map.h",
-        "components/safe_browsing/core/browser/db/sb_local_database_manager.cc",
-        "components/safe_browsing/core/browser/db/sb_local_database_manager.h",
-        "components/safe_browsing/core/browser/db/sb_protocol_manager_util.cc",
-        "components/safe_browsing/core/browser/db/sb_protocol_manager_util.h",
-        "components/safe_browsing/core/browser/db/util.h",
-        "components/safe_browsing/core/browser/db/v4_update_protocol_manager.cc",
-        "components/safe_browsing/core/browser/db/v4_update_protocol_manager.h",
-        "components/safe_browsing/core/browser/db/v5_update_protocol_manager.h",
-        "components/safe_browsing/core/browser/hashprefix_realtime/hash_realtime_service.h",
-        "components/safe_browsing/core/browser/hashprefix_realtime/ohttp_key_service.cc",
-        "components/safe_browsing/core/browser/password_protection/password_protection_service_base.h",
-        "components/safe_browsing/core/browser/ping_manager/ping_manager.cc",
-        "components/safe_browsing/core/browser/realtime/chrome_enterprise_url_lookup_service.cc",
-        "components/safe_browsing/core/browser/realtime/policy_engine.cc",
-        "components/safe_browsing/core/browser/realtime/url_lookup_service.cc",
-        "components/safe_browsing/core/browser/realtime/url_lookup_service_base.cc",
-        "components/safe_browsing/core/browser/safe_browsing_hats_delegate.h",
-        "components/safe_browsing/core/browser/metrics_collector/safe_browsing_metrics_collector.cc",
-        "components/safe_browsing/core/browser/tailored_security_service/tailored_security_service.cc",
-        "components/safe_browsing/core/browser/tailored_security_service/tailored_security_service.h",
-        "components/safe_browsing/core/browser/tailored_security_service/tailored_security_service_observer_util.cc",
-        "components/safe_browsing/core/browser/verdict_cache_manager.cc",
-        "components/safe_browsing/core/browser/web_ui/safe_browsing_ui_handler.cc",
-        "components/safe_browsing/core/common/hashprefix_realtime/hash_realtime_utils.cc",
-        "components/safe_browsing/core/common/safe_browsing_policy_handler.cc",
-        "components/safe_browsing/core/common/safe_browsing_prefs.cc",
-        "components/safe_browsing/core/common/safe_browsing_prefs.h",
-        "components/safe_browsing/core/common/safe_browsing_prefs_unittest.cc",
-        "components/safe_browsing/core/common/visual_utils.h",
-        "components/safety_check/safety_check.cc",
-        "components/security_interstitials/content/bad_clock_blocking_page.cc",
-        "components/security_interstitials/content/captive_portal_blocking_page.cc",
         "components/security_interstitials/content/mitm_software_blocking_page.cc",
-        "components/security_interstitials/content/security_interstitial_controller_client.cc",
-        "components/security_interstitials/content/security_interstitial_controller_client.h",
-        "components/security_interstitials/content/security_interstitial_page.cc",
-        "components/security_interstitials/content/ssl_blocking_page.cc",
-        "components/security_interstitials/content/ssl_blocking_page_base.cc",
-        "components/security_interstitials/core/controller_client.cc",
-        "components/security_interstitials/core/controller_client.h",
-        "components/security_interstitials/core/safe_browsing_loud_error_ui.cc",
         "components/web_package/signed_web_bundles/signed_web_bundle_utils.cc"
       ]
     },
     {
-      "path": "patches/lite-windows157/19-shared-policy.patch",
-      "sha256": "161bdc3c212acf26f00ac578e3ff54d014cbc6b0fae790ccf40ac8de54654877",
+      "path": "patches/lite-windows159-complete/19-shared-policy.patch",
+      "sha256": "ecb25fbe0558da39917d84887754ca5bacde9ccc67229c51419c503f3e954ac7",
       "files": [
         "base/uxr_cloak_hardware.cc",
         "base/uxr_cloak_hardware.h",
@@ -497,25 +341,21 @@
         "base/uxr_surface_modes.h",
         "base/uxr_surface_modes_test_main.cc",
         "base/uxr_surface_reference_data.h",
-        "components/ungoogled/farble_seed.cc",
-        "components/ungoogled/farble_seed.h",
-        "components/ungoogled/fingerprint_data.h",
         "components/ungoogled/persona_profile.cc",
         "components/ungoogled/persona_profile.h"
       ]
     },
     {
-      "path": "patches/lite-windows157/20-devtools-and-clock.patch",
-      "sha256": "447e2f3d09366b5ff0324e591a5527eebe6b0b16a5e2c079c4d8d39dfaa29781",
+      "path": "patches/lite-windows159-complete/20-devtools-and-clock.patch",
+      "sha256": "c584d45146ee1debf727bf8dbda512856980b2b93f240f3bdb55e6a358e41530",
       "files": [
         "content/browser/devtools/protocol/input_handler.cc",
-        "content/browser/devtools/protocol/network_handler.cc",
-        "v8/src/inspector/v8-runtime-agent-impl.cc"
+        "content/browser/devtools/protocol/network_handler.cc"
       ]
     },
     {
       "path": "patches/lite-windows159-complete/21-web-platform-surfaces.patch",
-      "sha256": "072760d149c04dde9b985486952db1761902a31245f1ce439dce71461f01d1df",
+      "sha256": "ec921972383e7a31111a2e5aec68bfb00edd8ed77133c5a8191d96de5734a444",
       "files": [
         "third_party/blink/common/device_memory/approximated_device_memory.cc",
         "third_party/blink/public/devtools_protocol/domains/CSS.pdl",
@@ -527,12 +367,10 @@
         "third_party/blink/renderer/core/dom/range.cc",
         "third_party/blink/renderer/core/execution_context/navigator_base.cc",
         "third_party/blink/renderer/core/exported/web_view_impl.cc",
-        "third_party/blink/renderer/core/frame/local_dom_window.cc",
         "third_party/blink/renderer/core/frame/navigator.cc",
         "third_party/blink/renderer/core/frame/navigator_concurrent_hardware.cc",
         "third_party/blink/renderer/core/frame/navigator_device_memory.cc",
         "third_party/blink/renderer/core/frame/navigator_id.cc",
-        "third_party/blink/renderer/core/frame/navigator_language.cc",
         "third_party/blink/renderer/core/frame/web_frame_widget_impl.cc",
         "third_party/blink/renderer/core/frame/web_frame_widget_impl.h",
         "third_party/blink/renderer/core/frame/web_frame_widget_test.cc",
@@ -541,18 +379,11 @@
         "third_party/blink/renderer/core/input/pointer_event_manager.cc",
         "third_party/blink/renderer/core/inspector/inspector_css_agent.cc",
         "third_party/blink/renderer/core/inspector/inspector_css_agent.h",
-        "third_party/blink/renderer/core/timing/memory_info.h",
         "third_party/blink/renderer/core/timing/performance_resource_timing.cc",
         "third_party/blink/renderer/core/timing/time_clamper.cc",
         "third_party/blink/renderer/modules/battery/battery_manager.cc",
-        "third_party/blink/renderer/modules/buckets/storage_bucket.cc",
         "third_party/blink/renderer/modules/global_privacy_control/navigator_global_privacy_control.cc",
         "third_party/blink/renderer/modules/keyboard/keyboard_layout.cc",
-        "third_party/blink/renderer/modules/netinfo/network_information.cc",
-        "third_party/blink/renderer/modules/notifications/notification.cc",
-        "third_party/blink/renderer/modules/permissions/permissions.cc",
-        "third_party/blink/renderer/modules/plugins/dom_plugin_array.cc",
-        "third_party/blink/renderer/modules/quota/storage_manager.cc",
         "third_party/blink/renderer/modules/sensor/accelerometer.cc",
         "third_party/blink/renderer/platform/graphics/mailbox_texture_backing.cc",
         "third_party/blink/renderer/platform/widget/widget_base.cc"
@@ -560,15 +391,10 @@
     },
     {
       "path": "patches/lite-windows159-complete/22-process-and-startup.patch",
-      "sha256": "84258ab629e7198eb5370ad6d3b07d3e019b2694caa378b02881942cf0294d75",
+      "sha256": "b52d87d4593d49b4d8200abba995fcd27601e92416d5a968abab204cbb3c5bba",
       "files": [
         "chrome/app/chrome_main.cc",
-        "chrome/app/settings_chromium_strings.grdp",
-        "chrome/app/settings_strings.grdp",
-        "content/browser/file_system_access/file_system_access_safe_move_helper.cc",
-        "content/browser/file_system_access/file_system_access_safe_move_helper.h",
         "content/browser/gpu/gpu_data_manager_impl_private.cc",
-        "content/browser/preloading/prefetch/prefetch_resource_request_utils.cc",
         "content/browser/renderer_host/render_process_host_impl.cc",
         "content/common/renderer.mojom",
         "content/renderer/render_thread_impl.cc",
@@ -578,256 +404,58 @@
     },
     {
       "path": "patches/lite-windows159-complete/23-native-profile.patch",
-      "sha256": "956e9515983533c80535df5d8f2ebabbbd884756895cdb8134bbc53d6550eee3",
+      "sha256": "d0399fb8f9f020ff9fa717190dbd1039eed3630c4e3441b029a6326c0ff71dd8",
       "files": [
         "chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc",
         "chrome/browser/profiles/keep_alive/profile_keep_alive_types.cc",
         "chrome/browser/profiles/keep_alive/profile_keep_alive_types.h",
-        "chrome/browser/profiles/profile.cc",
-        "chrome/browser/profiles/profile_attributes_entry.cc",
-        "chrome/browser/profiles/profile_attributes_storage.cc",
-        "chrome/browser/profiles/profile_avatar_downloader.cc",
         "chrome/browser/profiles/profile_impl.cc",
-        "chrome/browser/profiles/profile_manager.cc",
         "chrome/browser/profiles/profile_shortcut_manager_win.cc",
         "chrome/browser/profiles/shardx_native_browser_unittest.cc",
         "chrome/browser/profiles/shardx_native_cookie_unittest.cc",
         "chrome/browser/profiles/shardx_session_policy.h",
-        "chrome/browser/ui/profiles/profile_picker.cc",
         "chrome/browser/ui/startup/startup_browser_creator.cc",
         "chrome/browser/ui/startup/startup_browser_creator_impl.cc",
         "chrome/browser/ui/views/frame/browser_desktop_window_tree_host_win.cc",
         "chrome/browser/ui/views/frame/browser_window_property_manager_win.cc",
-        "chrome/browser/ui/views/profiles/avatar_toolbar_button_state_manager.cc",
-        "chrome/browser/ui/views/profiles/profile_menu_view.cc",
         "chrome/browser/taskbar/BUILD.gn",
         "chrome/browser/ui/views/frame/BUILD.gn",
         "chrome/browser/ui/views/frame/windows_taskbar_icon_updater.cc",
-        "chrome/browser/ui/views/frame/windows_taskbar_icon_updater.h"
+        "chrome/browser/ui/views/frame/windows_taskbar_icon_updater.h",
+        "components/autofill/core/common/autofill_prefs.cc"
       ]
     },
     {
       "path": "patches/lite-windows159-complete/24-google-services-and-browser.patch",
-      "sha256": "5389a5222329ffd8e7c35c76590c66d3e18d7faa504425d186c99319c61b72bd",
+      "sha256": "642a86b882e874cddbad1d1b0dc2c6049fee935edd9cf7df93b13d3600667f4d",
       "files": [
         "chrome/browser/browsing_data/chrome_browsing_data_lifetime_manager.cc",
         "chrome/browser/chrome_browser_main.cc",
         "chrome/browser/chrome_content_browser_client.cc",
         "chrome/browser/chrome_content_browser_client_navigation_throttles.cc",
-        "chrome/browser/component_updater/file_type_policies_component_installer.cc",
         "chrome/browser/component_updater/widevine_cdm_component_installer.cc",
-        "chrome/browser/content_settings/generated_javascript_optimizer_pref.cc",
-        "chrome/browser/content_settings/generated_javascript_optimizer_pref.h",
-        "chrome/browser/enterprise/connectors/analysis/content_analysis_delegate.cc",
-        "chrome/browser/enterprise/connectors/analysis/content_analysis_downloads_delegate.cc",
-        "chrome/browser/enterprise/connectors/connectors_manager.cc",
-        "chrome/browser/enterprise/connectors/device_trust/signals/decorators/common/context_signals_decorator.cc",
-        "chrome/browser/enterprise/connectors/referrer_cache_utils.cc",
-        "chrome/browser/enterprise/connectors/reporting/realtime_reporting_client.cc",
-        "chrome/browser/enterprise/data_controls/chrome_clipboard_context.cc",
-        "chrome/browser/enterprise/data_protection/data_protection_navigation_observer.cc",
-        "chrome/browser/enterprise/data_protection/data_protection_url_lookup_service_factory.cc",
-        "chrome/browser/enterprise/data_protection/data_protection_url_lookup_service_factory.h",
-        "chrome/browser/enterprise/reporting/browser_launch/browser_launch_event_uploader_desktop.cc",
-        "chrome/browser/enterprise/reporting/realtime_event_upload_helper.cc",
-        "chrome/browser/enterprise/reporting/saas_usage/saas_usage_report_scheduler_delegate_impl.cc",
         "chrome/browser/enterprise/signals/context_info_fetcher.cc",
-        "chrome/browser/enterprise/signals/context_info_fetcher.h",
-        "chrome/browser/enterprise/signals/profile_signals_collector.cc",
-        "chrome/browser/enterprise/signin/managed_profile_creation_controller.cc",
-        "chrome/browser/enterprise/signin/oidc_authentication_signin_interceptor.cc",
-        "chrome/browser/enterprise/signin/oidc_managed_profile_creation_delegate.cc",
-        "chrome/browser/enterprise/signin/profile_management_disclaimer_service.cc",
-        "chrome/browser/enterprise/signin/token_managed_profile_creation_delegate.cc",
-        "chrome/browser/extensions/api/enterprise_reporting_private/enterprise_reporting_private_api.cc",
-        "chrome/browser/extensions/api/identity/identity_get_auth_token_function.cc",
-        "chrome/browser/extensions/api/preference/preference_api.cc",
-        "chrome/browser/extensions/api/preference/preference_apitest.cc",
-        "chrome/browser/extensions/api/settings_private/generated_prefs.cc",
-        "chrome/browser/extensions/api/settings_private/prefs_util.cc",
-        "chrome/browser/extensions/api/webstore_private/webstore_private_apitest.cc",
-        "chrome/browser/extensions/chrome_content_browser_client_extensions_part.cc",
-        "chrome/browser/extensions/chrome_content_verifier_delegate.cc",
-        "chrome/browser/extensions/chrome_extension_system.cc",
-        "chrome/browser/extensions/component_extensions_allowlist/allowlist.cc",
-        "chrome/browser/extensions/component_loader.cc",
-        "chrome/browser/extensions/extension_allowlist_factory.cc",
-        "chrome/browser/extensions/extension_management.cc",
-        "chrome/browser/extensions/extension_migrator.cc",
-        "chrome/browser/extensions/extension_migrator.h",
-        "chrome/browser/extensions/extension_service.cc",
-        "chrome/browser/extensions/extension_service.h",
-        "chrome/browser/extensions/extension_telemetry_service_verdict_handler.cc",
-        "chrome/browser/extensions/external_component_loader.cc",
-        "chrome/browser/extensions/installed_loader.cc",
-        "chrome/browser/extensions/pref_mapping.cc",
-        "chrome/browser/feedback/report_unsafe_site_dialog_views.cc",
-        "chrome/browser/glic/glic_user_status_request.cc",
-        "chrome/browser/glic/host/glic_web_client_handler.cc",
-        "chrome/browser/lifetime/smart_restart_policy.cc",
-        "chrome/browser/metrics/chrome_metrics_service_client.cc",
-        "chrome/browser/notifications/platform_notification_service_impl.cc",
-        "chrome/browser/password_manager/generated_password_leak_detection_pref.cc",
-        "chrome/browser/permissions/permission_revocation_request.cc",
-        "chrome/browser/permissions/prediction_service/contextual_notification_permission_ui_selector.cc",
         "chrome/browser/permissions/prediction_service/permissions_ai_ui_selector.cc",
-        "chrome/browser/policy/browser_signin_policy_handler.cc",
         "chrome/browser/policy/configuration_policy_handler_list_factory.cc",
         "chrome/browser/prefs/browser_prefs.cc",
         "chrome/browser/prefs/chrome_command_line_pref_store.cc",
-        "chrome/browser/prefs/chrome_pref_service_factory.cc",
-        "chrome/browser/prefs/pref_functional_browsertest.cc",
-        "chrome/browser/renderer_context_menu/render_view_context_menu.cc",
-        "chrome/browser/resources/extensions/item_list.html.ts",
-        "chrome/browser/resources/extensions/sidebar.html.ts",
-        "chrome/browser/resources/extensions/sidebar.ts",
-        "chrome/browser/resources/settings/privacy_page/personalization_options.html.ts",
-        "chrome/browser/resources/settings/privacy_page/personalization_options.ts",
         "chrome/browser/resources/settings/privacy_page/privacy_page_index.ts",
-        "chrome/browser/resources/settings/site_settings/site_settings_page.ts",
-        "chrome/browser/resources/settings/site_settings/v8_page.ts",
         "chrome/browser/shell_integration_win.cc",
         "chrome/browser/shell_integration_win.h",
-        "chrome/browser/signin/account_consistency_mode_manager.cc",
-        "chrome/browser/signin/account_preview_data_service_factory.cc",
-        "chrome/browser/signin/accounts_policy_manager.cc",
-        "chrome/browser/signin/accounts_policy_manager.h",
-        "chrome/browser/signin/bound_session_credentials/bound_session_cookie_refresh_service_factory.cc",
-        "chrome/browser/signin/chrome_device_id_helper.cc",
-        "chrome/browser/signin/dice_web_signin_interceptor.cc",
-        "chrome/browser/signin/header_modification_delegate_impl.cc",
-        "chrome/browser/signin/signin_promo.cc",
-        "chrome/browser/signin/signin_promo_util.cc",
-        "chrome/browser/signin/signin_util.cc",
-        "chrome/browser/signin/signin_util_win.cc",
-        "chrome/browser/site_protection/site_familiarity_fetcher.cc",
-        "chrome/browser/site_protection/site_familiarity_utils.cc",
-        "chrome/browser/ssl/chrome_security_blocking_page_factory.cc",
-        "chrome/browser/ssl/generated_https_first_mode_pref.cc",
-        "chrome/browser/ssl/https_first_mode_settings_tracker.cc",
-        "chrome/browser/ssl/https_upgrades_util.cc",
-        "chrome/browser/ssl/sct_reporting_service.cc",
-        "chrome/browser/ssl/ssl_browsertest.cc",
-        "chrome/browser/ssl/ssl_error_controller_client.cc",
-        "chrome/browser/sync/sync_service_factory.cc",
         "chrome/browser/taskbar/taskbar_decorator_win.cc",
-        "chrome/browser/ui/autofill/chrome_autofill_client.cc",
-        "chrome/browser/ui/autofill/payments/save_card_bubble_controller_impl.cc",
-        "chrome/browser/ui/browser_command_controller.cc",
         "chrome/browser/ui/browser_ui_prefs.cc",
-        "chrome/browser/ui/chrome_pages.cc",
-        "chrome/browser/ui/extensions/extension_post_install_dialog_model.cc",
-        "chrome/browser/ui/signin/dice_migration_service.cc",
-        "chrome/browser/ui/signin/signin_view_controller.cc",
-        "chrome/browser/ui/tabs/recent_tabs_sub_menu_model.cc",
-        "chrome/browser/ui/toasts/toast_service.cc",
-        "chrome/browser/ui/toolbar/app_menu_model.cc",
-        "chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc",
-        "chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views_mac.mm",
-        "chrome/browser/ui/views/toolbar/app_menu.cc",
         "chrome/browser/ui/views/user_education/browser_ntp_promos.cc",
-        "chrome/browser/ui/webui/browser_command/browser_command_handler.cc",
-        "chrome/browser/ui/webui/feedback/report_unsafe_site/report_unsafe_site_handler.cc",
-        "chrome/browser/ui/webui/management/management_ui_handler.cc",
-        "chrome/browser/ui/webui/policy/policy_ui_handler.cc",
-        "chrome/browser/ui/webui/reset_password/reset_password_ui.cc",
-        "chrome/browser/ui/webui/settings/hats_handler.cc",
-        "chrome/browser/ui/webui/settings/people_handler.cc",
-        "chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc",
-        "chrome/browser/ui/webui/settings/settings_ui.cc",
-        "chrome/browser/ui/webui/signin/inline_login_handler.cc",
-        "chrome/browser/ui/webui/signin/managed_user_profile_notice_handler.cc",
-        "chrome/browser/ui/webui/signin/managed_user_profile_notice_ui.cc",
-        "chrome/browser/ui/webui/signin/signin_utils_desktop.cc",
-        "chrome/browser/ui/webui/suggest_internals/suggest_internals_handler.cc",
-        "chrome/browser/unified_consent/unified_consent_service_factory.cc",
-        "chrome/common/extensions/api/privacy.json",
-        "chrome/common/google_url_loader_throttle.cc",
-        "chrome/common/google_url_loader_throttle.h",
         "chrome/common/webui_url_constants.cc",
-        "chrome/renderer/chrome_content_renderer_client.cc",
         "chrome/test/base/testing_browser_process.cc",
         "chrome/test/base/testing_browser_process.h",
-        "components/affiliations/core/browser/hash_affiliation_fetcher.cc",
-        "components/affiliations/core/browser/hash_affiliation_fetcher.h",
-        "components/autofill/core/browser/crowdsourcing/autofill_crowdsourcing_manager.cc",
-        "components/collaboration/internal/collaboration_service_impl.cc",
-        "components/commerce/core/shopping_service.cc",
-        "components/commerce/core/subscriptions/subscriptions_server_proxy.cc",
-        "components/content_settings/core/browser/content_settings_pref_provider.cc",
         "components/content_settings/core/browser/cookie_settings.cc",
-        "components/content_settings/core/common/pref_names.h",
-        "components/device_signals/core/browser/browser_utils.cc",
-        "components/device_signals/core/browser/browser_utils.h",
-        "components/device_signals/core/browser/signals_types.h",
         "components/embedder_support/user_agent_utils.cc",
-        "components/enterprise/browser/reporting/chrome_profile_request_generator.cc",
-        "components/enterprise/browser/reporting/report_util.cc",
-        "components/enterprise/browser/reporting/report_util.h",
-        "components/enterprise/connectors/core/analysis_service_settings_base.cc",
-        "components/enterprise/connectors/core/cloud_content_scanning/files_request_handler_base.cc",
-        "components/enterprise/connectors/core/cloud_content_scanning/multipart_uploader.cc",
-        "components/enterprise/connectors/core/cloud_content_scanning/resumable_uploader.cc",
         "components/enterprise/connectors/core/reporting_service_settings.cc",
-        "components/enterprise/device_trust/core/signals/decorators/common/signals_aggregator_decorator.cc",
-        "components/feed/core/v2/feed_stream.cc",
-        "components/feed/core/v2/public/feed_service.cc",
-        "components/gcm_driver/gcm_client_impl.cc",
-        "components/gcm_driver/gcm_driver_desktop.cc",
-        "components/google/core/common/google_util.cc",
         "components/keep_alive_registry/keep_alive_types.cc",
         "components/keep_alive_registry/keep_alive_types.h",
-        "components/page_load_metrics/google/browser/google_url_util.cc",
-        "components/password_manager/core/browser/leak_detection/leak_detection_check_impl.cc",
-        "components/password_manager/core/browser/leak_detection_delegate.cc",
         "components/password_manager/core/browser/password_feature_manager_impl.cc",
-        "components/password_manager/core/browser/password_manager.cc",
-        "components/password_manager/core/browser/password_reuse_detector_impl.cc",
-        "components/password_manager/core/browser/password_reuse_manager_impl.cc",
-        "components/password_manager/core/browser/password_sync_util.cc",
-        "components/password_manager/core/browser/store_metrics_reporter.cc",
-        "components/password_manager/core/browser/sync_credentials_filter.cc",
-        "components/password_manager/core/browser/sync_credentials_filter_unittest.cc",
         "components/search_engines/template_url.cc",
-        "components/signin/core/browser/account_investigator.cc",
-        "components/signin/core/browser/account_investigator.h",
-        "components/signin/core/browser/account_preview_data_service.cc",
-        "components/signin/core/browser/account_preview_data_service_impl.cc",
-        "components/signin/core/browser/account_preview_metrics_recorder.cc",
-        "components/signin/core/browser/signin_metrics_service.cc",
-        "components/signin/internal/identity_manager/account_tracker_service.cc",
-        "components/signin/internal/identity_manager/gaia_cookie_manager_service.cc",
-        "components/signin/internal/identity_manager/primary_account_manager.cc",
-        "components/signin/internal/identity_manager/primary_account_mutator_impl.cc",
-        "components/signin/internal/identity_manager/profile_oauth2_token_service.cc",
-        "components/signin/public/base/device_id_helper.cc",
-        "components/signin/public/base/signin_pref_names.cc",
-        "components/signin/public/base/signin_pref_names.h",
-        "components/signin/public/base/signin_prefs.cc",
-        "components/signin/public/base/signin_switches.cc",
-        "components/signin/public/identity_manager/identity_utils.cc",
-        "components/supervised_user/core/browser/supervised_user_pref_store.cc",
-        "components/sync/service/sync_prefs.cc",
-        "components/sync_preferences/common_syncable_prefs_database.cc",
-        "components/update_client/update_checker.cc",
-        "components/variations/net/variations_http_headers.cc",
-        "extensions/browser/api/declarative_net_request/declarative_net_request_api.cc",
-        "extensions/browser/api/execute_code_function.cc",
-        "extensions/browser/api/web_request/extension_web_request_event_router.cc",
-        "extensions/browser/blocklist.cc",
-        "extensions/browser/blocklist_state_fetcher.cc",
-        "extensions/browser/blocklist_state_fetcher.h",
-        "extensions/browser/extension_allowlist.cc",
-        "extensions/browser/extension_host.cc",
-        "extensions/browser/extension_registrar.cc",
-        "extensions/browser/extension_util.cc",
-        "extensions/browser/extension_util.h",
-        "extensions/browser/updater/extension_downloader.cc",
-        "extensions/browser/updater/update_service.cc",
-        "extensions/browser/webstore_installer.cc",
-        "extensions/common/extension_urls.cc",
         "gin/v8_platform.cc",
-        "google_apis/gaia/gaia_auth_fetcher.cc",
         "gpu/command_buffer/client/gles2_implementation.cc",
         "gpu/command_buffer/client/gles2_implementation.h",
         "gpu/command_buffer/client/gles2_interface.h",
@@ -836,13 +464,15 @@
         "media/base/supported_types.h",
         "media/filters/decoder_selector.cc",
         "storage/browser/quota/quota_manager_impl.cc",
-        "third_party/search_engines_data/resources/definitions/prepopulated_engines.json",
-        "tools/metrics/histograms/metadata/profile/enums.xml"
+        "tools/metrics/histograms/metadata/profile/enums.xml",
+        "chrome/browser/ungoogled_flag_entries.h",
+        "chrome/browser/ungoogled_flag_choices.h",
+        "chrome/browser/ui/webui/ungoogled_first_run.h"
       ]
     },
     {
       "path": "patches/lite-windows159-complete/25-signin-failure-recovery.patch",
-      "sha256": "713e502ac3ba58d4bc72f26b40601e9d144234902b73f255ae443f9e82e572fd",
+      "sha256": "a6351850b8a036a8c275d2b03aa4c0559c18b5bc692a83e1b8e5bc823164ef70",
       "files": [
         "chrome/browser/signin/dice_response_handler.cc",
         "chrome/browser/signin/dice_response_handler.h",
@@ -852,7 +482,6 @@
         "chrome/browser/signin/process_dice_header_delegate_impl.cc",
         "chrome/browser/signin/process_dice_header_delegate_impl.h",
         "chrome/browser/signin/process_dice_header_delegate_impl_unittest.cc",
-        "chrome/browser/ui/views/profiles/profile_picker_sign_in_provider.cc",
         "chrome/browser/ui/views/profiles/profile_picker_sign_in_provider_browsertest.cc"
       ]
     },
@@ -916,12 +545,12 @@
     {
       "path": "base/uxr_config.cc",
       "before_sha256": null,
-      "after_sha256": "6e5906b62977cd0b0bf68c687912234ec0c3d87a60cfc917cd08636013f852a4"
+      "after_sha256": "eccf99b9202e38a6ea2acf7196188ee1035f273135bbebf815ca4d3b495cb884"
     },
     {
       "path": "base/uxr_config.h",
       "before_sha256": null,
-      "after_sha256": "87c83081f245c888b193aa9eb137218f617c40c47f72cdb9a3d87794ac2a5241"
+      "after_sha256": "0e4f9b07c354b65a8ddbc4eb0e26bddeb95f7524a974e73e101450be610f6315"
     },
     {
       "path": "base/uxr_font_allowlist.h",
@@ -1006,12 +635,12 @@
     {
       "path": "base/uxr_surface_math.h",
       "before_sha256": null,
-      "after_sha256": "9d179c56fe0ae5cf09d4deb9989fb81d14ca4f8517e6265132999eac1e138708"
+      "after_sha256": "378021f806367a6378bfb137c74835a87a5b5898409ddbdc0cc59e835ae10e83"
     },
     {
       "path": "base/uxr_surface_modes.h",
       "before_sha256": null,
-      "after_sha256": "18daf4c9decb53b20258e9f16d5d9b09d196e3599de25d538ab35e602ec42f96"
+      "after_sha256": "3e968e466c35e77fa23d682cd6d372fef71424db95c972c29e9859e70ba8b76f"
     },
     {
       "path": "base/uxr_surface_modes_test_main.cc",
@@ -1131,7 +760,7 @@
     {
       "path": "chrome/app/chrome_main.cc",
       "before_sha256": "9bca15fa0892300b0696f4fab3d4d6559bd62abaab746be00512a674fc2a1d43",
-      "after_sha256": "68df1b36602a26a562bcba321d1ac765efc778ef29e76514a21e987b7d4e828e"
+      "after_sha256": "21800a85b28a9ea2da07bc9b4b45543de74aeac5938e7e5ca58faf6a0553dafe"
     },
     {
       "path": "chrome/app/etw_events/MSG00001.bin",
@@ -2426,7 +2055,7 @@
     {
       "path": "chrome/browser/signin/chrome_signin_client.cc",
       "before_sha256": "0d4cbb62331a51a1172259f7eabe0cfce83097caa9b4199986b10db9ef350554",
-      "after_sha256": "0d4cbb62331a51a1172259f7eabe0cfce83097caa9b4199986b10db9ef350554"
+      "after_sha256": "05ecb2d429557f7d0b65dcbfb8d2855a529d24cea58f1be7c09e76e52a5d2756"
     },
     {
       "path": "chrome/browser/signin/chromeos_mirror_account_consistency_browsertest.cc",
@@ -2856,7 +2485,7 @@
     {
       "path": "chrome/browser/ui/views/extensions/extension_view_views.cc",
       "before_sha256": "afa74843473cb5d5248d2830c6d99ad9ad65733852eef1d8bd92c7169ba74137",
-      "after_sha256": "e42b656c1dc2483c1b17008dc53b551c085dbcbaf6d0454033dc805d776b589d"
+      "after_sha256": "afa74843473cb5d5248d2830c6d99ad9ad65733852eef1d8bd92c7169ba74137"
     },
     {
       "path": "chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc",
@@ -2961,7 +2590,7 @@
     {
       "path": "chrome/browser/ui/views/profiles/profile_picker_sign_in_provider.cc",
       "before_sha256": "46bbbc9d42976cad8adec6b1639ca3a91deb0f7cc95d2ae71fcc375630cdc8d7",
-      "after_sha256": "5f9f4d95bc906d6ac3353d4793236c83786cf541d30913244d77213d10021e26"
+      "after_sha256": "46bbbc9d42976cad8adec6b1639ca3a91deb0f7cc95d2ae71fcc375630cdc8d7"
     },
     {
       "path": "chrome/browser/ui/views/profiles/profile_picker_sign_in_provider_browsertest.cc",
@@ -2976,7 +2605,7 @@
     {
       "path": "chrome/browser/ui/views/safe_browsing/password_protection/password_reuse_modal_warning_dialog.cc",
       "before_sha256": "582b436d6e98b8556d58862ed04b8fd74dde31cc2fa56ab6e20a60414f57a7fb",
-      "after_sha256": "582b436d6e98b8556d58862ed04b8fd74dde31cc2fa56ab6e20a60414f57a7fb"
+      "after_sha256": "8c8a0340239ec67a48a26af815683ab90d6cdc56112a8ceb96a42fe2a3fe3884"
     },
     {
       "path": "chrome/browser/ui/views/safe_browsing/password_protection/password_reuse_modal_warning_dialog.h",
@@ -3256,17 +2885,17 @@
     {
       "path": "chrome/browser/ui/webui/ungoogled_first_run.h",
       "before_sha256": "97fa36daa0c0a6b3513e4ae25ae043079eed46c883a47e4dad85642cd9f37bb5",
-      "after_sha256": "97fa36daa0c0a6b3513e4ae25ae043079eed46c883a47e4dad85642cd9f37bb5"
+      "after_sha256": "40e33cb1ac380c11aae6f35e90945f2aebcf9084e7aa33e5093b610abe08eb36"
     },
     {
       "path": "chrome/browser/ungoogled_flag_choices.h",
       "before_sha256": "85a9a1b23edc4c36f1e6f0e26c3bd78492280cbd762fa4e12525b78a90501d9b",
-      "after_sha256": "85a9a1b23edc4c36f1e6f0e26c3bd78492280cbd762fa4e12525b78a90501d9b"
+      "after_sha256": "a618a195290a6804510e3fe8f91316ea4d570832f32e89cf3e5f6da23c1df964"
     },
     {
       "path": "chrome/browser/ungoogled_flag_entries.h",
       "before_sha256": "6dd19e5fb8225ecf53af646c1784b8a221dc8868f9f8e0a3c74d135a5e3bd1d0",
-      "after_sha256": "6dd19e5fb8225ecf53af646c1784b8a221dc8868f9f8e0a3c74d135a5e3bd1d0"
+      "after_sha256": "f5e03798b81543d179b460f3343e365fdbc19a47c41e6ff95b0ff389bd48c0ec"
     },
     {
       "path": "chrome/browser/ungoogled_platform_flag_choices.h",
@@ -3476,7 +3105,7 @@
     {
       "path": "components/autofill/core/common/autofill_prefs.cc",
       "before_sha256": "e5900a240d400593f34e2042fc5079acdd6faaef7daf194e34a0fc424160185e",
-      "after_sha256": "e5900a240d400593f34e2042fc5079acdd6faaef7daf194e34a0fc424160185e"
+      "after_sha256": "b9b6e0bf93faa3a1139c72be2f42444aa263fb4016ec86016565e6345273bd94"
     },
     {
       "path": "components/bookmarks/browser/bookmark_utils.cc",
@@ -4076,12 +3705,12 @@
     {
       "path": "components/safe_browsing/core/common/safe_browsing_prefs.cc",
       "before_sha256": null,
-      "after_sha256": "29f82426110ab8d60532fad02ca8770384b6b7643d1c884d257aef54f2b7dce5"
+      "after_sha256": "5051a5ca1e9072ccc19b35e6cabb5d866628c368d90d0a0cb98798f7264ea680"
     },
     {
       "path": "components/safe_browsing/core/common/safe_browsing_prefs.h",
       "before_sha256": null,
-      "after_sha256": "d99753c2688309f1c38e513456ab906a282c42235ad6e5b848884041e5aae982"
+      "after_sha256": "2b83f5e299d4269c46139ef16d2ecb53b14634d53e2156a6a7f9c50f17ffe124"
     },
     {
       "path": "components/safe_browsing/core/common/safe_browsing_prefs_unittest.cc",
@@ -4421,22 +4050,22 @@
     {
       "path": "components/ungoogled/BUILD.gn",
       "before_sha256": "83537b1c8254b12dc8c885961935cad9e94bf1f04b2de95573556169e67d0244",
-      "after_sha256": "0c0bb5fa28b0e302871167bb2ac6f5d8efd6a9459c059ce88d2062f96bea0c3e"
+      "after_sha256": "dca4eddf7a6546830d587b1f83fda546448c9b22f128668d1ffad251c9910857"
     },
     {
       "path": "components/ungoogled/farble_seed.cc",
       "before_sha256": null,
-      "after_sha256": "501bb3df649b26ec8894d721b721f32d65a99713c69836ec26b9c54ddda91d21"
+      "after_sha256": null
     },
     {
       "path": "components/ungoogled/farble_seed.h",
       "before_sha256": null,
-      "after_sha256": "fdf00efd9473692b3bf0a487f1a1f1b6000f3cea5794c8ad8cb21e274e433cb4"
+      "after_sha256": null
     },
     {
       "path": "components/ungoogled/fingerprint_data.h",
       "before_sha256": null,
-      "after_sha256": "c38733e14ffb6b3d41d032b6433b424ed98a67cd6619fd7c3cf27d20b49ced6b"
+      "after_sha256": null
     },
     {
       "path": "components/ungoogled/persona_profile.cc",
@@ -5131,7 +4760,7 @@
     {
       "path": "third_party/blink/renderer/core/css/media_values.cc",
       "before_sha256": "95838cbe56ece8fd7577b9fc903fd1463ae1dea6d699bb510c8ef5d8dce63b66",
-      "after_sha256": "3f3a202b7b1214ee937bf75fc4d5f7420d8fbe7eeb73eea32d647b1c9546dfad"
+      "after_sha256": "95838cbe56ece8fd7577b9fc903fd1463ae1dea6d699bb510c8ef5d8dce63b66"
     },
     {
       "path": "third_party/blink/renderer/core/dom/build.gni",
@@ -5151,7 +4780,7 @@
     {
       "path": "third_party/blink/renderer/core/dom/element.cc",
       "before_sha256": "1a7f6b7eb3eb738da8c15920fa603c85cbd09806cec66f02465b6e94aa38e8b6",
-      "after_sha256": "2f630c43bf900d6547900b20e33cb6aa25466d31d587deb4b25f3a22ddb61f3d"
+      "after_sha256": "0424833e40c303a69461df9238e77e78171c8c3d4285a120f39967685cb6b825"
     },
     {
       "path": "third_party/blink/renderer/core/dom/element.h",
@@ -5166,7 +4795,7 @@
     {
       "path": "third_party/blink/renderer/core/dom/range.cc",
       "before_sha256": "97608963ef1dc336a24f9a8be5710b412962f24669e0ae2a32394e91426b11e0",
-      "after_sha256": "b2654ee148db9d636d4733990ffa293ed23899daa5f4ad9ddb905b7be5995dea"
+      "after_sha256": "6e57c8938f7043ebf6b37a802975665a5a88838ea1d37df9f80d8c14cd607d6e"
     },
     {
       "path": "third_party/blink/renderer/core/dom/uxr_rect_policy.h",
@@ -5191,7 +4820,7 @@
     {
       "path": "third_party/blink/renderer/core/frame/local_dom_window.cc",
       "before_sha256": "4b325b84e06a1bc147c298de87f7ab282af319720d538604ab12cd68331ca98d",
-      "after_sha256": "3eba776e12f26dfc30d74b227a51b65f628265916c1bec29706e6929f5f251ce"
+      "after_sha256": "4b325b84e06a1bc147c298de87f7ab282af319720d538604ab12cd68331ca98d"
     },
     {
       "path": "third_party/blink/renderer/core/frame/navigator.cc",
@@ -5216,7 +4845,7 @@
     {
       "path": "third_party/blink/renderer/core/frame/navigator_language.cc",
       "before_sha256": "873ddccccb812fb918cc2fe4779a49fc5341ff3e2b6cba2d713becdbe7438a5e",
-      "after_sha256": "7037c2eb2bcbf91f759dda297e7e1d9e61aea0b9d235c523efe378b2c035f6e0"
+      "after_sha256": "873ddccccb812fb918cc2fe4779a49fc5341ff3e2b6cba2d713becdbe7438a5e"
     },
     {
       "path": "third_party/blink/renderer/core/frame/navigator_ua.cc",
@@ -5236,7 +4865,7 @@
     {
       "path": "third_party/blink/renderer/core/frame/screen.cc",
       "before_sha256": "7e272d8a476850413211b684b2e6bc25bf54cf42b39544ae9cb3f4716c3e2c70",
-      "after_sha256": "55445537dc13365cf0ef8c29597f147f606deb510c5b39c7ebb1ada3af6bfdb1"
+      "after_sha256": "7e272d8a476850413211b684b2e6bc25bf54cf42b39544ae9cb3f4716c3e2c70"
     },
     {
       "path": "third_party/blink/renderer/core/frame/screen_metrics_emulator.cc",
@@ -5251,7 +4880,7 @@
     {
       "path": "third_party/blink/renderer/core/frame/web_frame_widget_impl.cc",
       "before_sha256": "c36123523c1823b7412bdef51257f36f052fd502adcffcab887f6496ff1d73ed",
-      "after_sha256": "8fc11f0e45e7f75b96e01e3b9f1e1651f583c76f95d58e2f66ca2ac953ab92c7"
+      "after_sha256": "6e2299ec797c2042aa2d53ce566cdc2487d7caa72ed07b6d7374370145fdeaa5"
     },
     {
       "path": "third_party/blink/renderer/core/frame/web_frame_widget_impl.h",
@@ -5336,7 +4965,7 @@
     {
       "path": "third_party/blink/renderer/core/layout/layout_theme_font_provider_default.cc",
       "before_sha256": "9ad0222c1b88020879caa047a006656d622101b4b67b8fea0b008786a06df289",
-      "after_sha256": "06d4e778633950fd04de52c1ee900ce86e7553709c41c3aca00fb35ad4f80701"
+      "after_sha256": "9ad0222c1b88020879caa047a006656d622101b4b67b8fea0b008786a06df289"
     },
     {
       "path": "third_party/blink/renderer/core/loader/frame_fetch_context.cc",
@@ -5361,7 +4990,7 @@
     {
       "path": "third_party/blink/renderer/core/timing/memory_info.h",
       "before_sha256": "8871c18bdc551cfe283a7a3e239be7db8face7d0b6a0dbbf1bb96d8550fa934e",
-      "after_sha256": "a88788c89b4b1c432bae0eb369edd1f863003ddbce98f2ae45f57248e945a7a1"
+      "after_sha256": "8871c18bdc551cfe283a7a3e239be7db8face7d0b6a0dbbf1bb96d8550fa934e"
     },
     {
       "path": "third_party/blink/renderer/core/timing/performance_resource_timing.cc",
@@ -5391,7 +5020,7 @@
     {
       "path": "third_party/blink/renderer/modules/buckets/storage_bucket.cc",
       "before_sha256": "28d9b4858591500829179b4dfbf22b1549107b2dbb355ceac536b35c5d825618",
-      "after_sha256": "30d1c16501cb5a218a5dc4f496f6cc5dc66e3dcc8f6bef26880004c2f3270030"
+      "after_sha256": "28d9b4858591500829179b4dfbf22b1549107b2dbb355ceac536b35c5d825618"
     },
     {
       "path": "third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc",
@@ -5411,7 +5040,7 @@
     {
       "path": "third_party/blink/renderer/modules/canvas/canvas2d/canvas_path.cc",
       "before_sha256": "33889d3d90f9df02c5145160b1c42b018f04287c237af980940f5603ba614d6a",
-      "after_sha256": "89c9e051df70b93a54a7debc6c3f63895defde16eecc04e793087dd6f3ece27a"
+      "after_sha256": "33889d3d90f9df02c5145160b1c42b018f04287c237af980940f5603ba614d6a"
     },
     {
       "path": "third_party/blink/renderer/modules/canvas/canvas2d/canvas_path.h",
@@ -5421,12 +5050,12 @@
     {
       "path": "third_party/blink/renderer/modules/credentialmanagement/public_key_credential.cc",
       "before_sha256": "3567a8252f55a5d46247042bdcf530f06f5269b1778c6f946c851525613d517d",
-      "after_sha256": "997b2a67eb5f7b89a615701c49ae12cf0529a9c4908521cc7b1d8a51e7133264"
+      "after_sha256": "3567a8252f55a5d46247042bdcf530f06f5269b1778c6f946c851525613d517d"
     },
     {
       "path": "third_party/blink/renderer/modules/font_access/font_access.cc",
       "before_sha256": "203279ea03fcdbed64d51e221c101dc423d640fbb92b3eb7f767b80117b16bb8",
-      "after_sha256": "9fb5562122e5079de956dc2f30be50ce8f5c80a46e8a988cb3372e5faefe37ca"
+      "after_sha256": "7f629d3122afdf27a7495deeb42253afdc734b79848011513f295105081241b0"
     },
     {
       "path": "third_party/blink/renderer/modules/global_privacy_control/navigator_global_privacy_control.cc",
@@ -5451,7 +5080,7 @@
     {
       "path": "third_party/blink/renderer/modules/mediarecorder/media_recorder.cc",
       "before_sha256": "d0c1798c0c847d94d786d917267572f512703dcfe4cb19431fd9329d8083fca9",
-      "after_sha256": "c388f6e96ff30f4419e7b802e78542be453a7e6ded3d43fe6523b86ad3d00791"
+      "after_sha256": "d0c1798c0c847d94d786d917267572f512703dcfe4cb19431fd9329d8083fca9"
     },
     {
       "path": "third_party/blink/renderer/modules/mediarecorder/media_recorder_handler.cc",
@@ -5471,12 +5100,12 @@
     {
       "path": "third_party/blink/renderer/modules/netinfo/network_information.cc",
       "before_sha256": "2912d785f4a29374c04c670e5eaa3901cbdbc931ac23dea6c4905b0e0ca875bc",
-      "after_sha256": "3fa2fec8862ead496f2b6153b024c53c3f2c25605b661eb0370b27fda330739a"
+      "after_sha256": "2912d785f4a29374c04c670e5eaa3901cbdbc931ac23dea6c4905b0e0ca875bc"
     },
     {
       "path": "third_party/blink/renderer/modules/notifications/notification.cc",
       "before_sha256": "61f7ae617f1551103477e124a08c3808115b70cdd6c304741bebfbf2f6072614",
-      "after_sha256": "6f0d00df6da30c14e0ce92355e9e44c7da061044068d4443b269511014a036f2"
+      "after_sha256": "61f7ae617f1551103477e124a08c3808115b70cdd6c304741bebfbf2f6072614"
     },
     {
       "path": "third_party/blink/renderer/modules/peerconnection/peer_connection_dependency_factory.cc",
@@ -5516,27 +5145,27 @@
     {
       "path": "third_party/blink/renderer/modules/permissions/permissions.cc",
       "before_sha256": "fac5ada82b06019becf3449942de9ed71c6732580aa5c1138af51c9f2495f42d",
-      "after_sha256": "a3e9a127e1c148bfd18a1b0fd5e9f3c8b6207406328cb579283943f0123cc928"
+      "after_sha256": "fac5ada82b06019becf3449942de9ed71c6732580aa5c1138af51c9f2495f42d"
     },
     {
       "path": "third_party/blink/renderer/modules/plugins/dom_plugin_array.cc",
       "before_sha256": "7f09b4cea5de5e1ffa3f201a5725e661dd92500a1e04384539d61bd7a6dc115d",
-      "after_sha256": "bfa8ceac0579c6cf3e3aae0d8bbd4ead5e553ad66f939a6344cb441b715670c6"
+      "after_sha256": "7f09b4cea5de5e1ffa3f201a5725e661dd92500a1e04384539d61bd7a6dc115d"
     },
     {
       "path": "third_party/blink/renderer/modules/quota/storage_manager.cc",
       "before_sha256": "5289cebb75c1eeb36d5c284c5ab7ed6f861e6fdc90a12c5f9513a5bb60aa371a",
-      "after_sha256": "8a38b816f44c7bee6b012c4fa87c7c8fa542e1ddb82d8138c521f9ea285bd68f"
+      "after_sha256": "5289cebb75c1eeb36d5c284c5ab7ed6f861e6fdc90a12c5f9513a5bb60aa371a"
     },
     {
       "path": "third_party/blink/renderer/modules/screen_details/screen_detailed.cc",
       "before_sha256": "60e137df7865f568348ba35983302f2539460b41b5e73da853c8673ffe8d49b2",
-      "after_sha256": "c5bf5b1662dc7cb4dd38807fbcb7e6139c2c03eb5318c31f0346fe58023b36df"
+      "after_sha256": "60e137df7865f568348ba35983302f2539460b41b5e73da853c8673ffe8d49b2"
     },
     {
       "path": "third_party/blink/renderer/modules/screen_orientation/screen_orientation.cc",
       "before_sha256": "8d58973e69062cb904c7aff498a96a434cd4eadcb24c5c85cf51276db2e264f6",
-      "after_sha256": "eaafb41ddb9abccb937c2831b60f495327bd63af5943757944d6b2d7ea62c176"
+      "after_sha256": "8d58973e69062cb904c7aff498a96a434cd4eadcb24c5c85cf51276db2e264f6"
     },
     {
       "path": "third_party/blink/renderer/modules/screen_orientation/screen_orientation_controller.cc",
@@ -5581,7 +5210,7 @@
     {
       "path": "third_party/blink/renderer/modules/webaudio/base_audio_context.h",
       "before_sha256": "ee32b02294ff3b00e031253a0dfd631762edad21a11f06a369b61edfc4e52766",
-      "after_sha256": "fb1769a3e52d6ef217471af440f3e1f0d067cde22b6898249661fcda3c6ea8a0"
+      "after_sha256": "ee32b02294ff3b00e031253a0dfd631762edad21a11f06a369b61edfc4e52766"
     },
     {
       "path": "third_party/blink/renderer/modules/webaudio/offline_audio_context.cc",
@@ -5611,7 +5240,7 @@
     {
       "path": "third_party/blink/renderer/modules/webgl/BUILD.gn",
       "before_sha256": "45e1fe8637a0e98ed9d5a5c5cad187a0d2ec508c0d1abd3a261d2ad0d6d0ec55",
-      "after_sha256": "2af1d04dce2e89a71b463a0d289a9ddeb7190052451b071b92d63d1bf34e42a7"
+      "after_sha256": "80c8971095b0f60a4bccdfb4cbc8ba285ec56504cb59f358e20d3677b723cc9f"
     },
     {
       "path": "third_party/blink/renderer/modules/webgl/gpu_fingerprint.cc",
@@ -5626,12 +5255,12 @@
     {
       "path": "third_party/blink/renderer/modules/webgl/gpu_info.cc",
       "before_sha256": null,
-      "after_sha256": "22dc23d39a12890f05e08240f80fe88f6d5920cf7f49efcabaf8839c972bbeec"
+      "after_sha256": null
     },
     {
       "path": "third_party/blink/renderer/modules/webgl/gpu_info.h",
       "before_sha256": null,
-      "after_sha256": "9d8f94f90d9ae7bacbe33ae3ef799fc89d5186a26eb72f9708a9f62ce3b5dfdb"
+      "after_sha256": null
     },
     {
       "path": "third_party/blink/renderer/modules/webgl/uxr_shard_readback.h",
@@ -5656,7 +5285,7 @@
     {
       "path": "third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc",
       "before_sha256": "6f33a0b999b5bb2edf9c5269776bb67f20860050c72adeafe706a03b093cd321",
-      "after_sha256": "ae567340f48edaebc1f9385ea329f1caf54c59ca629eb53c69c6f52ae4f64978"
+      "after_sha256": "3004dad387737e193fb428416efd47b0d20c9063a0a2e229572efaff03e0ef34"
     },
     {
       "path": "third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.h",
@@ -5671,7 +5300,7 @@
     {
       "path": "third_party/blink/renderer/modules/webgpu/gpu.cc",
       "before_sha256": "9b1a5e84a67c56472fad5f9b13132ac2bd26fc22f8eed0d3fbc4e4b15947287e",
-      "after_sha256": "0b1c143f9637ec529fdff0b6f3a431bce8a4b0a92207667ee824b059408ccb4a"
+      "after_sha256": "9b1a5e84a67c56472fad5f9b13132ac2bd26fc22f8eed0d3fbc4e4b15947287e"
     },
     {
       "path": "third_party/blink/renderer/modules/webgpu/gpu_adapter.cc",
@@ -5731,12 +5360,12 @@
     {
       "path": "third_party/blink/renderer/platform/fonts/font_cache.cc",
       "before_sha256": "ad298561923efdea8d1ac359d8dd32d48277db115f53bcf83d8d89f8e12a06fc",
-      "after_sha256": "014bb668db43b6d2e90525561d440b61f524b6864a70c8a5aefb9c2e739eac2c"
+      "after_sha256": "01b39123e8397869de595021fd2b64f29278e9b8d5d326f43549960aa67abd77"
     },
     {
       "path": "third_party/blink/renderer/platform/fonts/font_cache.h",
       "before_sha256": "943b9377e949574a9e7493af1d91358215dd1afdb8133e407f1556b217fb7bed",
-      "after_sha256": "160a6dba35ba36a98b220e30dfcf1cdc05204b7e75b34e5e8ae2ac0af366a22f"
+      "after_sha256": "81dfe92561f7cbb94cdd962cf378599fc04e83e54195622cf9c8bd6ef4034958"
     },
     {
       "path": "third_party/blink/renderer/platform/fonts/font_metrics.cc",
@@ -5751,7 +5380,7 @@
     {
       "path": "third_party/blink/renderer/platform/fonts/simple_font_data.cc",
       "before_sha256": "7a0f21e644321aa2533f95e0d00691b3a0664875e73fe95d9dea0a4683b01a2c",
-      "after_sha256": "c78e8159e58c662f30ed1dd50d40355d499d6dbdb93b1677cfb70a1bc2094706"
+      "after_sha256": "7a0f21e644321aa2533f95e0d00691b3a0664875e73fe95d9dea0a4683b01a2c"
     },
     {
       "path": "third_party/blink/renderer/platform/fonts/skia/font_cache_skia.cc",
@@ -5761,7 +5390,7 @@
     {
       "path": "third_party/blink/renderer/platform/fonts/skia/skia_text_metrics.cc",
       "before_sha256": "962452476c2871879146d3626d8a2dd1386d3353e2138d33dda7c35d94c4b08d",
-      "after_sha256": "713f0a531dbd37397a27ff7d331733726c45054a1c942a9f1ba91ece0f0e5cad"
+      "after_sha256": "118ef885b32f46d86e4047d4da2241dc3c58e0e7a785b3aed72946fed2a8e2ec"
     },
     {
       "path": "third_party/blink/renderer/platform/fonts/skia/skia_text_metrics.h",
@@ -5966,7 +5595,7 @@
     {
       "path": "tools/metrics/BUILD.gn",
       "before_sha256": "bbb2a4833da32b707b3205505ec83424d56a6ee65ccad634c2e0f83bb70a2bbb",
-      "after_sha256": "27cd43063a1fddff6b97e043d2c1a3928e36f3e7eeb8adc7628684826fa19e59"
+      "after_sha256": "bbb2a4833da32b707b3205505ec83424d56a6ee65ccad634c2e0f83bb70a2bbb"
     },
     {
       "path": "tools/metrics/histograms/metadata/profile/enums.xml",
@@ -6031,7 +5660,7 @@
     {
       "path": "v8/src/inspector/v8-runtime-agent-impl.cc",
       "before_sha256": "b268dc1b53a6e7ec4a57be2067e783def25af6d4f93d6cc623b1c5c6f3bae568",
-      "after_sha256": "9e2bd3974d73443578c6fafe08f3947ffc8a7048bab60539cd6effa4393cd989"
+      "after_sha256": "b268dc1b53a6e7ec4a57be2067e783def25af6d4f93d6cc623b1c5c6f3bae568"
     },
     {
       "path": "v8/src/inspector/v8-runtime-agent-impl.h",
@@ -6595,7 +6224,7 @@
     "v8/src/inspector/v8-runtime-agent-impl.cc",
     "v8/src/inspector/v8-runtime-agent-impl.h"
   ],
-  "source_port_manifest_sha256": "592cec1c4ead3172cd8c81d4d79ffe2f0c89109c0e04a618adb3a4e7bbcc6e6a",
+  "source_port_manifest_sha256": "3b1cef76b4da3a7c73dfd7f765d3417bfe0a900f40e5c1a46709998dbc207a9c",
   "chromium_base_sha256": "0232e9c7dbbfca2397033706a557dcad49c552006a71a8bdf547a5af2d3e24ab",
   "upstream_port": {
     "chromium_version": "159.0.8154.112",
@@ -6614,5 +6243,5 @@
       "build/toolchain/win/midl.py"
     ]
   },
-  "stack_sha256": "8899fc9315a0aecd1f6753fc6c2571f30d84b5569e33ac8e17c6b05ef37fae0d"
+  "stack_sha256": "234774594bf3c576d10f357e3b10440d0d9cb773e0f85b44a49a6b25b28e80a3"
 }

@@ -1650,6 +1650,343 @@
       "target_aggregate_sha256": "8899fc9315a0aecd1f6753fc6c2571f30d84b5569e33ac8e17c6b05ef37fae0d",
       "target_patch_kind": "lite-windows159-product",
       "scope": "Preserve the exact .112 product sources and GN inputs. Re-run all runtime checks with the seven-argument History query and the full 68-test Windows passkey suite. No verification result is inherited."
+    },
+    {
+      "id": "lite159112-preserve-slim-stage1",
+      "chromium_version": "159.0.8154.112",
+      "core_commit": "f14b2da7fafc8546ae2b303fcbb5df360ecb04a3",
+      "windows_commit": "605b889833622c8886334b148c7719ddaef1b856",
+      "arch": "x64",
+      "source_commit": "58eaa6d253ddd543b7affc645d999ca222fba59f",
+      "source_run": "51663552371",
+      "source_stage": 1,
+      "source_recipe_sha256": "27227f17e46b55ec4f50b0a52372e3049e903c31134e20d57f4335f6e38e0eb1",
+      "source_preparation_sha256": "27227f17e46b55ec4f50b0a52372e3049e903c31134e20d57f4335f6e38e0eb1",
+      "source_aggregate_sha256": "8899fc9315a0aecd1f6753fc6c2571f30d84b5569e33ac8e17c6b05ef37fae0d",
+      "source_patch_kind": "lite-windows159-product",
+      "target_recipe_sha256": "c71f815d431db8a851474097e7b7b25e1c6d1fcb3c2e568dfc2d923fdd852ec5",
+      "target_preparation_sha256": "c71f815d431db8a851474097e7b7b25e1c6d1fcb3c2e568dfc2d923fdd852ec5",
+      "target_aggregate_sha256": "234774594bf3c576d10f357e3b10440d0d9cb773e0f85b44a49a6b25b28e80a3",
+      "target_patch_kind": "lite-windows159-product",
+      "source_product_manifest": {
+        "path": "build/checkpoint-sources/6e931bc118d973c9eb2915427bb814a182d765b4b085322b4b0261aa6931c7b1.json",
+        "sha256": "6e931bc118d973c9eb2915427bb814a182d765b4b085322b4b0261aa6931c7b1"
+      },
+      "product_source_updates": [
+        {
+          "path": "base/uxr_config.cc",
+          "before_sha256": "6e5906b62977cd0b0bf68c687912234ec0c3d87a60cfc917cd08636013f852a4",
+          "after_sha256": "eccf99b9202e38a6ea2acf7196188ee1035f273135bbebf815ca4d3b495cb884",
+          "replacement_path": "build/checkpoint-sources/eccf99b9202e38a6ea2acf7196188ee1035f273135bbebf815ca4d3b495cb884.cc"
+        },
+        {
+          "path": "base/uxr_config.h",
+          "before_sha256": "87c83081f245c888b193aa9eb137218f617c40c47f72cdb9a3d87794ac2a5241",
+          "after_sha256": "0e4f9b07c354b65a8ddbc4eb0e26bddeb95f7524a974e73e101450be610f6315",
+          "replacement_path": "build/checkpoint-sources/0e4f9b07c354b65a8ddbc4eb0e26bddeb95f7524a974e73e101450be610f6315.h"
+        },
+        {
+          "path": "base/uxr_surface_math.h",
+          "before_sha256": "9d179c56fe0ae5cf09d4deb9989fb81d14ca4f8517e6265132999eac1e138708",
+          "after_sha256": "378021f806367a6378bfb137c74835a87a5b5898409ddbdc0cc59e835ae10e83",
+          "replacement_path": "build/checkpoint-sources/378021f806367a6378bfb137c74835a87a5b5898409ddbdc0cc59e835ae10e83.h"
+        },
+        {
+          "path": "base/uxr_surface_modes.h",
+          "before_sha256": "18daf4c9decb53b20258e9f16d5d9b09d196e3599de25d538ab35e602ec42f96",
+          "after_sha256": "3e968e466c35e77fa23d682cd6d372fef71424db95c972c29e9859e70ba8b76f",
+          "replacement_path": "build/checkpoint-sources/3e968e466c35e77fa23d682cd6d372fef71424db95c972c29e9859e70ba8b76f.h"
+        },
+        {
+          "path": "chrome/app/chrome_main.cc",
+          "before_sha256": "68df1b36602a26a562bcba321d1ac765efc778ef29e76514a21e987b7d4e828e",
+          "after_sha256": "21800a85b28a9ea2da07bc9b4b45543de74aeac5938e7e5ca58faf6a0553dafe",
+          "replacement_path": "build/checkpoint-sources/21800a85b28a9ea2da07bc9b4b45543de74aeac5938e7e5ca58faf6a0553dafe.cc"
+        },
+        {
+          "path": "chrome/browser/signin/chrome_signin_client.cc",
+          "before_sha256": "0d4cbb62331a51a1172259f7eabe0cfce83097caa9b4199986b10db9ef350554",
+          "after_sha256": "05ecb2d429557f7d0b65dcbfb8d2855a529d24cea58f1be7c09e76e52a5d2756",
+          "replacement_path": "build/checkpoint-sources/05ecb2d429557f7d0b65dcbfb8d2855a529d24cea58f1be7c09e76e52a5d2756.cc"
+        },
+        {
+          "path": "chrome/browser/ui/views/extensions/extension_view_views.cc",
+          "before_sha256": "e42b656c1dc2483c1b17008dc53b551c085dbcbaf6d0454033dc805d776b589d",
+          "after_sha256": "afa74843473cb5d5248d2830c6d99ad9ad65733852eef1d8bd92c7169ba74137",
+          "replacement_path": "build/checkpoint-sources/afa74843473cb5d5248d2830c6d99ad9ad65733852eef1d8bd92c7169ba74137.cc"
+        },
+        {
+          "path": "chrome/browser/ui/views/profiles/profile_picker_sign_in_provider.cc",
+          "before_sha256": "5f9f4d95bc906d6ac3353d4793236c83786cf541d30913244d77213d10021e26",
+          "after_sha256": "46bbbc9d42976cad8adec6b1639ca3a91deb0f7cc95d2ae71fcc375630cdc8d7",
+          "replacement_path": "build/checkpoint-sources/46bbbc9d42976cad8adec6b1639ca3a91deb0f7cc95d2ae71fcc375630cdc8d7.cc"
+        },
+        {
+          "path": "chrome/browser/ui/views/safe_browsing/password_protection/password_reuse_modal_warning_dialog.cc",
+          "before_sha256": "582b436d6e98b8556d58862ed04b8fd74dde31cc2fa56ab6e20a60414f57a7fb",
+          "after_sha256": "8c8a0340239ec67a48a26af815683ab90d6cdc56112a8ceb96a42fe2a3fe3884",
+          "replacement_path": "build/checkpoint-sources/8c8a0340239ec67a48a26af815683ab90d6cdc56112a8ceb96a42fe2a3fe3884.cc"
+        },
+        {
+          "path": "chrome/browser/ui/webui/ungoogled_first_run.h",
+          "before_sha256": "97fa36daa0c0a6b3513e4ae25ae043079eed46c883a47e4dad85642cd9f37bb5",
+          "after_sha256": "40e33cb1ac380c11aae6f35e90945f2aebcf9084e7aa33e5093b610abe08eb36",
+          "replacement_path": "build/checkpoint-sources/40e33cb1ac380c11aae6f35e90945f2aebcf9084e7aa33e5093b610abe08eb36.h"
+        },
+        {
+          "path": "chrome/browser/ungoogled_flag_choices.h",
+          "before_sha256": "85a9a1b23edc4c36f1e6f0e26c3bd78492280cbd762fa4e12525b78a90501d9b",
+          "after_sha256": "a618a195290a6804510e3fe8f91316ea4d570832f32e89cf3e5f6da23c1df964",
+          "replacement_path": "build/checkpoint-sources/a618a195290a6804510e3fe8f91316ea4d570832f32e89cf3e5f6da23c1df964.h"
+        },
+        {
+          "path": "chrome/browser/ungoogled_flag_entries.h",
+          "before_sha256": "6dd19e5fb8225ecf53af646c1784b8a221dc8868f9f8e0a3c74d135a5e3bd1d0",
+          "after_sha256": "f5e03798b81543d179b460f3343e365fdbc19a47c41e6ff95b0ff389bd48c0ec",
+          "replacement_path": "build/checkpoint-sources/f5e03798b81543d179b460f3343e365fdbc19a47c41e6ff95b0ff389bd48c0ec.h"
+        },
+        {
+          "path": "components/autofill/core/common/autofill_prefs.cc",
+          "before_sha256": "e5900a240d400593f34e2042fc5079acdd6faaef7daf194e34a0fc424160185e",
+          "after_sha256": "b9b6e0bf93faa3a1139c72be2f42444aa263fb4016ec86016565e6345273bd94",
+          "replacement_path": "build/checkpoint-sources/b9b6e0bf93faa3a1139c72be2f42444aa263fb4016ec86016565e6345273bd94.cc"
+        },
+        {
+          "path": "components/safe_browsing/core/common/safe_browsing_prefs.cc",
+          "before_sha256": "29f82426110ab8d60532fad02ca8770384b6b7643d1c884d257aef54f2b7dce5",
+          "after_sha256": "5051a5ca1e9072ccc19b35e6cabb5d866628c368d90d0a0cb98798f7264ea680",
+          "replacement_path": "build/checkpoint-sources/5051a5ca1e9072ccc19b35e6cabb5d866628c368d90d0a0cb98798f7264ea680.cc"
+        },
+        {
+          "path": "components/safe_browsing/core/common/safe_browsing_prefs.h",
+          "before_sha256": "d99753c2688309f1c38e513456ab906a282c42235ad6e5b848884041e5aae982",
+          "after_sha256": "2b83f5e299d4269c46139ef16d2ecb53b14634d53e2156a6a7f9c50f17ffe124",
+          "replacement_path": "build/checkpoint-sources/2b83f5e299d4269c46139ef16d2ecb53b14634d53e2156a6a7f9c50f17ffe124.h"
+        },
+        {
+          "path": "components/ungoogled/BUILD.gn",
+          "before_sha256": "0c0bb5fa28b0e302871167bb2ac6f5d8efd6a9459c059ce88d2062f96bea0c3e",
+          "after_sha256": "dca4eddf7a6546830d587b1f83fda546448c9b22f128668d1ffad251c9910857",
+          "replacement_path": "build/checkpoint-sources/dca4eddf7a6546830d587b1f83fda546448c9b22f128668d1ffad251c9910857.gn"
+        },
+        {
+          "path": "components/ungoogled/farble_seed.cc",
+          "before_sha256": "501bb3df649b26ec8894d721b721f32d65a99713c69836ec26b9c54ddda91d21",
+          "after_sha256": null,
+          "replacement_path": null
+        },
+        {
+          "path": "components/ungoogled/farble_seed.h",
+          "before_sha256": "fdf00efd9473692b3bf0a487f1a1f1b6000f3cea5794c8ad8cb21e274e433cb4",
+          "after_sha256": null,
+          "replacement_path": null
+        },
+        {
+          "path": "components/ungoogled/fingerprint_data.h",
+          "before_sha256": "c38733e14ffb6b3d41d032b6433b424ed98a67cd6619fd7c3cf27d20b49ced6b",
+          "after_sha256": null,
+          "replacement_path": null
+        },
+        {
+          "path": "third_party/blink/renderer/core/css/media_values.cc",
+          "before_sha256": "3f3a202b7b1214ee937bf75fc4d5f7420d8fbe7eeb73eea32d647b1c9546dfad",
+          "after_sha256": "95838cbe56ece8fd7577b9fc903fd1463ae1dea6d699bb510c8ef5d8dce63b66",
+          "replacement_path": "build/checkpoint-sources/95838cbe56ece8fd7577b9fc903fd1463ae1dea6d699bb510c8ef5d8dce63b66.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/core/dom/element.cc",
+          "before_sha256": "2f630c43bf900d6547900b20e33cb6aa25466d31d587deb4b25f3a22ddb61f3d",
+          "after_sha256": "0424833e40c303a69461df9238e77e78171c8c3d4285a120f39967685cb6b825",
+          "replacement_path": "build/checkpoint-sources/0424833e40c303a69461df9238e77e78171c8c3d4285a120f39967685cb6b825.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/core/dom/range.cc",
+          "before_sha256": "b2654ee148db9d636d4733990ffa293ed23899daa5f4ad9ddb905b7be5995dea",
+          "after_sha256": "6e57c8938f7043ebf6b37a802975665a5a88838ea1d37df9f80d8c14cd607d6e",
+          "replacement_path": "build/checkpoint-sources/6e57c8938f7043ebf6b37a802975665a5a88838ea1d37df9f80d8c14cd607d6e.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/core/frame/local_dom_window.cc",
+          "before_sha256": "3eba776e12f26dfc30d74b227a51b65f628265916c1bec29706e6929f5f251ce",
+          "after_sha256": "4b325b84e06a1bc147c298de87f7ab282af319720d538604ab12cd68331ca98d",
+          "replacement_path": "build/checkpoint-sources/4b325b84e06a1bc147c298de87f7ab282af319720d538604ab12cd68331ca98d.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/core/frame/navigator_language.cc",
+          "before_sha256": "7037c2eb2bcbf91f759dda297e7e1d9e61aea0b9d235c523efe378b2c035f6e0",
+          "after_sha256": "873ddccccb812fb918cc2fe4779a49fc5341ff3e2b6cba2d713becdbe7438a5e",
+          "replacement_path": "build/checkpoint-sources/873ddccccb812fb918cc2fe4779a49fc5341ff3e2b6cba2d713becdbe7438a5e.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/core/frame/screen.cc",
+          "before_sha256": "55445537dc13365cf0ef8c29597f147f606deb510c5b39c7ebb1ada3af6bfdb1",
+          "after_sha256": "7e272d8a476850413211b684b2e6bc25bf54cf42b39544ae9cb3f4716c3e2c70",
+          "replacement_path": "build/checkpoint-sources/7e272d8a476850413211b684b2e6bc25bf54cf42b39544ae9cb3f4716c3e2c70.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/core/frame/web_frame_widget_impl.cc",
+          "before_sha256": "8fc11f0e45e7f75b96e01e3b9f1e1651f583c76f95d58e2f66ca2ac953ab92c7",
+          "after_sha256": "6e2299ec797c2042aa2d53ce566cdc2487d7caa72ed07b6d7374370145fdeaa5",
+          "replacement_path": "build/checkpoint-sources/6e2299ec797c2042aa2d53ce566cdc2487d7caa72ed07b6d7374370145fdeaa5.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/core/layout/layout_theme_font_provider_default.cc",
+          "before_sha256": "06d4e778633950fd04de52c1ee900ce86e7553709c41c3aca00fb35ad4f80701",
+          "after_sha256": "9ad0222c1b88020879caa047a006656d622101b4b67b8fea0b008786a06df289",
+          "replacement_path": "build/checkpoint-sources/9ad0222c1b88020879caa047a006656d622101b4b67b8fea0b008786a06df289.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/core/timing/memory_info.h",
+          "before_sha256": "a88788c89b4b1c432bae0eb369edd1f863003ddbce98f2ae45f57248e945a7a1",
+          "after_sha256": "8871c18bdc551cfe283a7a3e239be7db8face7d0b6a0dbbf1bb96d8550fa934e",
+          "replacement_path": "build/checkpoint-sources/8871c18bdc551cfe283a7a3e239be7db8face7d0b6a0dbbf1bb96d8550fa934e.h"
+        },
+        {
+          "path": "third_party/blink/renderer/modules/buckets/storage_bucket.cc",
+          "before_sha256": "30d1c16501cb5a218a5dc4f496f6cc5dc66e3dcc8f6bef26880004c2f3270030",
+          "after_sha256": "28d9b4858591500829179b4dfbf22b1549107b2dbb355ceac536b35c5d825618",
+          "replacement_path": "build/checkpoint-sources/28d9b4858591500829179b4dfbf22b1549107b2dbb355ceac536b35c5d825618.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/modules/canvas/canvas2d/canvas_path.cc",
+          "before_sha256": "89c9e051df70b93a54a7debc6c3f63895defde16eecc04e793087dd6f3ece27a",
+          "after_sha256": "33889d3d90f9df02c5145160b1c42b018f04287c237af980940f5603ba614d6a",
+          "replacement_path": "build/checkpoint-sources/33889d3d90f9df02c5145160b1c42b018f04287c237af980940f5603ba614d6a.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/modules/credentialmanagement/public_key_credential.cc",
+          "before_sha256": "997b2a67eb5f7b89a615701c49ae12cf0529a9c4908521cc7b1d8a51e7133264",
+          "after_sha256": "3567a8252f55a5d46247042bdcf530f06f5269b1778c6f946c851525613d517d",
+          "replacement_path": "build/checkpoint-sources/3567a8252f55a5d46247042bdcf530f06f5269b1778c6f946c851525613d517d.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/modules/font_access/font_access.cc",
+          "before_sha256": "9fb5562122e5079de956dc2f30be50ce8f5c80a46e8a988cb3372e5faefe37ca",
+          "after_sha256": "7f629d3122afdf27a7495deeb42253afdc734b79848011513f295105081241b0",
+          "replacement_path": "build/checkpoint-sources/7f629d3122afdf27a7495deeb42253afdc734b79848011513f295105081241b0.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/modules/mediarecorder/media_recorder.cc",
+          "before_sha256": "c388f6e96ff30f4419e7b802e78542be453a7e6ded3d43fe6523b86ad3d00791",
+          "after_sha256": "d0c1798c0c847d94d786d917267572f512703dcfe4cb19431fd9329d8083fca9",
+          "replacement_path": "build/checkpoint-sources/d0c1798c0c847d94d786d917267572f512703dcfe4cb19431fd9329d8083fca9.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/modules/netinfo/network_information.cc",
+          "before_sha256": "3fa2fec8862ead496f2b6153b024c53c3f2c25605b661eb0370b27fda330739a",
+          "after_sha256": "2912d785f4a29374c04c670e5eaa3901cbdbc931ac23dea6c4905b0e0ca875bc",
+          "replacement_path": "build/checkpoint-sources/2912d785f4a29374c04c670e5eaa3901cbdbc931ac23dea6c4905b0e0ca875bc.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/modules/notifications/notification.cc",
+          "before_sha256": "6f0d00df6da30c14e0ce92355e9e44c7da061044068d4443b269511014a036f2",
+          "after_sha256": "61f7ae617f1551103477e124a08c3808115b70cdd6c304741bebfbf2f6072614",
+          "replacement_path": "build/checkpoint-sources/61f7ae617f1551103477e124a08c3808115b70cdd6c304741bebfbf2f6072614.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/modules/permissions/permissions.cc",
+          "before_sha256": "a3e9a127e1c148bfd18a1b0fd5e9f3c8b6207406328cb579283943f0123cc928",
+          "after_sha256": "fac5ada82b06019becf3449942de9ed71c6732580aa5c1138af51c9f2495f42d",
+          "replacement_path": "build/checkpoint-sources/fac5ada82b06019becf3449942de9ed71c6732580aa5c1138af51c9f2495f42d.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/modules/plugins/dom_plugin_array.cc",
+          "before_sha256": "bfa8ceac0579c6cf3e3aae0d8bbd4ead5e553ad66f939a6344cb441b715670c6",
+          "after_sha256": "7f09b4cea5de5e1ffa3f201a5725e661dd92500a1e04384539d61bd7a6dc115d",
+          "replacement_path": "build/checkpoint-sources/7f09b4cea5de5e1ffa3f201a5725e661dd92500a1e04384539d61bd7a6dc115d.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/modules/quota/storage_manager.cc",
+          "before_sha256": "8a38b816f44c7bee6b012c4fa87c7c8fa542e1ddb82d8138c521f9ea285bd68f",
+          "after_sha256": "5289cebb75c1eeb36d5c284c5ab7ed6f861e6fdc90a12c5f9513a5bb60aa371a",
+          "replacement_path": "build/checkpoint-sources/5289cebb75c1eeb36d5c284c5ab7ed6f861e6fdc90a12c5f9513a5bb60aa371a.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/modules/screen_details/screen_detailed.cc",
+          "before_sha256": "c5bf5b1662dc7cb4dd38807fbcb7e6139c2c03eb5318c31f0346fe58023b36df",
+          "after_sha256": "60e137df7865f568348ba35983302f2539460b41b5e73da853c8673ffe8d49b2",
+          "replacement_path": "build/checkpoint-sources/60e137df7865f568348ba35983302f2539460b41b5e73da853c8673ffe8d49b2.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/modules/screen_orientation/screen_orientation.cc",
+          "before_sha256": "eaafb41ddb9abccb937c2831b60f495327bd63af5943757944d6b2d7ea62c176",
+          "after_sha256": "8d58973e69062cb904c7aff498a96a434cd4eadcb24c5c85cf51276db2e264f6",
+          "replacement_path": "build/checkpoint-sources/8d58973e69062cb904c7aff498a96a434cd4eadcb24c5c85cf51276db2e264f6.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/modules/webaudio/base_audio_context.h",
+          "before_sha256": "fb1769a3e52d6ef217471af440f3e1f0d067cde22b6898249661fcda3c6ea8a0",
+          "after_sha256": "ee32b02294ff3b00e031253a0dfd631762edad21a11f06a369b61edfc4e52766",
+          "replacement_path": "build/checkpoint-sources/ee32b02294ff3b00e031253a0dfd631762edad21a11f06a369b61edfc4e52766.h"
+        },
+        {
+          "path": "third_party/blink/renderer/modules/webgl/BUILD.gn",
+          "before_sha256": "2af1d04dce2e89a71b463a0d289a9ddeb7190052451b071b92d63d1bf34e42a7",
+          "after_sha256": "80c8971095b0f60a4bccdfb4cbc8ba285ec56504cb59f358e20d3677b723cc9f",
+          "replacement_path": "build/checkpoint-sources/80c8971095b0f60a4bccdfb4cbc8ba285ec56504cb59f358e20d3677b723cc9f.gn"
+        },
+        {
+          "path": "third_party/blink/renderer/modules/webgl/gpu_info.cc",
+          "before_sha256": "22dc23d39a12890f05e08240f80fe88f6d5920cf7f49efcabaf8839c972bbeec",
+          "after_sha256": null,
+          "replacement_path": null
+        },
+        {
+          "path": "third_party/blink/renderer/modules/webgl/gpu_info.h",
+          "before_sha256": "9d8f94f90d9ae7bacbe33ae3ef799fc89d5186a26eb72f9708a9f62ce3b5dfdb",
+          "after_sha256": null,
+          "replacement_path": null
+        },
+        {
+          "path": "third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc",
+          "before_sha256": "ae567340f48edaebc1f9385ea329f1caf54c59ca629eb53c69c6f52ae4f64978",
+          "after_sha256": "3004dad387737e193fb428416efd47b0d20c9063a0a2e229572efaff03e0ef34",
+          "replacement_path": "build/checkpoint-sources/3004dad387737e193fb428416efd47b0d20c9063a0a2e229572efaff03e0ef34.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/modules/webgpu/gpu.cc",
+          "before_sha256": "0b1c143f9637ec529fdff0b6f3a431bce8a4b0a92207667ee824b059408ccb4a",
+          "after_sha256": "9b1a5e84a67c56472fad5f9b13132ac2bd26fc22f8eed0d3fbc4e4b15947287e",
+          "replacement_path": "build/checkpoint-sources/9b1a5e84a67c56472fad5f9b13132ac2bd26fc22f8eed0d3fbc4e4b15947287e.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/platform/fonts/font_cache.cc",
+          "before_sha256": "014bb668db43b6d2e90525561d440b61f524b6864a70c8a5aefb9c2e739eac2c",
+          "after_sha256": "01b39123e8397869de595021fd2b64f29278e9b8d5d326f43549960aa67abd77",
+          "replacement_path": "build/checkpoint-sources/01b39123e8397869de595021fd2b64f29278e9b8d5d326f43549960aa67abd77.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/platform/fonts/font_cache.h",
+          "before_sha256": "160a6dba35ba36a98b220e30dfcf1cdc05204b7e75b34e5e8ae2ac0af366a22f",
+          "after_sha256": "81dfe92561f7cbb94cdd962cf378599fc04e83e54195622cf9c8bd6ef4034958",
+          "replacement_path": "build/checkpoint-sources/81dfe92561f7cbb94cdd962cf378599fc04e83e54195622cf9c8bd6ef4034958.h"
+        },
+        {
+          "path": "third_party/blink/renderer/platform/fonts/simple_font_data.cc",
+          "before_sha256": "c78e8159e58c662f30ed1dd50d40355d499d6dbdb93b1677cfb70a1bc2094706",
+          "after_sha256": "7a0f21e644321aa2533f95e0d00691b3a0664875e73fe95d9dea0a4683b01a2c",
+          "replacement_path": "build/checkpoint-sources/7a0f21e644321aa2533f95e0d00691b3a0664875e73fe95d9dea0a4683b01a2c.cc"
+        },
+        {
+          "path": "third_party/blink/renderer/platform/fonts/skia/skia_text_metrics.cc",
+          "before_sha256": "713f0a531dbd37397a27ff7d331733726c45054a1c942a9f1ba91ece0f0e5cad",
+          "after_sha256": "118ef885b32f46d86e4047d4da2241dc3c58e0e7a785b3aed72946fed2a8e2ec",
+          "replacement_path": "build/checkpoint-sources/118ef885b32f46d86e4047d4da2241dc3c58e0e7a785b3aed72946fed2a8e2ec.cc"
+        },
+        {
+          "path": "tools/metrics/BUILD.gn",
+          "before_sha256": "27cd43063a1fddff6b97e043d2c1a3928e36f3e7eeb8adc7628684826fa19e59",
+          "after_sha256": "bbb2a4833da32b707b3205505ec83424d56a6ee65ccad634c2e0f83bb70a2bbb",
+          "replacement_path": "build/checkpoint-sources/bbb2a4833da32b707b3205505ec83424d56a6ee65ccad634c2e0f83bb70a2bbb.gn"
+        },
+        {
+          "path": "v8/src/inspector/v8-runtime-agent-impl.cc",
+          "before_sha256": "9e2bd3974d73443578c6fafe08f3947ffc8a7048bab60539cd6effa4393cd989",
+          "after_sha256": "b268dc1b53a6e7ec4a57be2067e783def25af6d4f93d6cc623b1c5c6f3bae568",
+          "replacement_path": "build/checkpoint-sources/b268dc1b53a6e7ec4a57be2067e783def25af6d4f93d6cc623b1c5c6f3bae568.cc"
+        }
+      ],
+      "scope": "Apply the reviewed Windows 159 Lite cleanup from the accepted stage 1 checkpoint. Authenticate all donor paths before source replacement or removal. Preserve unchanged sources and GN arguments, regenerate GN and rerun all acceptance checks."
     }
   ]
 }

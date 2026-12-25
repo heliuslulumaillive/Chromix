@@ -65,21 +65,6 @@ diff --git a/base/BUILD.gn b/base/BUILD.gn
  process_version("check_version_internal") {
    template_file = "//base/check_version_internal.h.in"
    output = "$target_gen_dir/check_version_internal.h"
-diff --git a/chrome/app/BUILD.gn b/chrome/app/BUILD.gn
---- a/chrome/app/BUILD.gn
-+++ b/chrome/app/BUILD.gn
-@@ -63,7 +63,10 @@
-   deps = [ ":command_ids" ]
- 
-   if (is_win) {
--    sources += [ "chrome_dll.rc" ]
-+    sources += [
-+      "chrome_dll.rc",
-+      "etw_events/chrome_events_win.rc",
-+    ]
- 
-     deps += [
-       "//build:branding_buildflags",
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
@@ -117,87 +102,6 @@ diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
      "//components/safe_browsing/core/common/proto:crx_info_proto",
      "//components/safe_browsing/core/common/proto:csd_proto",
      "//components/search_engines:test_support",
-diff --git a/chrome/browser/download/BUILD.gn b/chrome/browser/download/BUILD.gn
---- a/chrome/browser/download/BUILD.gn
-+++ b/chrome/browser/download/BUILD.gn
-@@ -596,6 +596,9 @@
-       "//components/infobars/content",
-       "//components/lookalikes/core:safety_tips",
-       "//components/page_load_metrics/browser:test_support",
-+      "//components/safe_browsing/content/browser:safe_browsing_service",
-+      "//components/safe_browsing/content/common/file_type_policies",
-+      "//components/safe_browsing/content/common/file_type_policies:file_type_policies_test_support",
-       "//components/services/quarantine:test_support",
-       "//content/public/browser",
-       "//content/test:test_support",
-diff --git a/chrome/browser/enterprise/BUILD.gn b/chrome/browser/enterprise/BUILD.gn
---- a/chrome/browser/enterprise/BUILD.gn
-+++ b/chrome/browser/enterprise/BUILD.gn
-@@ -438,6 +438,7 @@
-     "data_protection/data_protection_page_user_data.cc",
-     "data_protection/data_protection_url_lookup_service_factory.cc",
-     "data_protection/data_protection_utils.cc",
-+    "data_protection/view_source_navigation_throttle.cc",
-     "encryption/cache_encryption_provider_impl.cc",
-     "identifiers/profile_id_delegate_impl.cc",
-     "identifiers/profile_id_service_factory.cc",
-@@ -796,6 +797,7 @@
-       "signin/enterprise_signin_prefs.cc",
-       "signin/enterprise_signin_service.cc",
-       "signin/enterprise_signin_service_factory.cc",
-+      "signin/managed_profile_creation_controller.cc",
-       "signin/managed_profile_creator.cc",
-       "signin/managed_profile_required_navigation_throttle.cc",
-       "signin/oidc_authentication_signin_interceptor.cc",
-diff --git a/chrome/browser/enterprise/data_protection/BUILD.gn b/chrome/browser/enterprise/data_protection/BUILD.gn
---- a/chrome/browser/enterprise/data_protection/BUILD.gn
-+++ b/chrome/browser/enterprise/data_protection/BUILD.gn
-@@ -48,6 +48,11 @@
-     "//ui/base/clipboard:clipboard_test_support",
-   ]
- 
-+  if ((enterprise_data_controls || enterprise_screenshot_protection) &&
-+      !is_android) {
-+    sources += [ "paste_allowed_request_unittest.cc" ]
-+    deps += [ "//components/enterprise/connectors/core:cloud_content_scanning" ]
-+  }
- 
-   if (enable_extensions && enterprise_local_content_analysis) {
-     sources += [ "print_utils_unittest.cc" ]
-diff --git a/chrome/browser/extensions/BUILD.gn b/chrome/browser/extensions/BUILD.gn
---- a/chrome/browser/extensions/BUILD.gn
-+++ b/chrome/browser/extensions/BUILD.gn
-@@ -395,6 +395,8 @@
-     "menu_manager_factory.h",
-     "navigation_extension_enabler.cc",
-     "navigation_extension_enabler.h",
-+    "omaha_attributes_handler.cc",
-+    "omaha_attributes_handler.h",
-     "open_tab_helper.cc",
-     "open_tab_helper.h",
-     "pack_extension_job.cc",
-diff --git a/chrome/browser/feedback/BUILD.gn b/chrome/browser/feedback/BUILD.gn
---- a/chrome/browser/feedback/BUILD.gn
-+++ b/chrome/browser/feedback/BUILD.gn
-@@ -297,6 +297,7 @@
-       "//base",
-       "//chrome/browser/ui/toolbar",
-       "//chrome/test:test_support",
-+      "//components/safe_browsing/content/browser:client_side_detection",
-       "//content/test:test_support",
-       "//testing/gtest",
-     ]
-diff --git a/chrome/browser/feedback/report_unsafe_site/BUILD.gn b/chrome/browser/feedback/report_unsafe_site/BUILD.gn
---- a/chrome/browser/feedback/report_unsafe_site/BUILD.gn
-+++ b/chrome/browser/feedback/report_unsafe_site/BUILD.gn
-@@ -12,6 +12,7 @@
-       "//skia",
-     ]
-     deps = [
-+      "//components/safe_browsing/content/browser:client_side_detection",
-       "//components/viz/common",
-     ]
-   }
 diff --git a/chrome/browser/profiles/BUILD.gn b/chrome/browser/profiles/BUILD.gn
 --- a/chrome/browser/profiles/BUILD.gn
 +++ b/chrome/browser/profiles/BUILD.gn
@@ -251,151 +155,6 @@ diff --git a/chrome/browser/profiles/BUILD.gn b/chrome/browser/profiles/BUILD.gn
 +    ]
 +  }
 +}
-diff --git a/chrome/browser/safe_browsing/BUILD.gn b/chrome/browser/safe_browsing/BUILD.gn
---- a/chrome/browser/safe_browsing/BUILD.gn
-+++ b/chrome/browser/safe_browsing/BUILD.gn
-@@ -7,8 +7,6 @@
- import("//extensions/buildflags/buildflags.gni")
- 
- static_library("safe_browsing") {
--  sources = [ "safe_browsing_dummy.cc" ]
--  if (false) {
-   public = [
-     "interstitials/chrome_controller_client.h",
-     "metrics/bundled_settings_metrics_provider.h",
-@@ -108,10 +106,9 @@
-     "//services/preferences/public/cpp",
-     "//ui/base",
-   ]
--  }
--  deps = []
- 
-   if (enable_extensions) {
-+    deps += [ "//chrome/browser/ui/web_applications" ]
- 
-     if (is_chromeos) {
-       deps += [ "//chromeos/ash/components/system" ]
-@@ -145,6 +142,14 @@
-       "//chrome/browser/ui:scoped_tabbed_browser_displayer",
-       "//chrome/browser/ui/views/frame:browser_view_header",
-     ]
-+    public += [
-+      "generated_security_settings_bundle_pref.h",
-+      "settings/generated_safe_browsing_pref.h",
-+    ]
-+    sources += [
-+      "generated_security_settings_bundle_pref.cc",
-+      "settings/generated_safe_browsing_pref.cc",
-+    ]
-   }
- 
-   if (is_chromeos) {
-@@ -153,6 +158,22 @@
-     allow_circular_includes_from += [ "//chrome/browser/ash/file_manager" ]
-   }
- 
-+  if (is_win || is_mac || is_linux || is_chromeos) {
-+    public += [ "security_settings_bundle_toast_helper.h" ]
-+    sources += [ "security_settings_bundle_toast_helper.cc" ]
-+    deps += [
-+      "//chrome/browser/ui/browser_window",
-+      "//chrome/browser/ui/toasts",
-+      "//chrome/browser/ui/toasts/api:toasts",
-+
-+      # Shows the safe_browsing views dialogs (toolkit_views only), which in
-+      # turn include this target's chrome_password_protection_service.h.
-+      "//chrome/browser/ui/views/safe_browsing",
-+    ]
-+
-+    allow_circular_includes_from +=
-+        [ "//chrome/browser/ui/views/safe_browsing" ]
-+  }
- 
-   # Cloud content analysis is also used by enterprise connectors when Safe
-   # Browsing is disabled.
-@@ -719,7 +740,6 @@
- }
- 
- source_set("metrics_collector") {
--  if (false) {
-   sources = [
-     "metrics_collector/safe_browsing_metrics_collector_factory.cc",
-     "metrics_collector/safe_browsing_metrics_collector_factory.h",
-@@ -737,7 +757,6 @@
-     "//components/safe_browsing/core/common:safe_browsing_prefs",
-     "//content/public/browser",
-   ]
--  }
- }
- 
- source_set("unit_tests") {
-diff --git a/chrome/browser/ui/autofill/BUILD.gn b/chrome/browser/ui/autofill/BUILD.gn
---- a/chrome/browser/ui/autofill/BUILD.gn
-+++ b/chrome/browser/ui/autofill/BUILD.gn
-@@ -139,6 +139,8 @@
-     "autofill_suggestion_controller.cc",
-     "autofill_suggestion_controller_utils.cc",
-     "chrome_autofill_client.cc",
-+    "chrome_otp_phish_guard_delegate.cc",
-+    "chrome_otp_phish_guard_delegate.h",
-     "key_press_handler_registration.cc",
-     "next_idle_barrier.cc",
-     "popup_controller_common.cc",
-diff --git a/chrome/browser/ui/tab_contents/BUILD.gn b/chrome/browser/ui/tab_contents/BUILD.gn
---- a/chrome/browser/ui/tab_contents/BUILD.gn
-+++ b/chrome/browser/ui/tab_contents/BUILD.gn
-@@ -36,6 +36,7 @@
- 
- source_set("impl") {
-   sources = [
-+    "chrome_web_contents_view_handle_drop.cc",
-     "core_tab_helper.cc",
-     "tab_contents_iterator.cc",
-   ]
-diff --git a/chrome/browser/ui/views/file_system_access/BUILD.gn b/chrome/browser/ui/views/file_system_access/BUILD.gn
---- a/chrome/browser/ui/views/file_system_access/BUILD.gn
-+++ b/chrome/browser/ui/views/file_system_access/BUILD.gn
-@@ -114,6 +114,7 @@
-         "//chrome/browser/ui/views:file_system_access_test_support",
-         "//chrome/browser/ui/views/frame:toolbar_button_provider",
-         "//chrome/browser/ui/views/page_action:page_action_test_support",
-+        "//components/safe_browsing/content/common/file_type_policies:file_type_policies_test_support",
-       ]
-     }
-   }
-diff --git a/chrome/browser/ui/views/page_info/BUILD.gn b/chrome/browser/ui/views/page_info/BUILD.gn
---- a/chrome/browser/ui/views/page_info/BUILD.gn
-+++ b/chrome/browser/ui/views/page_info/BUILD.gn
-@@ -29,6 +29,7 @@
-     "safety_tip_page_info_bubble_view.h",
-     "security_information_view.h",
-     "star_rating_view.h",
-+    "suspicious_site_bubble_view.h",
-     "web_view_side_panel_view.h",
-   ]
- 
-diff --git a/chrome/browser/ui/webui/feedback/report_unsafe_site/BUILD.gn b/chrome/browser/ui/webui/feedback/report_unsafe_site/BUILD.gn
---- a/chrome/browser/ui/webui/feedback/report_unsafe_site/BUILD.gn
-+++ b/chrome/browser/ui/webui/feedback/report_unsafe_site/BUILD.gn
-@@ -26,6 +26,7 @@
-     "//chrome/browser/feedback/report_unsafe_site",
-     "//chrome/browser/ui/webui/top_chrome",
-     "//chrome/common",
-+    "//components/safe_browsing/content/browser:client_side_detection",
-     "//components/url_formatter",
-     "//components/viz/common",
-     "//content/public/browser",
-diff --git a/chrome/browser/webshare/BUILD.gn b/chrome/browser/webshare/BUILD.gn
---- a/chrome/browser/webshare/BUILD.gn
-+++ b/chrome/browser/webshare/BUILD.gn
-@@ -139,6 +139,7 @@
-       "//chrome/browser/safe_browsing:test_support",
-       "//chrome/browser/ui/views/frame:browser_view_header",
-       "//chrome/test:test_support",
-+      "//components/safe_browsing/content/common/file_type_policies:file_type_policies_test_support",
-       "//components/safe_browsing/core/browser/db:test_database_manager",
-       "//components/safe_browsing/core/browser/db:v5_get_hash_protocol_manager",
-       "//content/public/browser",
 diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
 --- a/chrome/test/BUILD.gn
 +++ b/chrome/test/BUILD.gn
@@ -521,35 +280,6 @@ diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
        "//ui/base:base_interactive_ui_tests",
        "//ui/base/clipboard:clipboard_interactive_ui_tests",
        "//ui/display:display_interactive_ui_tests",
-diff --git a/components/browser_sync/BUILD.gn b/components/browser_sync/BUILD.gn
---- a/components/browser_sync/BUILD.gn
-+++ b/components/browser_sync/BUILD.gn
-@@ -14,6 +14,8 @@
-     "sync_engine_factory_impl.h",
-     "sync_internals_message_handler.cc",
-     "sync_internals_message_handler.h",
-+    "sync_to_signin_migration.cc",
-+    "sync_to_signin_migration.h",
-   ]
- 
-   public_deps = [
-diff --git a/components/enterprise/buildflags/buildflags.gni b/components/enterprise/buildflags/buildflags.gni
---- a/components/enterprise/buildflags/buildflags.gni
-+++ b/components/enterprise/buildflags/buildflags.gni
-@@ -10,11 +10,11 @@
-   # Indicates support for content analysis against a cloud agent for Enterprise
-   # Connector policies.
-   enterprise_cloud_content_analysis =
--      false
-+      is_win || is_mac || is_linux || is_chromeos || is_ios
- 
-   # Indicates support for content analysis against a cloud agent for Enterprise
-   # Connector policies.
--  enterprise_local_content_analysis = false
-+  enterprise_local_content_analysis = is_win || is_mac || is_linux
- 
-   # Indicates support for Data Control rules.
-   enterprise_data_controls =
 diff --git a/components/history/core/browser/BUILD.gn b/components/history/core/browser/BUILD.gn
 --- a/components/history/core/browser/BUILD.gn
 +++ b/components/history/core/browser/BUILD.gn
@@ -561,98 +291,6 @@ diff --git a/components/history/core/browser/BUILD.gn b/components/history/core/
      "history_backend_client.h",
      "history_backend_notifier.h",
      "history_backend_observer.h",
-diff --git a/components/safe_browsing/buildflags.gni b/components/safe_browsing/buildflags.gni
---- a/components/safe_browsing/buildflags.gni
-+++ b/components/safe_browsing/buildflags.gni
-@@ -26,7 +26,6 @@
-   } else {
-     safe_browsing_mode = 1
-   }
--  safe_browsing_mode = 0
- 
-   # Allows building without //third_party/unrar included, for license reasons
-   safe_browsing_use_unrar = true
-diff --git a/components/safe_browsing/core/browser/BUILD.gn b/components/safe_browsing/core/browser/BUILD.gn
---- a/components/safe_browsing/core/browser/BUILD.gn
-+++ b/components/safe_browsing/core/browser/BUILD.gn
-@@ -4,6 +4,8 @@
- 
- source_set("browser") {
-   sources = [
-+    "client_side_detection_host_base.cc",
-+    "client_side_detection_host_base.h",
-     "credit_card_form_event.cc",
-     "credit_card_form_event.h",
-     "ping_manager/ping_manager.cc",
-@@ -23,6 +25,8 @@
-     "url_checker/url_checker_delegate.h",
-     "url_checker/url_realtime_mechanism.cc",
-     "url_checker/url_realtime_mechanism.h",
-+    "user_population.cc",
-+    "user_population.h",
-   ]
- 
-   public_deps = [
-@@ -81,6 +85,8 @@
-   sources = [
-     "client_side_detection_feature_cache_base.cc",
-     "client_side_detection_feature_cache_base.h",
-+    "client_side_detection_service_base.cc",
-+    "client_side_detection_service_base.h",
-   ]
- 
-   public_deps = [
-diff --git a/components/safe_browsing/core/common/BUILD.gn b/components/safe_browsing/core/common/BUILD.gn
---- a/components/safe_browsing/core/common/BUILD.gn
-+++ b/components/safe_browsing/core/common/BUILD.gn
-@@ -5,8 +5,21 @@
- import("//components/safe_browsing/buildflags.gni")
- import("//mojo/public/tools/bindings/mojom.gni")
- 
--group("safe_browsing_prefs") {
--  # SafeBrowsing prefs are disabled
-+static_library("safe_browsing_prefs") {
-+  sources = [
-+    "safe_browsing_prefs.cc",
-+    "safe_browsing_prefs.h",
-+  ]
-+
-+  deps = [
-+    ":features",
-+    ":switches",
-+    "//components/pref_registry",
-+    "//components/prefs",
-+    "//net",
-+  ]
-+
-+  public_deps = [ "//base" ]
- }
- 
- source_set("safe_browsing_policy_handler") {
-diff --git a/components/signin/core/browser/BUILD.gn b/components/signin/core/browser/BUILD.gn
---- a/components/signin/core/browser/BUILD.gn
-+++ b/components/signin/core/browser/BUILD.gn
-@@ -25,6 +25,8 @@
-     "account_preview_data_fetcher.h",
-     "account_preview_data_service.cc",
-     "account_preview_data_service.h",
-+    "account_preview_data_service_impl.cc",
-+    "account_preview_data_service_impl.h",
-     "account_preview_heuristic.cc",
-     "account_preview_heuristic.h",
-     "account_preview_metrics_recorder.cc",
-diff --git a/components/signin/public/base/BUILD.gn b/components/signin/public/base/BUILD.gn
---- a/components/signin/public/base/BUILD.gn
-+++ b/components/signin/public/base/BUILD.gn
-@@ -272,6 +272,8 @@
-   defines = [ "IS_SIGNIN_SWITCHES_IMPL" ]
- 
-   sources = [
-+    "signin_pref_names.cc",
-+    "signin_pref_names.h",
-     "signin_switches.cc",
-     "signin_switches.h",
-   ]
 diff --git a/components/translate/core/common/BUILD.gn b/components/translate/core/common/BUILD.gn
 --- a/components/translate/core/common/BUILD.gn
 +++ b/components/translate/core/common/BUILD.gn
@@ -667,15 +305,12 @@ diff --git a/components/translate/core/common/BUILD.gn b/components/translate/co
 diff --git a/components/ungoogled/BUILD.gn b/components/ungoogled/BUILD.gn
 --- a/components/ungoogled/BUILD.gn
 +++ b/components/ungoogled/BUILD.gn
-@@ -4,6 +4,11 @@
+@@ -4,6 +4,8 @@
  
  component("ungoogled_switches") {
    sources = [
 +    "persona_profile.h",
 +    "persona_profile.cc",
-+    "farble_seed.h",
-+    "farble_seed.cc",
-+    "fingerprint_data.h",
      "ungoogled_switches.h",
      "ungoogled_switches.cc",
    ]
@@ -734,18 +369,16 @@ diff --git a/third_party/blink/renderer/modules/BUILD.gn b/third_party/blink/ren
 diff --git a/third_party/blink/renderer/modules/webgl/BUILD.gn b/third_party/blink/renderer/modules/webgl/BUILD.gn
 --- a/third_party/blink/renderer/modules/webgl/BUILD.gn
 +++ b/third_party/blink/renderer/modules/webgl/BUILD.gn
-@@ -48,6 +48,10 @@
+@@ -48,6 +48,8 @@
      "ext_texture_norm_16.cc",
      "ext_texture_norm_16.h",
      "gl_string_query.h",
-+    "gpu_info.cc",
-+    "gpu_info.h",
 +    "gpu_fingerprint.cc",
 +    "gpu_fingerprint.h",
      "khr_parallel_shader_compile.cc",
      "khr_parallel_shader_compile.h",
      "nv_shader_noperspective_interpolation.cc",
-@@ -196,6 +200,7 @@
+@@ -196,6 +198,7 @@
    public_deps = [ "//device/vr/public/mojom:vr_service_blink" ]
    deps = [
      "//device/vr/buildflags",
@@ -772,14 +405,3 @@ diff --git a/third_party/blink/renderer/platform/BUILD.gn b/third_party/blink/re
      "peerconnection/rtc_ice_candidate_platform.cc",
      "peerconnection/rtc_ice_candidate_platform.h",
      "peerconnection/rtc_offer_options_platform.h",
-diff --git a/tools/metrics/BUILD.gn b/tools/metrics/BUILD.gn
---- a/tools/metrics/BUILD.gn
-+++ b/tools/metrics/BUILD.gn
-@@ -40,6 +40,7 @@
-     ":ukm_xml",
-   ]
- 
-+  # Keep this dependency gated for source tarballs without Git metadata.
-   # Only include histograms_xml if we have access to dirmd data, which
-   # is used to populate ownership information. This is disabled
-   # for non-git checkouts, as dirmd doesn't work on non-git checkout.

@@ -47,79 +47,6 @@ new file mode 100644
 +}  // namespace base
 +
 +#endif  // BASE_UXR_HEADLESS_SCREEN_H_
-diff --git a/chrome/browser/feedback/report_unsafe_site/screenshot_taker.cc b/chrome/browser/feedback/report_unsafe_site/screenshot_taker.cc
---- a/chrome/browser/feedback/report_unsafe_site/screenshot_taker.cc
-+++ b/chrome/browser/feedback/report_unsafe_site/screenshot_taker.cc
-@@ -7,6 +7,7 @@
- #include <algorithm>
- #include <memory>
- 
-+#include "components/safe_browsing/content/browser/client_side_detection_host.h"
- #include "components/viz/common/frame_sinks/copy_output_result.h"
- #include "content/public/browser/render_widget_host_view.h"
- #include "content/public/browser/web_contents.h"
-@@ -59,7 +60,8 @@
-   gfx::Size target_size = ComputeTargetSize(
-       view_size,
-       gfx::Size(
--          4096, 2160));
-+          safe_browsing::ClientSideDetectionHost::kMaxHighResScreenshotWidth,
-+          safe_browsing::ClientSideDetectionHost::kMaxHighResScreenshotHeight));
-   std::move(copy_from_surface_callback)
-       .Run(gfx::Rect(view_size), target_size,
-            base::BindOnce(&ScreenshotTaker::OnGotScreenshot,
-diff --git a/chrome/browser/ui/views/extensions/extension_view_views.cc b/chrome/browser/ui/views/extensions/extension_view_views.cc
---- a/chrome/browser/ui/views/extensions/extension_view_views.cc
-+++ b/chrome/browser/ui/views/extensions/extension_view_views.cc
-@@ -5,6 +5,7 @@
- #include "chrome/browser/ui/views/extensions/extension_view_views.h"
- 
- #include "base/functional/bind.h"
-+#include "base/trace_event/trace_event.h"
- #include "build/build_config.h"
- #include "chrome/browser/extensions/extension_view_host.h"
- #include "chrome/browser/profiles/profile.h"
-@@ -104,6 +105,10 @@
- void ExtensionViewViews::ResizeDueToAutoResize(
-     content::WebContents* web_contents,
-     const gfx::Size& new_size) {
-+  TRACE_EVENT_INSTANT(TRACE_DISABLED_BY_DEFAULT("viz.surface_id_flow"),
-+                      "ExtensionView.AutoResize", "extension",
-+                      host_->extension_id(), "size_dip", new_size.ToString(),
-+                      "visible", GetVisible());
-   // Don't actually do anything with this information until we have been shown.
-   // Size changes will not be honored by lower layers while we are hidden.
-   if (!GetVisible()) {
-diff --git a/components/send_tab_to_self/entry_point_display_reason.cc b/components/send_tab_to_self/entry_point_display_reason.cc
---- a/components/send_tab_to_self/entry_point_display_reason.cc
-+++ b/components/send_tab_to_self/entry_point_display_reason.cc
-@@ -10,6 +10,7 @@
- #include "components/send_tab_to_self/send_tab_to_self_model.h"
- #include "components/send_tab_to_self/send_tab_to_self_sync_service.h"
- #include "components/signin/public/base/signin_buildflags.h"
-+#include "components/signin/public/base/signin_pref_names.h"
- #include "components/signin/public/identity_manager/account_info.h"
- #include "components/sync/service/sync_service.h"
- #include "url/gurl.h"
-@@ -26,7 +27,18 @@
-   // Guest Sessions and kiosk sessions) cannot sign in via a browser promo.
-   return false;
- #else
-+  const bool signin_allowed = pref_service->GetBoolean(prefs::kSigninAllowed);
-+  if (!signin_allowed) {
-     return false;
-+  }
-+
-+  const bool disabled_by_policy = sync_service->HasDisableReason(
-+      syncer::SyncService::DISABLE_REASON_ENTERPRISE_POLICY);
-+  if (disabled_by_policy || sync_service->IsLocalSyncEnabled()) {
-+    return false;
-+  }
-+
-+  return true;
- #endif  // BUILDFLAG(IS_CHROMEOS)
- }
- 
 diff --git a/content/browser/renderer_host/cross_process_frame_connector.cc b/content/browser/renderer_host/cross_process_frame_connector.cc
 --- a/content/browser/renderer_host/cross_process_frame_connector.cc
 +++ b/content/browser/renderer_host/cross_process_frame_connector.cc
@@ -351,28 +278,6 @@ diff --git a/third_party/blink/renderer/core/frame/remote_frame.h b/third_party/
    // Called when the main frame's zoom level is changed and should be propagated
    // to the remote's associated view.
    void ZoomFactorChanged(double zoom_factor);
-diff --git a/third_party/blink/renderer/core/frame/screen.cc b/third_party/blink/renderer/core/frame/screen.cc
---- a/third_party/blink/renderer/core/frame/screen.cc
-+++ b/third_party/blink/renderer/core/frame/screen.cc
-@@ -29,6 +29,10 @@
- #include "third_party/blink/renderer/core/frame/screen.h"
- 
- #include "base/numerics/safe_conversions.h"
-+// Display geometry is owned by native windowing and ScreenMetricsEmulator.
-+#include "base/command_line.h"  // UXR
-+#include "base/uxr_config.h"
-+#include "base/strings/string_number_conversions.h"  // UXR
- #include "services/network/public/mojom/permissions_policy/permissions_policy_feature.mojom-blink.h"
- #include "third_party/blink/renderer/core/dom/document.h"
- #include "third_party/blink/renderer/core/event_target_names.h"
-@@ -157,6 +161,7 @@
- }
- 
- bool Screen::isExtended() const {
-+// Display geometry is owned by native windowing and ScreenMetricsEmulator.
-   if (!DomWindow()) {
-     return false;
-   }
 diff --git a/third_party/blink/renderer/core/frame/screen_metrics_emulator.cc b/third_party/blink/renderer/core/frame/screen_metrics_emulator.cc
 --- a/third_party/blink/renderer/core/frame/screen_metrics_emulator.cc
 +++ b/third_party/blink/renderer/core/frame/screen_metrics_emulator.cc
@@ -493,32 +398,6 @@ diff --git a/third_party/blink/renderer/core/frame/web_remote_frame_impl.cc b/th
    visual_properties.visible_viewport_size =
        ancestor_widget->VisibleViewportSize();
    const std::vector<gfx::Rect>& viewport_segments =
-diff --git a/third_party/blink/renderer/modules/screen_details/screen_detailed.cc b/third_party/blink/renderer/modules/screen_details/screen_detailed.cc
---- a/third_party/blink/renderer/modules/screen_details/screen_detailed.cc
-+++ b/third_party/blink/renderer/modules/screen_details/screen_detailed.cc
-@@ -7,6 +7,9 @@
- #include <cmath>
- 
- #include "base/numerics/safe_conversions.h"
-+// Display geometry is owned by native windowing and ScreenMetricsEmulator.
-+#include "base/strings/string_number_conversions.h"
-+#include "base/uxr_config.h"
- #include "third_party/blink/renderer/core/frame/local_dom_window.h"
- #include "third_party/blink/renderer/core/frame/local_frame.h"
- #include "third_party/blink/renderer/core/frame/settings.h"
-diff --git a/third_party/blink/renderer/modules/screen_orientation/screen_orientation.cc b/third_party/blink/renderer/modules/screen_orientation/screen_orientation.cc
---- a/third_party/blink/renderer/modules/screen_orientation/screen_orientation.cc
-+++ b/third_party/blink/renderer/modules/screen_orientation/screen_orientation.cc
-@@ -2,6 +2,9 @@
- // Use of this source code is governed by a BSD-style license that can be
- // found in the LICENSE file.
- 
-+// Display geometry is owned by native windowing and ScreenMetricsEmulator.
-+#include "base/strings/string_number_conversions.h"  // UXR
-+#include "base/uxr_config.h"  // UXR
- #include "third_party/blink/renderer/modules/screen_orientation/screen_orientation.h"
- 
- #include <memory>
 diff --git a/third_party/blink/renderer/modules/screen_orientation/screen_orientation_controller.cc b/third_party/blink/renderer/modules/screen_orientation/screen_orientation_controller.cc
 --- a/third_party/blink/renderer/modules/screen_orientation/screen_orientation_controller.cc
 +++ b/third_party/blink/renderer/modules/screen_orientation/screen_orientation_controller.cc

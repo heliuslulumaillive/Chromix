@@ -35,6 +35,7 @@ on:
       - 'patches/lite-windows159-build/**'
       - 'patches/lite-win156/retirement-manifest.json'
       - 'tools/lite_patch_stack.py'
+      - 'tools/lite_originals.py'
       - 'tools/archive_windows_files.py'
       - 'tools/chromium159_base.py'
       - 'tools/restoration_rules.py'

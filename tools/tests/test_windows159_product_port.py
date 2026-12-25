@@ -36,7 +36,8 @@ class Windows159ProductPortTests(unittest.TestCase):
     def test_complete_source_port_does_not_claim_runtime_acceptance(self):
         manifest = port.load(self.repo)
         self.assertEqual(len(manifest['groups']), 26)
-        self.assertEqual(len(manifest['sourceFiles']), 686)
+        self.assertEqual(len(manifest['sourceFiles']), 691)
+        self.assertEqual(len(port.lite_originals.originals(manifest)), 348)
         self.assertFalse(manifest['compiled'])
         active = lite_patch_stack.load(ROOT)
         self.assertEqual(active['runtime']['chromium_version'], manifest['chromiumVersion'])
@@ -59,9 +60,46 @@ class Windows159ProductPortTests(unittest.TestCase):
         release = json.loads((self.repo / port.RELEASE).read_bytes())
         expected = additions(row['path'] for row in release['patches'][:-1])
         selected = additions(row['path'] for row in self.manifest['groups'])
+        for name in port.RETIRED_HELPERS:
+            self.assertNotIn(name, selected)
+            expected.pop(name, None)
+        for name in port.INCLUDE_ONLY:
+            self.assertEqual(expected[name], {'uxr_config'})
+            expected[name].remove('uxr_config')
         missing = {name: sorted(names - selected.get(name, set()))
                    for name, names in expected.items() if names - selected.get(name, set())}
         self.assertEqual(missing, {}, 'A partial browser patch displaced a full release feature')
+
+    def test_originals_bind_both_the_baseline_and_original_archive(self):
+        entry = next(r for r in self.manifest['sourceFiles'] if r['path'] == port.SIGNIN_CLIENT)
+        for key in ('before', 'after', 'original'):
+            value = entry[key]
+            entry[key] = False if key == 'original' else '0' * 64
+            self.save()
+            with self.assertRaisesRegex(ValueError, 'original-file'):
+                port.load(self.repo)
+            entry[key] = value
+
+    def test_originals_preflight_all_bytes_and_roundtrip_absence(self):
+        upstream, archive, tree = (self.repo / n for n in ('upstream', 'archive', 'tree'))
+        pairs = {}
+        for name, first, last in [('a', b'upstream', b'chromium'), ('b', None, b'restored'), ('c', b'dummy', None)]:
+            pairs[name] = port.digest(first), port.digest(last)
+            for root, data in ((upstream, first), (archive, last), (tree, first)):
+                if data is not None:
+                    port.write_if_changed(root / name, data)
+        (archive / 'c').write_bytes(b'unexpected')
+        with self.assertRaisesRegex(ValueError, 'identity mismatch'):
+            port.lite_originals.restore(tree, archive, pairs)
+        self.assertEqual((tree / 'a').read_bytes(), b'upstream')
+        (archive / 'c').unlink()
+        port.lite_originals.restore(tree, archive, pairs)
+        self.assertEqual((tree / 'b').read_bytes(), b'restored')
+        self.assertFalse((tree / 'c').exists())
+        port.lite_originals.restore(tree, upstream, pairs, reverse=True)
+        self.assertEqual((tree / 'a').read_bytes(), b'upstream')
+        self.assertFalse((tree / 'b').exists())
+        self.assertEqual((tree / 'c').read_bytes(), b'dummy')
 
     def test_rehashed_manifest_cannot_drop_a_release_topic(self):
         self.manifest['groups'].pop()

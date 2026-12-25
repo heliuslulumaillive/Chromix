@@ -188,6 +188,18 @@ def verify_base(repo, work):
     return {'verified_base_paths':len(rows)}
 
 
+def original_files(repo, work, *, capture):
+    try:
+        from . import lite_originals, lite_patch_stack, verify_windows159_product_port
+    except ImportError:
+        import lite_originals, lite_patch_stack, verify_windows159_product_port
+    lite_patch_stack.load(repo)
+    pairs = lite_originals.originals(verify_windows159_product_port.load(repo))
+    action = lite_originals.cache if capture else lite_originals.restore
+    action(owned(work, 'src'), owned(work, 'native159-base/originals'), pairs)
+    return {'cached_originals' if capture else 'restored_originals': len(pairs)}
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ('repo','work'):
@@ -197,11 +209,15 @@ if __name__ == '__main__':
     operation = parser.add_mutually_exclusive_group()
     operation.add_argument('--unpack-with', type=Path, metavar='7ZIP')
     operation.add_argument('--verify-base', action='store_true')
+    operation.add_argument('--cache-originals', action='store_true')
+    operation.add_argument('--restore-originals', action='store_true')
     args = parser.parse_args()
     if args.unpack_with:
         print(json.dumps(unpack_windows_source(args.repo, args.work, args.unpack_with)))
     elif args.verify_base:
         print(json.dumps(verify_base(args.repo, args.work)))
+    elif args.cache_originals or args.restore_originals:
+        print(json.dumps(original_files(args.repo, args.work, capture=args.cache_originals)))
     elif not (args.core and args.windows):
         parser.error('Selection requires both pinned tooling directories')
     else:

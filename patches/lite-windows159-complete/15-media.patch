@@ -25,18 +25,6 @@ diff --git a/content/browser/renderer_host/media/media_stream_manager.cc b/conte
    const bool is_display_capture =
        request->video_type() == MediaStreamType::DISPLAY_VIDEO_CAPTURE ||
        request->video_type() ==
-diff --git a/third_party/blink/renderer/core/css/media_values.cc b/third_party/blink/renderer/core/css/media_values.cc
---- a/third_party/blink/renderer/core/css/media_values.cc
-+++ b/third_party/blink/renderer/core/css/media_values.cc
-@@ -196,6 +196,8 @@
-   return frame->DevicePixelRatio();
- }
- 
-+// HDR and gamut use the actual ScreenInfo. Launch preferences are applied
-+// to WebPreferences before publishing settings, never substituted in getters.
- bool MediaValues::CalculateDeviceSupportsHDR(LocalFrame* frame) {
-   DCHECK(frame);
-   DCHECK(frame->GetPage());
 diff --git a/third_party/blink/renderer/modules/media_capabilities/media_capabilities.cc b/third_party/blink/renderer/modules/media_capabilities/media_capabilities.cc
 --- a/third_party/blink/renderer/modules/media_capabilities/media_capabilities.cc
 +++ b/third_party/blink/renderer/modules/media_capabilities/media_capabilities.cc
@@ -241,17 +229,6 @@ diff --git a/third_party/blink/renderer/modules/media_capabilities/media_capabil
      base::TimeTicks request_time;
      QueryType query_type;
  
-diff --git a/third_party/blink/renderer/modules/mediarecorder/media_recorder.cc b/third_party/blink/renderer/modules/mediarecorder/media_recorder.cc
---- a/third_party/blink/renderer/modules/mediarecorder/media_recorder.cc
-+++ b/third_party/blink/renderer/modules/mediarecorder/media_recorder.cc
-@@ -392,6 +392,7 @@
- 
- bool MediaRecorder::isTypeSupported(ExecutionContext* context,
-                                     const String& type) {
-+  // Use the same MIME parser and encoder checks as native initialization.
-   MediaRecorderHandler* handler = MakeGarbageCollected<MediaRecorderHandler>(
-       context->GetTaskRunner(TaskType::kInternalMediaRealTime),
-       KeyFrameRequestProcessor::Configuration(),
 diff --git a/third_party/blink/renderer/modules/mediarecorder/media_recorder_handler.cc b/third_party/blink/renderer/modules/mediarecorder/media_recorder_handler.cc
 --- a/third_party/blink/renderer/modules/mediarecorder/media_recorder_handler.cc
 +++ b/third_party/blink/renderer/modules/mediarecorder/media_recorder_handler.cc

@@ -15,6 +15,7 @@ import subprocess
 import tempfile
 
 try:
+    from . import lite_originals
     from . import restored_source_resources, verify_google_services_source as services
     from .google_services_inputs import owned, plain, write_if_changed
     from .platform_pins import load_pins
@@ -26,6 +27,7 @@ try:
     from .verify_native_environment_controls_source import verify as verify_controls
     from .verify_translation_init_source import verify as verify_translation
 except ImportError:
+    import lite_originals
     import restored_source_resources
     import verify_google_services_source as services
     from google_services_inputs import owned, plain, write_if_changed
@@ -44,6 +46,23 @@ FEATURES = 'build/windows158-product-port.json'
 PATCH_FLAGS = ['-p1', '--batch', '--fuzz=0', '--binary', '--get=0',
                '--no-backup-if-mismatch', '--reject-file=-']
 HEX = re.compile(r'[0-9a-f]{64}\Z')
+ADDITIONS = {
+    '23': {'components/autofill/core/common/autofill_prefs.cc'},
+    '24': {'chrome/browser/ungoogled_flag_entries.h', 'chrome/browser/ungoogled_flag_choices.h',
+           'chrome/browser/ui/webui/ungoogled_first_run.h'},
+}
+SIGNIN_CLIENT = 'chrome/browser/signin/chrome_signin_client.cc'
+RETIRED_HELPERS = {
+    'components/ungoogled/farble_seed.cc', 'components/ungoogled/farble_seed.h',
+    'components/ungoogled/fingerprint_data.h',
+    'third_party/blink/renderer/modules/webgl/gpu_info.cc',
+    'third_party/blink/renderer/modules/webgl/gpu_info.h',
+}
+INCLUDE_ONLY = {'third_party/blink/renderer/' + n for n in (
+    'modules/credentialmanagement/public_key_credential.cc', 'core/layout/layout_theme_font_provider_default.cc',
+    'platform/fonts/skia/skia_text_metrics.cc', 'core/frame/screen.cc',
+    'modules/screen_details/screen_detailed.cc', 'modules/screen_orientation/screen_orientation.cc',
+    'core/frame/local_dom_window.cc', 'modules/plugins/dom_plugin_array.cc')}
 
 
 def digest(data: bytes | None) -> str | None:
@@ -93,11 +112,13 @@ def load(repo: Path) -> dict:
     targets, patch_paths = set(), set()
     for group in groups:
         original = originals[group['releasePatch']]
+        additions = ADDITIONS.get(Path(group['releasePatch']).name[:2], set())
         raw = owned(repo, group['path']).read_bytes()
         actual = [n.decode() for n in re.findall(rb'^diff --git a/(\S+) b/\S+$', raw, re.M)]
         if (group['releaseSha256'] != original['sha256'] or digest(raw) != group['sha256']
                 or actual != group['files'] or not actual or len(actual) != len(set(actual))
-                or not set(actual).issubset(map(relocated, original['files'])) or targets.intersection(actual)
+                or not additions.issubset(actual) or targets.intersection(actual)
+                or not (set(actual) - additions).issubset(map(relocated, original['files']))
                 or group['path'] in patch_paths):
             raise ValueError('Invalid or overlapping product group: ' + group['path'])
         targets.update(actual)
@@ -108,6 +129,8 @@ def load(repo: Path) -> dict:
     rows = manifest['sourceFiles']
     names = [r['path'] for r in rows]
     expected = {relocated(r['path']) for r in features['sourceFiles']}
+    extras = set().union(*ADDITIONS.values())
+    expected.update(extras | {SIGNIN_CLIENT})
     if len(names) != len(set(names)) or set(names) != expected:
         raise ValueError('The complete port has missing or duplicate source paths')
     for row in rows:
@@ -115,9 +138,19 @@ def load(repo: Path) -> dict:
         if any(row[k] is not None and not HEX.fullmatch(row[k]) for k in ('before', 'after')):
             raise ValueError('Invalid source identity: ' + row['path'])
     changed = {r['path'] for r in rows if r['before'] != r['after']}
-    if targets != changed - set(manifest['restore_pruned_resources']):
+    restored = set(lite_originals.originals(manifest))
+    if (not restored.issubset(changed) or restored.intersection(manifest['restore_pruned_resources'])
+            or targets != changed - restored - set(manifest['restore_pruned_resources'])):
         raise ValueError('Patches do not cover the declared source changes')
     row_map = {r['path']: r for r in rows}
+    if any(row_map[n]['before'] is not None or row_map[n]['after'] is not None for n in RETIRED_HELPERS):
+        raise ValueError('Retired helper files must remain absent')
+    # Scope the old include removal to the eight reviewed complete files, and
+    # bind the four additional UI/default changes to their exact pre/postimages.
+    scoped = sorted((n, row_map[n]['before'], row_map[n]['after']) for n in INCLUDE_ONLY | extras)
+    if digest(json.dumps(scoped, separators=(',', ':')).encode()) != (
+            '7ec2fbe0a66d597c1179a40568ebdd709c6960aea2e026f2d8c5ebee5aea140c'):
+        raise ValueError('Unreviewed include, form default or retired flag change')
     manual = manifest['manualResolutions']
     expected_manual = {
         'chrome/browser/download/BUILD.gn',
@@ -249,11 +282,71 @@ def verify_release_custom_symbols(src: Path, repo: Path) -> list[str]:
             required = set(symbol.findall(additions))
             if not required:
                 continue
+            if name in RETIRED_HELPERS:
+                if owned(src, name).exists():
+                    raise ValueError('Unexpected retired source: ' + name)
+                continue
+            if name in INCLUDE_ONLY:
+                required.discard('uxr_config')
             actual = set(symbol.findall(read(src, name)))
             if required - actual:
                 raise ValueError('Full release custom symbols were lost in ' + name + ': ' + ', '.join(sorted(required - actual)))
             checked.append(name)
     return checked
+
+
+def verify_slim_changes(src: Path) -> list[str]:
+    """Protect the common cases as well as the optional and legacy paths."""
+    blink = 'third_party/blink/renderer/'
+    popup = ('chrome/browser/ui/views/safe_browsing/password_protection/'
+             'password_reuse_modal_warning_dialog.cc')
+    checks = {
+        SIGNIN_CLIENT: ['prefs->SetBoolean(prefs::kSigninAllowed, false);',
+                        'prefs->SetString(prefs::kGaiaCookieLastListAccountsBinaryData, "");',
+                        'prefs->SetString(prefs::kGoogleServicesAccountId, "");',
+                        'prefs->SetBoolean(prefs::kGoogleServicesConsentedToSync, false);',
+                        'prefs->SetString(prefs::kGoogleServicesSigninScopedDeviceId, "");',
+                        'prefs->SetList(prefs::kAccountInfo, base::ListValue());'],
+        popup: ['service_->AddObserver(this);', 'service_->RemoveObserver(this);',
+                'CreateSavedPasswordReuseModalWarningDialog(message_body);',
+                'CreateGaiaPasswordReuseModalWarningDialog(message_body_label);'],
+        'components/autofill/core/common/autofill_prefs.cc':
+            ['kAutofillProfileEnabled, true,', 'kAutofillCreditCardEnabled, false,'],
+        'base/uxr_config.cc': ['UxrSurfacePolicy UxrConfig::RectPolicy() const',
+                              'surface_modes_.noise_disabled || surface_modes_.raw'],
+        blink + 'platform/fonts/font_cache.cc': [
+            'if (!config.IsInitialized()) return true;',
+            'static const bool needs_filter = !config.SurfaceModes().fonts.IsNative() || '
+            'config.Has("uxr-fonts-allowlist") || config.Has("uxr-fonts-local-allowlist");'],
+        blink + 'modules/font_access/font_access.cc': [
+            'if (filter_families && !FontCache::IsUxrLocalFontFamilyAllowed('],
+        'chrome/browser/prefs/browser_prefs.cc': [
+            'profile_prefs->ClearPref(kBundledSettingsCheckedMigrateUserToEnhancedBundle);'],
+    }
+    for name, tokens in checks.items():
+        text = read(src, name)
+        require(body(text, 'ClearPrefsForOtrProfile') if name == SIGNIN_CLIENT else text, tokens, name)
+    for name in RETIRED_HELPERS:
+        if owned(src, name).exists():
+            raise ValueError('Retired source still present: ' + name)
+    for name in ('components/ungoogled/BUILD.gn', blink + 'modules/webgl/BUILD.gn',
+                 blink + 'modules/webgl/webgl_rendering_context_base.cc'):
+        if any(Path(f).name in read(src, name) for f in RETIRED_HELPERS):
+            raise ValueError('Stale helper dependency: ' + name)
+    for suffix in ('element.cc', 'range.cc'):
+        name = blink + 'core/dom/' + suffix
+        text = read(src, name)
+        if ('SurfaceModes()' in text or text.count('ApplyUxrRectSize(rect, policy)') != 2
+                or text.count('UxrLegacyRects()') != 2):
+            raise ValueError('Rectangle policy or legacy semantics changed: ' + name)
+    for name in ADDITIONS['24']:
+        if re.search(r'keep-old-history|extension-mime-request-handling|kExtensionHandlingChoices', read(src, name)):
+            raise ValueError('Retired flag or stale first-run instruction: ' + name)
+    for ext in ('cc', 'h'):
+        if 'kBundledSettingsCheckedMigrateUserToEnhancedBundle' in read(
+                src, 'components/safe_browsing/core/common/safe_browsing_prefs.' + ext):
+            raise ValueError('Obsolete preference must be migration-only')
+    return sorted(checks)
 
 
 def verify_source_checks(src: Path, repo: Path | None = None) -> dict:
@@ -272,12 +365,24 @@ def verify_source_checks(src: Path, repo: Path | None = None) -> dict:
         'signinAndHistorySync': verify_signin(src),
         'rendering158Adaptations': verify_rendering_adaptations(src),
         'releaseCustomSymbolCoverage': verify_release_custom_symbols(src, repo),
+        'slim159': verify_slim_changes(src),
     }
 
 
 def verify_negative_controls(src: Path) -> list[str]:
     prefix = 'third_party/blink/renderer/modules/'
     cases = [
+        ('slim-otr-pref', SIGNIN_CLIENT, 'prefs->SetBoolean(prefs::kSigninAllowed, false);', ''),
+        ('slim-password-warning', 'chrome/browser/ui/views/safe_browsing/password_protection/password_reuse_modal_warning_dialog.cc',
+         'service_->AddObserver(this);', ''),
+        ('slim-form-default', 'components/autofill/core/common/autofill_prefs.cc',
+         'kAutofillProfileEnabled, true,', 'kAutofillProfileEnabled, false,'),
+        ('slim-card-default', 'components/autofill/core/common/autofill_prefs.cc',
+         'kAutofillCreditCardEnabled, false,', 'kAutofillCreditCardEnabled, true,'),
+        ('slim-font-list', 'third_party/blink/renderer/platform/fonts/font_cache.cc',
+         'config.Has("uxr-fonts-local-allowlist");', 'false;'),
+        ('slim-legacy-rects', 'third_party/blink/renderer/core/dom/range.cc',
+         'policy.UxrLegacyRects()', 'false'),
         ('obsolete-font-digest-enum', 'third_party/blink/renderer/core/inspector/inspector_css_agent.cc',
          'Digestor digest(HashAlgorithm::kSha256);', 'Digestor digest(kHashAlgorithmSha256);'),
         ('popup-sizing-signature', 'third_party/blink/renderer/core/frame/web_frame_widget_impl.cc',
@@ -316,7 +421,9 @@ def verify_negative_controls(src: Path) -> list[str]:
         try:
             write_if_changed(path, text.replace(old, new, 1).encode())
             try:
-                if label == 'popup-sizing-signature':
+                if label.startswith('slim-'):
+                    verify_slim_changes(src)
+                elif label == 'popup-sizing-signature':
                     verify_popup(src, complete=True)
                 elif label in ('gpu-startup-preflight-removed', 'inherited-screen-connection-removed'):
                     verify_full_feature_links(src)
@@ -349,7 +456,7 @@ def verify_gn(src: Path, manifest: dict, gn_bin: Path) -> dict:
             'toolSha256': digest(gn_bin.read_bytes()), 'files': checked, 'passed': len(checked)}
 
 
-def verify(repo: Path, baseline: Path, patch_bin: Path, *, export_source: Path | None = None,
+def verify(repo: Path, baseline: Path, patch_bin: Path, *, chromium: Path, export_source: Path | None = None,
            gn_bin: Path | None = None) -> dict:
     manifest = load(repo)
     binaries = manifest['restore_pruned_resources']
@@ -361,6 +468,8 @@ def verify(repo: Path, baseline: Path, patch_bin: Path, *, export_source: Path |
                 raise ValueError('Wrong upstream source: ' + row['path'])
             if data is not None:
                 write_if_changed(owned(tree, row['path']), data)
+        pairs = lite_originals.originals(manifest)
+        lite_originals.restore(tree, chromium, pairs)
         patches = [owned(repo, group['path']).read_bytes() for group in manifest['groups']]
         for raw in patches:
             subprocess.run([str(patch_bin), *PATCH_FLAGS, '--forward'], input=raw, cwd=tree,
@@ -385,6 +494,7 @@ def verify(repo: Path, baseline: Path, patch_bin: Path, *, export_source: Path |
                            check=True, stdout=subprocess.DEVNULL)
         for name in binaries:
             owned(tree, name).unlink()
+        lite_originals.restore(tree, baseline, pairs, reverse=True)
         for row in manifest['sourceFiles']:
             if digest(source(tree, row['path'], binaries)) != row['before']:
                 raise ValueError('Reverse replay did not recover upstream: ' + row['path'])
@@ -392,6 +502,7 @@ def verify(repo: Path, baseline: Path, patch_bin: Path, *, export_source: Path |
             'coreCommit': manifest['coreCommit'], 'windowsCommit': manifest['windowsCommit'],
             'releaseSource': manifest['releaseSource'], 'manifestSha256': digest(owned(repo, MANIFEST).read_bytes()),
             'productGroups': len(patches), 'forwardAndReverseFiles': len(manifest['sourceFiles']),
+            'restoredOriginals': len(pairs),
             'sourceChecks': checks, 'negativeControlsRejected': negative_controls,
             'gnSyntax': gn_syntax,
             'compiled': False, 'runtimeAccepted': False, 'installed': False}
@@ -401,13 +512,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repo', type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument('--baseline', type=Path, required=True, help='Full ungoogled Windows 159 source after core, Windows patches and pruning')
+    parser.add_argument('--chromium', type=Path, required=True, help='Pristine Chromium 159 archive files before upstream patches')
     parser.add_argument('--patch-bin', type=Path, default=Path(os.environ.get('ProgramFiles', 'C:/Program Files')) / 'Git/usr/bin/patch.exe')
     parser.add_argument('--gn-bin', type=Path, help='Optionally parse every reviewed GN/GNI file using the pinned Windows 159 GN executable')
     parser.add_argument('--export-source', type=Path, help='Export only the verified source projection to a new directory, not a full checkout')
     parser.add_argument('--report', type=Path)
     args = parser.parse_args()
     result = verify(args.repo.absolute(), args.baseline.absolute(), args.patch_bin.absolute(),
-                    export_source=args.export_source, gn_bin=args.gn_bin.absolute() if args.gn_bin else None)
+                    chromium=args.chromium.absolute(), export_source=args.export_source,
+                    gn_bin=args.gn_bin.absolute() if args.gn_bin else None)
     report = (json.dumps(result, ensure_ascii=False, indent=2) + '\n').encode()
     if args.report:
         if args.report.exists() and args.report.read_bytes() != report:

@@ -121,7 +121,8 @@ def load(repo: Path):
     binaries = set(runtime['restore_pruned_resources'])
     changed = {row['path'] for row in data['source_files']
                if row['before_sha256'] != row['after_sha256']}
-    if targets != changed - binaries or not set(data['domain_full_files']).issubset(seen):
+    originals = {row['path'] for row in port['sourceFiles'] if row.get('original') is True}
+    if targets != changed - binaries - originals or not set(data['domain_full_files']).issubset(seen):
         raise ValueError('Product source and patch inventories disagree')
     return data
 
@@ -156,7 +157,7 @@ def input_hashes(repo):
              'build/windows158-product-port.json', 'tools/verify_browser_services158.py',
              'build/lite-windows158.json',
              'tools/verify_windows159_product_port.py', 'tools/verify_browser_feature_port.py',
-             'tools/verify_browser_services159.py', 'tools/chromium159_base.py',
+             'tools/verify_browser_services159.py', 'tools/chromium159_base.py', 'tools/lite_originals.py',
              'tools/archive_windows_files.py', 'tools/restoration_rules.py', 'build/chromium159-source.ini',
              'build/windows/build-crubit.ps1', 'build/windows/prep_rust_toolchain.py',
              'build/windows/prepare-ungoogled.ps1', 'tools/patch_selection.py',
