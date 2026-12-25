@@ -17,7 +17,7 @@ except ImportError:
 
 # Paths, post-ungoogled preimages and original Chromium bytes (or absence).
 # Refresh only after reviewing the three-way comparison for a new release.
-ORIGINALS_SHA256 = 'e37c53ce4a449b42819d2e89543f4672b9a2be4c6392453229ec6a949421906d'
+ORIGINALS_SHA256 = 'ae20f8f4d0904b70582e166170863e55f6447312efd2ca59b79c75ef68927869'
 
 
 def originals(port):

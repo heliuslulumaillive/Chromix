@@ -171,12 +171,11 @@ def write_fingerprint_evidence(root, bundle, *, build_variant=FP):
     native = {'schema_version': 1, 'status': 'passed', **payload, 'processes': processes, 'groups': groups}
     cases = ['native_off_control', 'all_native', 'legacy_seeded', 'canvas_shardx',
              'webgl_cloak', 'shard_surfaces', 'memory_custom', 'hardware_cloak', 'gpu_custom',
-             'webgl_shardx', 'fonts_shard40', 'fonts_shard41', 'fonts_shard42', 'fonts_shard43', 'fonts_native10026', 'fonts_allowlists', 'fonts_empty',
+             'webgl_shardx', 'fonts_native10026', 'fonts_allowlists', 'fonts_empty',
              'cloak_voices', 'cloak_voices_no_local', 'cloak_offset', 'cloak_text_positive', 'audio_native_macos',
              'audio_defaults_44100', 'audio_defaults_32000', 'audio_default_mono', 'audio_default_stereo',
              'audio_default_32', 'gpu_masked_custom',
-             'headless_custom_dpr2','headless_custom_fractional','headless_explicit_info','headless_force_scale','headless_native_ignored','headless_off_ignored',
-             *(f'fonts_pack{120+i}' for i in range(12)), 'fonts_default9918','fonts_default14666']
+             'headless_custom_dpr2','headless_custom_fractional','headless_explicit_info','headless_force_scale','headless_native_ignored','headless_off_ignored']
     common = ['probe_completed', 'normal_owned_browser_shutdown', 'secure_loopback', 'no_internal_probe_errors',
               'window_worker_cpu_memory', 'probe_scope']
     full = ['audio_alias_copy_preserves_unwritten_tail', 'analyser_preserves_unwritten_tails', 'synthetic_media_tracks']
@@ -199,11 +198,10 @@ def write_fingerprint_evidence(root, bundle, *, build_variant=FP):
     }
     checks.extend({'scenario': case, 'name': name, 'passed': True} for case, names in specific.items() for name in names)
     checks.extend({'scenario':scenario,'name':name,'passed':True}
-                  for scenario in ('fonts_default9918','fonts_default14666')
+                  for scenario in ('fonts_native10026',)
                   for name in ('windowLocal_native_parity','workerLocal_native_parity','iframeLocal_native_parity','query_native_metadata','css_native_families'))
-    checks.extend({'scenario':'all_native','name':'private_font_resource_'+channel+'_'+family,'passed':True}
-                  for channel in ('windowLocal','workerLocal','query','css')
-                  for family in ('Noto Sans JP','Noto Serif JP','Liberation Sans','Liberation Serif','Liberation Mono'))
+    checks.extend({'scenario': key, 'name': 'storage_quota_opt_in', 'passed': True}
+                  for key in ('all_native', 'native_off_control', 'memory_custom'))
     for scenario, scopes in candidate.FINGERPRINT_EXTRA_SCOPES.items():
         checks.extend({'scenario': scenario, 'name': scope + '_acceptance_probe_present', 'passed': True} for scope in scopes)
     positive_checks = {
@@ -222,7 +220,6 @@ def write_fingerprint_evidence(root, bundle, *, build_variant=FP):
         'webgl_resource_limits': ('gpu_custom', 'webgl_texture_context_limit'),
         'webgpu_capabilities': ('gpu_custom', 'webgpu_compute_readback'),
         'hardware_gpu_identity': ('hardware_cloak', 'webgl_hardware_identity_positive'),
-        'shard_fonts': ('fonts_pack120', 'windowLocal:Agency FB:blocked'),
         'native_fonts': ('fonts_native10026', 'windowLocal_native_parity'),
         'font_allowlists': ('fonts_allowlists', 'windowLocal:Consolas:blocked'),
         'cloak_voices': ('cloak_voices', 'native_voice_intersection_and_metadata'),
@@ -265,6 +262,11 @@ def write_fingerprint_evidence(root, bundle, *, build_variant=FP):
     next(s for s in scenarios if s['id'] == 'webgl_shardx')['probe']['webgl'] = {
         kind: {'supported': True} for kind in ('webgl', 'webgl2')}
     for scenario in scenarios:
+        if scenario['id'] in ('all_native', 'native_off_control', 'memory_custom'):
+            custom = scenario['id'] == 'memory_custom'
+            scenario['extra']['storageQuota'] = {
+                'bytes': 64 * 1048576 if custom else 100 * 1024**3,
+                'switches': ['--uxr-storage-quota=64', '--fingerprint-storage-quota=64'] if custom else []}
         if scenario['id'] in candidate.INPUT_PRESERVATION_SCENARIOS:
             parts,inputs=input_preservation_fixture(scenario['id'])
             scenario['probe'].update(parts)
@@ -309,6 +311,7 @@ def write_fingerprint_evidence(root, bundle, *, build_variant=FP):
         inputs['build/fingerprint-modes-capabilities.json'] = hashlib.sha256(cap).hexdigest()
         source_path.write_text(json.dumps(source))
     runtime = {'schema_version': 1, 'status': 'passed', **payload, 'baseline_only': False,
+               'font_profile_policy': 'native-and-allowlists-v1',
                'harness_sha256': candidate.sha256(ROOT / candidate.FINGERPRINT_RUNTIME_HARNESS),
                'oracle_sha256': candidate.sha256(ROOT / candidate.FINGERPRINT_RUNTIME_ORACLE),
                'collector_modules_sha256': {name: candidate.sha256(ROOT / 'tools' / name)

@@ -1,6 +1,18 @@
 # Windows product builds
 
-## 159.0.8154.112 slim source candidate
+## 159.0.8154.112 source candidate
+
+Starting at `74fa2d4`, the service restoration restores the account status
+text, account address eligibility, payment defaults and settings links, and
+native new-tab requests. The Web Bundle library uses the upstream 159 source
+set and Rust bindings. Verify real linkage, Web Bundle tests and all 68 Windows
+passkey tests on the next hosted build.
+
+The active font paths are signed catalog v3 and native Windows. Explicit
+allowlists remain supported. The acceptance matrix covers native font
+enumeration, empty and nonempty lists, plus rejection of the removed
+experimental switches and five redundant Chromix choices. Do not substitute
+historical fixture results for a newly built runtime.
 
 The A1 follow-up to `f42932f` leaves the site storage quota to Chromium by
 default. The public MiB override and the backend are unchanged. The hosted
@@ -12,7 +24,7 @@ installed release and its DLL admission remain unchanged.
 
 The fresh path caches pinned Chromium originals before the 107 core and
 25 Windows patches. It verifies the complete ungoogled baseline and restores
-348 reviewed text paths (including one expected absence). The three binary
+357 reviewed text paths (including one expected absence). The three binary
 resources retain their separate checks. The remaining 26 topics and the MIDL
 repair keep the existing source and runtime contracts. Use the matching
 pristine archive projection as well as the ungoogled projection for replay.

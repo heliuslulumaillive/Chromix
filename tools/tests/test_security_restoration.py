@@ -10,6 +10,7 @@ from unittest import mock
 with mock.patch.object(sys, 'path', [str(Path(__file__).parents[1]), *sys.path]):
     import restored_source_resources as resource
     import verify_google_services_source as source
+    import verify_browser_services159 as services159
     import prepare_google_services as preparation
     import build_google_services_patch as generator
 
@@ -64,18 +65,29 @@ class RestoredResourceTest(unittest.TestCase):
 
 
 class SecuritySourceGateTest(unittest.TestCase):
-    def fixture(self, src):
-        requirements = {name: list(values) for name, values in source.REQUIRED.items()}
-        for name, values in source.SECURITY_REQUIRED.items():
-            requirements.setdefault(name, []).extend(values)
+    def fixture(self, src, *, native159=False):
+        if native159:
+            requirements = services159.service_requirements()
+        else:
+            requirements = {name: list(values) for name, values in source.REQUIRED.items()}
+            for name, values in source.SECURITY_REQUIRED.items():
+                requirements.setdefault(name, []).extend(values)
         for name, fragments in requirements.items():
             path = src / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text('\n'.join('"' + value + '";' if value.startswith('https://') else value
                                       for value in fragments), encoding='utf-8')
-        (src / 'components/web_package/BUILD.gn').write_text(
-            'static_library("web_package") {\n  sources = [\n'
-            '    "signed_web_bundles/signed_web_bundle_utils.cc",\n  ]\n}\n')
+        library = src / 'components/web_package/BUILD.gn'
+        if native159:
+            library.write_text(
+                'source_set("web_package_rust_impl") {\n'
+                '  sources = [ "signed_web_bundles/signed_web_bundle_utils.cc" ]\n'
+                '  deps = [ "//components/web_package/signed_web_bundles/rust:signed_web_bundles_rust_bindings" ]\n}\n'
+                'static_library("web_package") {\n  deps = [ ":web_package_rust_impl" ]\n}\n')
+        else:
+            library.write_text(
+                'static_library("web_package") {\n  sources = [\n'
+                '    "signed_web_bundles/signed_web_bundle_utils.cc",\n  ]\n}\n')
         leak = src / 'components/password_manager/core/browser/leak_detection/leak_detection_check_impl.cc'
         leak.write_text(leak.read_text() + '\nbool LeakDetectionCheck::CanStartLeakCheck() {\n'
                         'const bool enabled = prefs.GetBoolean(prefs::kPasswordLeakDetectionEnabled);\n'

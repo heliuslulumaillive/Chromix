@@ -135,15 +135,19 @@ test("browser entrypoints serialize without importing Node helpers", () => {
 });
 test("the bounded matrix has distinct scenes and uses basic probes for independent additions", () => {
   const matrix = scenarios();
-  assert.equal(matrix.length, 48);
+  assert.equal(matrix.length, 30);
   assert.equal(new Set(matrix.map(s => s.id)).size, matrix.length);
-  assert.equal(BASIC_SCENARIOS.size, 37);
-  for (let index=0;index<12;index++) {
-    const id="fonts_pack"+(120+index);
-    assert.ok(BASIC_SCENARIOS.has(id));
-    assert.ok(matrix.find(s=>s.id===id)?.flags.includes("--fingerprint-fonts-mode-seed="+(120+index)));
-  }
-  assert.equal(POSITIVE_GROUPS.length, 26);
+  assert.equal(BASIC_SCENARIOS.size, 19);
+  const fonts = matrix.filter(s => s.id.startsWith("fonts_"));
+  assert.deepEqual(fonts.map(s => s.id), ["fonts_native10026", "fonts_allowlists", "fonts_empty"]);
+  assert.ok(fonts.every(s => BASIC_SCENARIOS.has(s.id) && s.flags.includes("--fingerprint-fonts-mode=native")));
+  assert.ok(matrix.every(s => !s.flags.some(flag => /-fonts-(mode-seed|amount|experimental-packages|resources-dir)=/.test(flag))));
+  assert.ok(fonts[1].flags.includes("--fingerprint-fonts-allowlist=Arial,Consolas"));
+  assert.ok(fonts[1].flags.includes("--fingerprint-fonts-local-allowlist=Arial"));
+  assert.ok(fonts[2].flags.includes("--fingerprint-fonts-allowlist="));
+  assert.equal(POSITIVE_GROUPS.length, 25);
+  assert.ok(POSITIVE_GROUPS.includes("native_fonts") && POSITIVE_GROUPS.includes("font_allowlists"));
+  assert.ok(!POSITIVE_GROUPS.includes("shard_fonts"));
   assert.ok(matrix.filter(s => BASIC_SCENARIOS.has(s.id)).every(s => s.flags.includes("--fingerprint-canvas-mode=native") || s.flags.includes("--fingerprint=off")));
   assert.equal(BASIC_SCENARIOS.has("canvas_shardx"), false);
   assert.equal(BASIC_SCENARIOS.has("webgl_shardx"), false);
@@ -197,7 +201,30 @@ test("native retirement replacements require real matching observations",async()
   for(const mutate of [r=>delete r.fonts_native10026.extra.fonts,r=>r.fonts_native10026.extra.fonts.workerLocal.entries[0].loaded=false,r=>r.fonts_native10026.extra.fonts.localFonts.records.pop(),r=>r.audio_native_macos.extra.audio.referenceCases[0].sha256='b'.repeat(64),r=>r.audio_native_macos.extra.audio.referenceCases.pop()]){
     const records=fixture();mutate(records);assert.ok(validateNativeSurfaceResults(records).checks.some(row=>!row.passed));
   }
-  const rejected=retirementCases();assert.equal(rejected.length,31);assert.equal(new Set(rejected.map(row=>row.id)).size,31);
+  const nativeChecks = valid.checks.filter(row => row.scenario === "fonts_native10026").map(row => row.name);
+  for (const name of ["windowLocal_native_parity", "workerLocal_native_parity", "iframeLocal_native_parity",
+                     "query_native_metadata", "css_native_families", "downloaded_native_font"]) {
+    assert.equal(nativeChecks.filter(actual => actual === name).length, 1);
+  }
+  const rejected = retirementCases();
+  assert.equal(rejected.length, 53);
+  assert.equal(new Set(rejected.map(row => row.id)).size, rejected.length);
+  const byArg = new Map(rejected.map(row => [row.argument, row.diagnostic]));
+  assert.equal(byArg.size, rejected.length);
+  for (const prefix of ["fingerprint", "uxr"]) {
+    for (const surface of ["text", "rects", "sensors", "offset", "voices", "fonts"]) {
+      const arg = prefix + "-" + surface + "-mode=" + (surface === "fonts" ? "shardx" : "chromix");
+      assert.equal(byArg.get("--" + arg), "Unsupported Lite surface mode: " + arg);
+    }
+    for (const spec of ["fonts-mode-seed=42", "fonts-amount=0", "fonts-experimental-packages=1", "hdr=native"]) {
+      const arg = prefix + "-" + spec;
+      assert.equal(byArg.get("--" + arg), "Retired Lite kernel switch: " + arg.split("=")[0]);
+    }
+  }
+  assert.equal(byArg.get("--uxr-fonts-resources-dir=legacy-fonts"),
+    "Retired Lite kernel switch: uxr-fonts-resources-dir without uxr-fonts-catalog-dir");
+  assert.equal(byArg.get("--uxr-voices=true"), "Retired Lite kernel switch: uxr-voices");
+  assert.ok(!rejected.some(row => /sapi-voices|voices-mode-(sapi|locale)|fonts-(local-)?allowlist/.test(row.argument)));
   assert.ok(rejected.some(row=>row.argument==='--uxr-canvas-bridge-unsafe=false'));
   assert.ok(scenarios().every(row=>!row.flags.some(flag=>/^--(?:fingerprint|uxr)-(?:fonts|audio|media)-mode=(?:chromix|cloak)$/.test(flag))));
 });

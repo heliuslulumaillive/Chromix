@@ -36,8 +36,8 @@ class Windows159ProductPortTests(unittest.TestCase):
     def test_complete_source_port_does_not_claim_runtime_acceptance(self):
         manifest = port.load(self.repo)
         self.assertEqual(len(manifest['groups']), 26)
-        self.assertEqual(len(manifest['sourceFiles']), 691)
-        self.assertEqual(len(port.lite_originals.originals(manifest)), 348)
+        self.assertEqual(len(manifest['sourceFiles']), 699)
+        self.assertEqual(len(port.lite_originals.originals(manifest)), 357)
         self.assertFalse(manifest['compiled'])
         active = lite_patch_stack.load(ROOT)
         self.assertEqual(active['runtime']['chromium_version'], manifest['chromiumVersion'])
@@ -66,6 +66,9 @@ class Windows159ProductPortTests(unittest.TestCase):
         for name in port.INCLUDE_ONLY:
             self.assertEqual(expected[name], {'uxr_config'})
             expected[name].remove('uxr_config')
+        for name, retired in port.RETIRED_IMPLEMENTATION_SYMBOLS.items():
+            self.assertEqual(expected[name] - selected.get(name, set()), retired)
+            expected[name].difference_update(retired)
         missing = {name: sorted(names - selected.get(name, set()))
                    for name, names in expected.items() if names - selected.get(name, set())}
         self.assertEqual(missing, {}, 'A partial browser patch displaced a full release feature')

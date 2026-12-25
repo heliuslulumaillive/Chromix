@@ -51,7 +51,7 @@ def service_requirements():
     # The release's voice-mode tests are a separate suite from browser services.
     voice_files = {'base/BUILD.gn', 'base/uxr_surface_modes_test_main.cc', 'content/browser/speech/tts_win.cc'}
     required = {name: list(tokens) for name, tokens in services.REQUIRED.items() if name not in voice_files}
-    for name, tokens in services.SECURITY_REQUIRED.items():
+    for name, tokens in (services.SECURITY_REQUIRED | services.WEB_PACKAGE_159).items():
         required.setdefault(name, []).extend(tokens)
     # Chromium 159 now owns the small extension test target and uses its fully qualified label.
     deps = required['chrome/browser/extensions/BUILD.gn']
@@ -229,7 +229,8 @@ def verify_full_feature_links(src: Path) -> list[str]:
 
 def verify(src: Path, *, complete=False) -> dict:
     checks = {
-        'googleServicesAndProtection': services.verify_requirements(src, service_requirements(), require_security=True),
+        'googleServicesAndProtection': services.verify_requirements(
+            src, service_requirements(), require_security=True, web_package_159=True),
         'securityPreferenceMetadata': verify_security_sync_prefs(src),
         'nativeBuildTargets': verify_build(src),
         'searchAndExtensionStore': verify_store(src),

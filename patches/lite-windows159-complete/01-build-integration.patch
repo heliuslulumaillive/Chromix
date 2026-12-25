@@ -314,25 +314,6 @@ diff --git a/components/ungoogled/BUILD.gn b/components/ungoogled/BUILD.gn
      "ungoogled_switches.h",
      "ungoogled_switches.cc",
    ]
-diff --git a/components/web_package/BUILD.gn b/components/web_package/BUILD.gn
---- a/components/web_package/BUILD.gn
-+++ b/components/web_package/BUILD.gn
-@@ -41,7 +41,6 @@
-   sources = [
-     "signed_web_bundles/integrity_block_parser.cc",
-     "signed_web_bundles/signed_web_bundle_signature_verifier.cc",
--    "signed_web_bundles/signed_web_bundle_utils.cc",
-     "web_bundle_parser.cc",
-   ]
-   deps = [
-@@ -66,6 +65,7 @@
-     "signed_web_bundles/signed_web_bundle_integrity_block.cc",
-     "signed_web_bundles/signed_web_bundle_signature_stack.cc",
-     "signed_web_bundles/signed_web_bundle_signature_stack_entry.cc",
-+    "signed_web_bundles/signed_web_bundle_utils.cc",
-     "web_bundle_builder.cc",
-     "web_bundle_parser_factory.cc",
-     "web_bundle_utils.cc",
 diff --git a/content/browser/BUILD.gn b/content/browser/BUILD.gn
 --- a/content/browser/BUILD.gn
 +++ b/content/browser/BUILD.gn

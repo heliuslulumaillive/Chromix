@@ -47,11 +47,26 @@ PATCH_FLAGS = ['-p1', '--batch', '--fuzz=0', '--binary', '--get=0',
                '--no-backup-if-mismatch', '--reject-file=-']
 HEX = re.compile(r'[0-9a-f]{64}\Z')
 ADDITIONS = {
-    '23': {'components/autofill/core/common/autofill_prefs.cc'},
     '24': {'chrome/browser/ungoogled_flag_entries.h', 'chrome/browser/ungoogled_flag_choices.h',
            'chrome/browser/ui/webui/ungoogled_first_run.h'},
 }
 SIGNIN_CLIENT = 'chrome/browser/signin/chrome_signin_client.cc'
+NATIVE_SERVICES = {
+    'chrome/browser/new_tab_page/one_google_bar/one_google_bar_loader_impl.cc',
+    'chrome/browser/resources/settings/autofill_page/payments/payments_page.html.ts',
+    'chrome/browser/resources/settings/autofill_page/payments/payments_page.ts',
+    'chrome/browser/search/search.cc',
+    'chrome/browser/ui/views/app_menu/action_app_menu_manager.cc',
+    'components/autofill/core/browser/data_manager/addresses/address_data_manager.cc',
+    'components/autofill/core/common/autofill_prefs.cc',
+    'components/payments/core/payment_prefs.cc',
+    'components/themes/ntp_background_service.cc',
+}
+RETIRED_IMPLEMENTATION_SYMBOLS = {
+    'third_party/blink/renderer/platform/fonts/font_cache.cc': {'UxrSurfaceMode', 'uxr-fonts-experimental-packages', 'uxr_surface_reference_data', 'uxr_surface_v1'},
+    'third_party/blink/renderer/core/dom/element.cc': {'UxrLegacyRects'},
+    'third_party/blink/renderer/core/dom/range.cc': {'UxrLegacyRects'},
+}
 RETIRED_HELPERS = {
     'components/ungoogled/farble_seed.cc', 'components/ungoogled/farble_seed.h',
     'components/ungoogled/fingerprint_data.h',
@@ -130,7 +145,7 @@ def load(repo: Path) -> dict:
     names = [r['path'] for r in rows]
     expected = {relocated(r['path']) for r in features['sourceFiles']}
     extras = set().union(*ADDITIONS.values())
-    expected.update(extras | {SIGNIN_CLIENT})
+    expected.update(extras | {SIGNIN_CLIENT} | NATIVE_SERVICES)
     if len(names) != len(set(names)) or set(names) != expected:
         raise ValueError('The complete port has missing or duplicate source paths')
     for row in rows:
@@ -139,18 +154,17 @@ def load(repo: Path) -> dict:
             raise ValueError('Invalid source identity: ' + row['path'])
     changed = {r['path'] for r in rows if r['before'] != r['after']}
     restored = set(lite_originals.originals(manifest))
-    if (not restored.issubset(changed) or restored.intersection(manifest['restore_pruned_resources'])
+    if (not NATIVE_SERVICES.issubset(restored) or not restored.issubset(changed) or restored.intersection(manifest['restore_pruned_resources'])
             or targets != changed - restored - set(manifest['restore_pruned_resources'])):
         raise ValueError('Patches do not cover the declared source changes')
     row_map = {r['path']: r for r in rows}
     if any(row_map[n]['before'] is not None or row_map[n]['after'] is not None for n in RETIRED_HELPERS):
         raise ValueError('Retired helper files must remain absent')
-    # Scope the old include removal to the eight reviewed complete files, and
-    # bind the four additional UI/default changes to their exact pre/postimages.
-    scoped = sorted((n, row_map[n]['before'], row_map[n]['after']) for n in INCLUDE_ONLY | extras)
+    # Pin complete pre/postimages where old include or helper symbols were retired.
+    scoped = sorted((n, row_map[n]['before'], row_map[n]['after']) for n in INCLUDE_ONLY | extras | RETIRED_IMPLEMENTATION_SYMBOLS.keys())
     if digest(json.dumps(scoped, separators=(',', ':')).encode()) != (
-            '7ec2fbe0a66d597c1179a40568ebdd709c6960aea2e026f2d8c5ebee5aea140c'):
-        raise ValueError('Unreviewed include, form default or retired flag change')
+            'e53fe12dffb76cd9a545f0bc22e4d61e449d8143c1c52302eeafc28495fdae29'):
+        raise ValueError('Unreviewed include, helper or retired flag change')
     manual = manifest['manualResolutions']
     expected_manual = {
         'chrome/browser/download/BUILD.gn',
@@ -288,7 +302,11 @@ def verify_release_custom_symbols(src: Path, repo: Path) -> list[str]:
                 continue
             if name in INCLUDE_ONLY:
                 required.discard('uxr_config')
+            retired = RETIRED_IMPLEMENTATION_SYMBOLS.get(name, set())
+            required.difference_update(retired)
             actual = set(symbol.findall(read(src, name)))
+            if retired & actual:
+                raise ValueError('Obsolete helpers reintroduced: ' + name)
             if required - actual:
                 raise ValueError('Full release custom symbols were lost in ' + name + ': ' + ', '.join(sorted(required - actual)))
             checked.append(name)
@@ -311,8 +329,18 @@ def verify_slim_changes(src: Path) -> list[str]:
                 'CreateSavedPasswordReuseModalWarningDialog(message_body);',
                 'CreateGaiaPasswordReuseModalWarningDialog(message_body_label);'],
         'components/autofill/core/common/autofill_prefs.cc':
-            ['kAutofillProfileEnabled, true,', 'kAutofillCreditCardEnabled, false,'],
-        'chrome/app/chrome_main.cc': ['{"fingerprint-storage-quota", "uxr-storage-quota"}'],
+            ['kAutofillProfileEnabled, true,', 'kAutofillCreditCardEnabled, true,'],
+        'components/payments/core/payment_prefs.cc': ['kCanMakePaymentEnabled, true,'],
+        'chrome/browser/ui/views/app_menu/action_app_menu_manager.cc':
+            ['chip_text = GetSigninStatusChipString(profile);'],
+        'chrome/browser/new_tab_page/one_google_bar/one_google_bar_loader_impl.cc':
+            ['callbacks_.push_back(std::move(callback));'],
+        'components/autofill/core/browser/data_manager/addresses/address_data_manager.cc':
+            ['sync_service_->GetActiveDataTypes().Has(syncer::CONTACT_INFO)'],
+        'chrome/app/chrome_main.cc': ['{"fingerprint-storage-quota", "uxr-storage-quota"}',
+                                    '"fingerprint-hdr", "uxr-hdr", "uxr-voices",',
+                                    'set_switch("uxr-voices-mode-sapi",',
+                                    'set_switch("uxr-voices-mode-locale",'],
         'storage/browser/quota/quota_manager_impl.cc': [
             'GetSwitchValueASCII("uxr-storage-quota")',
             'if (const auto quota = FingerprintStorageQuotaBytes()) return *quota;',
@@ -321,7 +349,7 @@ def verify_slim_changes(src: Path) -> list[str]:
                               'surface_modes_.noise_disabled || surface_modes_.raw'],
         blink + 'platform/fonts/font_cache.cc': [
             'if (!config.IsInitialized()) return true;',
-            'static const bool needs_filter = !config.SurfaceModes().fonts.IsNative() || '
+            'static const bool needs_filter = '
             'config.Has("uxr-fonts-allowlist") || config.Has("uxr-fonts-local-allowlist");'],
         blink + 'modules/font_access/font_access.cc': [
             'if (filter_families && !FontCache::IsUxrLocalFontFamilyAllowed('],
@@ -345,8 +373,12 @@ def verify_slim_changes(src: Path) -> list[str]:
         name = blink + 'core/dom/' + suffix
         text = read(src, name)
         if ('SurfaceModes()' in text or text.count('ApplyUxrRectSize(rect, policy)') != 2
-                or text.count('UxrLegacyRects()') != 2):
+                or text.count('.IsLegacy()') != 2):
             raise ValueError('Rectangle policy or legacy semantics changed: ' + name)
+    startup = read(src, 'chrome/app/chrome_main.cc')
+    for name in ('uxr-hdr', 'fingerprint-hdr', 'uxr-voices'):
+        if startup.count('"' + name + '"') != 1:
+            raise ValueError('Retired startup argument still active: ' + name)
     for name in ADDITIONS['24']:
         if re.search(r'keep-old-history|extension-mime-request-handling|kExtensionHandlingChoices', read(src, name)):
             raise ValueError('Retired flag or stale first-run instruction: ' + name)
@@ -364,7 +396,7 @@ def verify_source_checks(src: Path, repo: Path | None = None) -> dict:
         requirements[name] = services.REQUIRED[name]
     return {
         **verify_services(src, complete=True),
-        'completeServiceAndRetirementGates': services.verify_requirements(src, requirements, require_security=True, require_lite_retirement=True),
+        'completeServiceAndRetirementGates': services.verify_requirements(src, requirements, require_security=True, require_lite_retirement=True, web_package_159=True),
         'nativeEnvironmentControls': verify_controls(src),
         'cookieImplementation': verify_cookie(src),
         'historyRetention': verify_history(src),
@@ -383,10 +415,16 @@ def verify_negative_controls(src: Path) -> list[str]:
         ('slim-otr-pref', SIGNIN_CLIENT, 'prefs->SetBoolean(prefs::kSigninAllowed, false);', ''),
         ('slim-password-warning', 'chrome/browser/ui/views/safe_browsing/password_protection/password_reuse_modal_warning_dialog.cc',
          'service_->AddObserver(this);', ''),
+        ('slim-menu-status', 'chrome/browser/ui/views/app_menu/action_app_menu_manager.cc',
+         'chip_text = GetSigninStatusChipString(profile);', ''),
+        ('slim-payment-default', 'components/payments/core/payment_prefs.cc',
+         'kCanMakePaymentEnabled, true,', 'kCanMakePaymentEnabled, false,'),
+        ('slim-voice-routing', 'chrome/app/chrome_main.cc',
+         'set_switch("uxr-voices-mode-sapi",', 'set_switch("uxr-voices",'),
         ('slim-form-default', 'components/autofill/core/common/autofill_prefs.cc',
          'kAutofillProfileEnabled, true,', 'kAutofillProfileEnabled, false,'),
         ('slim-card-default', 'components/autofill/core/common/autofill_prefs.cc',
-         'kAutofillCreditCardEnabled, false,', 'kAutofillCreditCardEnabled, true,'),
+         'kAutofillCreditCardEnabled, true,', 'kAutofillCreditCardEnabled, false,'),
         ('slim-implicit-quota', 'chrome/app/chrome_main.cc',
          'append_default("uxr-hw-concurrency", "8");', 'append_default("uxr-storage-quota", "102400");'),
         ('slim-explicit-quota', 'chrome/app/chrome_main.cc',
@@ -394,7 +432,7 @@ def verify_negative_controls(src: Path) -> list[str]:
         ('slim-font-list', 'third_party/blink/renderer/platform/fonts/font_cache.cc',
          'config.Has("uxr-fonts-local-allowlist");', 'false;'),
         ('slim-legacy-rects', 'third_party/blink/renderer/core/dom/range.cc',
-         'policy.UxrLegacyRects()', 'false'),
+         'policy.IsLegacy()', 'false'),
         ('obsolete-font-digest-enum', 'third_party/blink/renderer/core/inspector/inspector_css_agent.cc',
          'Digestor digest(HashAlgorithm::kSha256);', 'Digestor digest(kHashAlgorithmSha256);'),
         ('popup-sizing-signature', 'third_party/blink/renderer/core/frame/web_frame_widget_impl.cc',

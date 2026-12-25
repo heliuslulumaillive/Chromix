@@ -9,7 +9,7 @@ import zlib from "node:zlib";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { audioAcceptanceProbe, validateAudioAcceptance } from "./fingerprint_audio_acceptance.mjs";
-import { fontAcceptanceProbe, validateFontAcceptance, nativeFontGlyphMatches, WINDOWS_FONT_PACKAGE_ORACLE } from "./fingerprint_font_acceptance.mjs";
+import { fontAcceptanceProbe, validateFontAcceptance } from "./fingerprint_font_acceptance.mjs";
 import { referenceAcceptanceProbe, validateReferenceAcceptance } from "./fingerprint_reference_acceptance.mjs";
 import { renderbufferAcceptanceProbe, validateRenderbufferAcceptance } from "./fingerprint_renderbuffer_acceptance.mjs";
 import { pixelSemanticProbe, validatePixelSemantics, validateHeadlessScreens, pngDimensions, PIXEL_SCENARIOS, HEADLESS_SCENARIOS } from "./pixel_semantic_acceptance.mjs";
@@ -528,15 +528,7 @@ export function scenarios() {
       ["--uxr-webgl-max-texture-size=64", "--uxr-webgl-max-cube-map-texture-size=64", "--uxr-webgl-max-renderbuffer-size=64",
         "--uxr-webgl-max-3d-texture-size=16", "--uxr-webgl-max-array-texture-layers=4", "--uxr-webgpu-features=timestamp-query"]),
     make("webgl_shardx", { webgl: "shardx" }, ["--fingerprint-webgl-mode-seed=314159"]),
-    make("fonts_shard40", { fonts: "shardx" }, ["--fingerprint-fonts-mode-seed=40"]),
-    make("fonts_shard41", { fonts: "shardx" }, ["--fingerprint-fonts-mode-seed=41"]),
-    make("fonts_shard42", { fonts: "shardx" }, ["--fingerprint-fonts-mode-seed=42"]),
-    make("fonts_shard43", { fonts: "shardx" }, ["--fingerprint-fonts-mode-seed=43"]),
-    ...Array.from({length:12},(_,index)=>make("fonts_pack"+(120+index),
-      {fonts:"shardx"},["--fingerprint-fonts-mode-seed="+(120+index)])),
-    make("fonts_native10026", { fonts: "native" }, ["--fingerprint-fonts-mode-seed=10026", "--fingerprint-platform=windows"]),
-    make("fonts_default9918", { fonts: "shardx" }, ["--fingerprint-fonts-mode-seed=9918"]),
-    make("fonts_default14666", { fonts: "shardx" }, ["--fingerprint-fonts-mode-seed=14666"]),
+    make("fonts_native10026", { fonts: "native" }, ["--fingerprint-platform=windows"]),
     make("fonts_allowlists", {}, ["--fingerprint-fonts-allowlist=Arial,Consolas", "--fingerprint-fonts-local-allowlist=Arial"]),
     make("fonts_empty", {}, ["--fingerprint-fonts-allowlist="]),
     make("cloak_voices", { voices: "cloak" }, ["--fingerprint-platform=windows", "--fingerprint-locale=en-US", "--fingerprint-sapi-voices=true"]),
@@ -564,13 +556,11 @@ export const POSITIVE_GROUPS = [
   "legacy_canvas", "shard_canvas", "cloak_canvas", "shard_webgl", "cloak_webgl",
   "shard_audio", "shard_rects", "shard_text", "shard_sensors", "shard_media",
   "memory_custom", "hardware_profile", "webgl_resource_limits", "webgpu_capabilities",
-  "hardware_gpu_identity", "masked_webgl", "shard_fonts", "native_fonts", "font_allowlists",
+  "hardware_gpu_identity", "masked_webgl", "native_fonts", "font_allowlists",
   "cloak_voices", "cloak_offset", "cloak_text", "native_audio", "audio_defaults", "audio_channels", "headless_screen",
 ];
 export const BASIC_SCENARIOS = new Set([
-  "fonts_default9918", "fonts_default14666",
-  ...Array.from({length:12},(_,index)=>"fonts_pack"+(120+index)),
-  "fonts_shard40", "fonts_shard41", "fonts_shard42", "fonts_shard43", "fonts_native10026", "fonts_allowlists", "fonts_empty",
+  "fonts_native10026", "fonts_allowlists", "fonts_empty",
   "cloak_voices", "cloak_voices_no_local", "cloak_offset", "cloak_text_positive",
   "audio_native_macos", "audio_defaults_44100", "audio_defaults_32000",
   "audio_default_mono", "audio_default_stereo", "audio_default_32",
@@ -602,7 +592,7 @@ export function validStorageQuota(id, sample) {
     sample.switches.includes("--uxr-storage-quota=64");
 }
 
-export function verifyResults(records, baselineOnly = false, oracle = null, options = {}) {
+export function verifyResults(records, baselineOnly = false, oracle = null) {
   const checks = [], notTested = [];
   const check = (scenario, name, passed, detail = null) => checks.push({ scenario, name, passed: passed === true, detail });
   const skip = (scenario, name, reason) => notTested.push({ scenario, name, reason });
@@ -796,9 +786,7 @@ export function verifyResults(records, baselineOnly = false, oracle = null, opti
       gpu_custom: ["renderbuffer"],
       canvas_shardx: ["pixel_semantics"], webgl_shardx: ["pixel_semantics"],
       ...Object.fromEntries(HEADLESS_SCENARIOS.map(id=>[id,["headless_screen"]])),
-      ...Object.fromEntries(["fonts_shard40", "fonts_shard41", "fonts_shard42", "fonts_shard43", "fonts_native10026", "fonts_allowlists", "fonts_empty"].map(id => [id, ["fonts"]])),
-      ...Object.fromEntries(Array.from({length:12},(_,index)=>["fonts_pack"+(120+index),["fonts"]])),
-      fonts_default9918: ["fonts"], fonts_default14666: ["fonts"],
+      fonts_native10026: ["fonts"], fonts_allowlists: ["fonts"], fonts_empty: ["fonts"],
       ...Object.fromEntries(["cloak_voices", "cloak_voices_no_local", "cloak_offset", "cloak_text_positive"].map(id => [id, ["reference"]])),
       ...Object.fromEntries(["audio_native_macos", "audio_defaults_44100", "audio_defaults_32000", "audio_default_mono", "audio_default_stereo", "audio_default_32"].map(id => [id, ["audio"]])),
     };
@@ -814,28 +802,12 @@ export function verifyResults(records, baselineOnly = false, oracle = null, opti
       checks.push(...result.checks.filter(row=>row.acceptance_group!=="cloak_audio"));
       notTested.push(...result.not_tested.filter(row=>row.acceptance_group!=="cloak_audio"));
     }
-    const fontResult = validateFontAcceptance(byId, WINDOWS_FONT_PACKAGE_ORACLE);
-    if(options.experimentalFontResources)for(const name of ['Noto Sans JP','Noto Serif JP','Liberation Sans','Liberation Serif','Liberation Mono']) {
-      const fonts=byId.all_native?.extra?.fonts;
-      for(const channel of ['windowLocal','workerLocal'])check('all_native','private_font_resource_'+channel+'_'+name,
-        fonts?.[channel]?.entries?.some(row=>row.family===name&&row.loaded===true&&row.status==='loaded'));
-      check('all_native','private_font_resource_query_'+name,
-        fonts?.localFonts?.records?.some(row=>row.family.toLowerCase()===name.toLowerCase()));
-      const node=fonts?.cssNodes?.find(row=>row.family===name);
-      check('all_native','private_font_resource_css_'+name,
-        node&&fonts?.cssPlatformFonts?.[node.nodeId]?.fonts?.some(row=>nativeFontGlyphMatches(name,row,fonts.localFonts?.records)));
-    }
-    // Retire the removed Cloak-font oracle, replacing it with native parity
-    // evidence rather than treating a missing obsolete scenario as a pass.
-    checks.push(...fontResult.checks.filter(row=>row.acceptance_group!=="cloak_fonts"));
-    notTested.push(...fontResult.not_tested.filter(row=>row.acceptance_group!=="cloak_fonts"));
-    const nativeSurfaces=validateNativeSurfaceResults(byId);
-    checks.push(...nativeSurfaces.checks);notTested.push(...nativeSurfaces.not_tested);
-    for(const id of ["fonts_default9918","fonts_default14666"]){
-      const parity=validateNativeSurfaceResults(byId,id);
-      checks.push(...parity.checks.filter(r=>r.acceptance_group==="native_fonts"));
-      notTested.push(...parity.not_tested.filter(r=>r.acceptance_group==="native_fonts"));
-    }
+    const fontResult = validateFontAcceptance(byId);
+    checks.push(...fontResult.checks);
+    notTested.push(...fontResult.not_tested);
+    const nativeSurfaces = validateNativeSurfaceResults(byId);
+    checks.push(...nativeSurfaces.checks);
+    notTested.push(...nativeSurfaces.not_tested);
     const pixelResult = validatePixelSemantics(byId, decodePNG);
     checks.push(...pixelResult.checks.filter(c=>!c.name.endsWith("_acceptance_probe_present"))); notTested.push(...pixelResult.not_tested);
     const inputResult=validateInputPreservation(byId,decodePNG);
@@ -920,7 +892,8 @@ export function verifyResults(records, baselineOnly = false, oracle = null, opti
 
 // Current native surfaces use the same real probes as the reference run. Missing
 // target data is failure; unavailable baseline font APIs stay explicitly unknown.
-export function validateNativeSurfaceResults(recordsById, fontScenario = "fonts_native10026") {
+export function validateNativeSurfaceResults(recordsById) {
+  const fontScenario = "fonts_native10026";
   const checks=[],not_tested=[];
   const check=(scenario,name,passed,group)=>checks.push({scenario,name,passed:passed===true,acceptance_group:group});
   const skip=(scenario,name,reason,group)=>not_tested.push({scenario,name,reason,acceptance_group:group});
@@ -965,11 +938,18 @@ export function validateNativeSurfaceResults(recordsById, fontScenario = "fonts_
 export function retirementCases() {
   const cases=[];
   for(const prefix of ["fingerprint","uxr"]){
-    for(const surface of ["fonts","audio","media"])for(const value of ["chromix","cloak"]){
+    const retiredModes = [
+      ...["fonts", "audio", "media"].flatMap(surface =>
+        ["chromix", "cloak"].map(value => [surface, value])),
+      ["fonts", "shardx"],
+      ...["text", "rects", "sensors", "offset", "voices"].map(surface => [surface, "chromix"]),
+    ];
+    for (const [surface, value] of retiredModes) {
       const key=`${prefix}-${surface}-mode`;
       cases.push({id:`${prefix}_${surface}_${value}`,argument:`--${key}=${value}`,diagnostic:`Unsupported Lite surface mode: ${key}=${value}`});
     }
-    for(const [name,value] of [["audio-render","native"],["font-policy","native"],["font-whitelist","Arial"],["windows-font-metrics","false"],["canvas-bridge","ws://127.0.0.1:65534"],["canvas-bridge-unsafe","false"],["devtools-runtime-suppression","false"],["keyboard-layout","native"]]){
+    for(const [name,value] of [["audio-render","native"],["font-policy","native"],["font-whitelist","Arial"],["windows-font-metrics","false"],["canvas-bridge","ws://127.0.0.1:65534"],["canvas-bridge-unsafe","false"],["devtools-runtime-suppression","false"],["keyboard-layout","native"],
+        ["fonts-mode-seed","42"],["fonts-amount","0"],["fonts-experimental-packages","1"],["hdr","native"]]){
       const key=`${prefix}-${name}`;
       cases.push({id:`${prefix}_${name.replaceAll('-','_')}`,argument:`--${key}=${value}`,diagnostic:`Retired Lite kernel switch: ${key}`});
     }
@@ -977,6 +957,14 @@ export function retirementCases() {
   for(const name of ["synthetic-device-tests","webauthn-uvpaa","plugins"]){
     const key=`uxr-${name}`;cases.push({id:key.replaceAll('-','_'),argument:`--${key}=false`,diagnostic:`Retired Lite kernel switch: ${key}`});
   }
+  cases.push({
+    id: "uxr_fonts_resources_dir",
+    argument: "--uxr-fonts-resources-dir=legacy-fonts",
+    diagnostic: "Retired Lite kernel switch: uxr-fonts-resources-dir without uxr-fonts-catalog-dir",
+  }, {
+    id: "uxr_voices", argument: "--uxr-voices=true",
+    diagnostic: "Retired Lite kernel switch: uxr-voices",
+  });
   return cases;
 }
 
@@ -1008,7 +996,8 @@ async function main() {
   const args = {};
   for (let i = 2; i < process.argv.length; i++) {
     const key = process.argv[i];
-    if (key === "--baseline-only" || key === "--self-test" || key === "--experimental-font-resources") args[key.slice(2)] = true;
+    if (key === "--experimental-font-resources") throw new Error("Experimental font packages are retired");
+    if (key === "--baseline-only" || key === "--self-test") args[key.slice(2)] = true;
     else { if (!key.startsWith("--") || !process.argv[i + 1]) throw new Error("Invalid arguments"); args[key.slice(2)] = process.argv[++i]; }
   }
   if (args["self-test"]) {
@@ -1058,7 +1047,7 @@ async function main() {
     capabilities_sha256: await sha256(path.resolve(args.capabilities)), harness_sha256: await sha256(fileURLToPath(import.meta.url)),
     started_at: new Date().toISOString(), node: process.version, transport: "Raw CDP; sensor emulation only, no API replacement or automatic UA/font/media/viewport emulation",
     synthetic_media_only: true, credentials_environment_removed: true, external_pages: false, baseline_only: !!args["baseline-only"], scenarios: [],
-    font_profile_policy: "complete-installations-v3", experimental_font_resources: !!args["experimental-font-resources"],
+    font_profile_policy: "native-and-allowlists-v1",
     oracle_sha256: await sha256(oraclePath),
     collector_modules_sha256: Object.fromEntries(await Promise.all(["fingerprint_audio_acceptance.mjs", "fingerprint_font_acceptance.mjs", "fingerprint_reference_acceptance.mjs", "fingerprint_renderbuffer_acceptance.mjs", "pixel_semantic_acceptance.mjs", "canvas_audio_input_acceptance.mjs"]
       .map(async name => [name, await sha256(path.join(toolRoot, name))]))),
@@ -1080,13 +1069,6 @@ async function main() {
       const folder = path.join(runRoot, scenario.id); await fsp.mkdir(folder);
       const profile = path.join(folder, "profile"); await fsp.mkdir(profile);
       const scenarioFlags = [...scenario.flags];
-      if(args["experimental-font-resources"]){
-        const privateFontRoot=path.join(path.dirname(browser),'private-fonts');
-        if(!fs.existsSync(path.join(privateFontRoot,'private-font-packages.json')))
-          throw new Error('Explicit private-font engine fixture resources are missing');
-        scenarioFlags.push('--uxr-fonts-resources-dir='+privateFontRoot);
-      }
-      if(/^fonts_(?:pack\d+|shard4\d)$/.test(scenario.id))scenarioFlags.push('--uxr-fonts-experimental-packages=1');
       let voiceLocale;
       if (["cloak_voices", "cloak_voices_no_local"].includes(scenario.id)) {
         const nativeVoices = report.scenarios.find(r => r.id === "all_native")?.extra?.reference?.voices?.values || [];
@@ -1225,7 +1207,7 @@ async function main() {
       console.log(JSON.stringify({ scenario: record.id, completed: !!record.probe && !record.error, normal_exit: record.cleanup.normalExit }));
       if (!record.cleanup.normalExit) break; // Never multiply an unclosed session.
     }
-    const validation = verifyResults(report.scenarios, !!args["baseline-only"], oracle, {experimentalFontResources:!!args["experimental-font-resources"]});
+    const validation = verifyResults(report.scenarios, !!args["baseline-only"], oracle);
     Object.assign(report, validation);
     if (report.scenarios.length !== matrix.length) validation.failed.push({ name: "complete_scenario_matrix", passed: false });
     report.status = validation.failed.length ? "failed" : args["baseline-only"] ? "baseline_only" : "passed";

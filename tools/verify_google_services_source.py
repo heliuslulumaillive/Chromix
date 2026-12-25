@@ -286,6 +286,60 @@ SECURITY_REQUIRED = {
 }
 
 
+WEB_PACKAGE_BUILD = 'components/web_package/BUILD.gn'
+WEB_PACKAGE_UTILS = 'components/web_package/signed_web_bundles/signed_web_bundle_utils'
+WEB_PACKAGE_159 = {
+    WEB_PACKAGE_BUILD: ['static_library("web_package")', 'source_set("web_package_rust_impl")'],
+    WEB_PACKAGE_UTILS + '.cc': [
+        '#include "components/web_package/signed_web_bundles/signed_web_bundle_utils.h"',
+        '#include "components/web_package/signed_web_bundles/rust/signed_web_bundles_rust.h"',
+        'namespace web_package { '
+        'std::vector<uint8_t> CreateSignaturePayload(const SignedWebBundleSignatureData& data) { '
+        'auto payload_rust = signed_web_bundles::rust::create_signature_payload('
+        'data.unsigned_web_bundle_hash, data.integrity_block_cbor, data.attributes_cbor); '
+        'return std::vector<uint8_t>(payload_rust.begin(), payload_rust.end()); } }',
+    ],
+    WEB_PACKAGE_UTILS + '.h': [
+        'struct SignedWebBundleSignatureData { '
+        'base::raw_span<const uint8_t> unsigned_web_bundle_hash; '
+        'base::raw_span<const uint8_t> integrity_block_cbor; '
+        'base::raw_span<const uint8_t> attributes_cbor; };',
+        *SECURITY_REQUIRED[WEB_PACKAGE_UTILS + '.h'],
+    ],
+}
+
+
+def _verify_web_package_159_gn(source: str):
+    """Check the two direct GN edges in the pinned 159 graph before Ninja."""
+    source = re.sub(r'(?m)#.*$', '', source)
+    unit = '"signed_web_bundles/signed_web_bundle_utils.cc"'
+    bindings = '"//components/web_package/signed_web_bundles/rust:signed_web_bundles_rust_bindings"'
+
+    def target(kind, name):
+        # These two targets are unconditional and contain no nested scopes.
+        matches = list(re.finditer(r'(?m)^' + kind + r'\("' + name + r'"\)\s*\{([^{}]*)\}', source))
+        if len(matches) != 1:
+            raise ValueError('missing or ambiguous target ' + name)
+        prefix = source[:matches[0].start()]
+        if prefix.count('{') != prefix.count('}'):
+            raise ValueError('conditional target ' + name)
+        return matches[0][1]
+
+    def edge(block, field, value):
+        assignments = re.findall(r'(?m)^\s*' + field + r'\s*([+-]?=)\s*\[([^\]]*)\]', block)
+        if (len(assignments) != 1 or assignments[0][0] != '='
+                or [item.strip() for item in assignments[0][1].split(',')].count(value) != 1):
+            raise ValueError('missing or duplicate ' + field + ' entry ' + value)
+
+    library = target('static_library', 'web_package')
+    implementation = target('source_set', 'web_package_rust_impl')
+    edge(library, 'deps', '":web_package_rust_impl"')
+    edge(implementation, 'sources', unit)
+    edge(implementation, 'deps', bindings)
+    if source.count(unit) != 1:
+        raise ValueError('duplicate signature payload implementation')
+
+
 def function_body(source: str, name: str) -> str:
     match = re.search(re.escape(name) + r'\s*\([^;{}]*\)\s*(?:const\s*)?\{', source)
     if not match:
@@ -307,8 +361,13 @@ def verify(src: Path, *, require_security=False, require_lite_retirement=False):
                                require_lite_retirement=require_lite_retirement)
 
 
-def verify_requirements(src: Path, requirements, *, require_security, require_lite_retirement=False):
+def verify_requirements(src: Path, requirements, *, require_security, require_lite_retirement=False,
+                        web_package_159=False):
     errors = []
+    if web_package_159:
+        if not require_security or any(not set(tokens).issubset(requirements.get(path, ()))
+                                       for path, tokens in WEB_PACKAGE_159.items()):
+            raise ValueError('Missing Windows 159 Web Bundle security requirements')
     for name, required in requirements.items():
         path = src / name
         if not path.is_file():
@@ -321,7 +380,16 @@ def verify_requirements(src: Path, requirements, *, require_security, require_li
             text = re.sub(r'(?m)^\s*#.*$', '', text)
         source = CPP_TOKENS.sub(lambda token: '' if token.group('comment') else token[0], text)
         if require_security:
-            if name == 'components/web_package/BUILD.gn':
+            if web_package_159 and name == WEB_PACKAGE_BUILD:
+                try:
+                    _verify_web_package_159_gn(source)
+                except ValueError as error:
+                    errors.append(name + ': ' + str(error))
+            elif web_package_159 and name == WEB_PACKAGE_UTILS + '.cc':
+                if (source.count('CreateSignaturePayload') != 1 or
+                        re.search(r'(?m)^\s*#(?!include\b)', source)):
+                    errors.append(name + ': ambiguous or disabled Rust payload adapter')
+            elif name == WEB_PACKAGE_BUILD:
                 # The upstream Windows adaptation leaves a disconnected Rust
                 # source set containing this filename. Require the C++ fallback
                 # in the library actually consumed by the native test harness.

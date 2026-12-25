@@ -39,10 +39,8 @@
       "flag": "fingerprint-fonts-mode",
       "internal_key": "uxr-fonts-mode",
       "modes": [
-        "native",
-        "shardx"
+        "native"
       ],
-      "seed_flag": "fingerprint-fonts-mode-seed",
       "version": 1
     },
     "media": {
@@ -60,7 +58,6 @@
       "internal_key": "uxr-offset-mode",
       "modes": [
         "native",
-        "chromix",
         "cloak"
       ],
       "seed_flag": "fingerprint-offset-mode-seed",
@@ -71,7 +68,6 @@
       "internal_key": "uxr-rects-mode",
       "modes": [
         "native",
-        "chromix",
         "shardx"
       ],
       "seed_flag": "fingerprint-rects-mode-seed",
@@ -82,7 +78,6 @@
       "internal_key": "uxr-sensors-mode",
       "modes": [
         "native",
-        "chromix",
         "shardx"
       ],
       "seed_flag": "fingerprint-sensors-mode-seed",
@@ -93,7 +88,6 @@
       "internal_key": "uxr-text-mode",
       "modes": [
         "native",
-        "chromix",
         "shardx",
         "cloak"
       ],
@@ -105,7 +99,6 @@
       "internal_key": "uxr-voices-mode",
       "modes": [
         "native",
-        "chromix",
         "cloak"
       ],
       "seed_flag": "fingerprint-voices-mode-seed",
@@ -420,9 +413,9 @@
     "max_bytes": 16384,
     "max_entries": 256,
     "max_family_bytes": 256,
-    "general_scope": "Resolved native CSS families, local() and Local Font Access; intersects the selected font strategy.",
+    "general_scope": "Resolved native families, CSS local() and Local Font Access within the selected system or signed DirectWrite collection.",
     "local_scope": "Additional restriction for local() and Local Font Access, without changing ordinary CSS family access.",
-    "absent": "No additional restriction; preserve the prior branch.",
+    "absent": "No additional restriction on the selected collection.",
     "explicit_empty": "Deny local families within that list's scope, with safe empty-glyph last resort.",
     "intentional_difference": "Does not reproduce original nonexistent-name aliases or assert that missing font files exist. Downloaded web fonts remain separate."
   },
@@ -444,12 +437,6 @@
     "Unhandled WebGL enums/formats, HALF_FLOAT, packed/integer pixels and complete HDR equivalence; supported ShardX V2 readback/export paths are described in graphics.webgl."
   ],
   "surface_differences": [
-    {
-      "surface": "fonts/shardx",
-      "policy": "resolved-family-compatible-v1",
-      "change": "Hash/filter the canonical resolved native family rather than caller spelling; src:local and CSS case variants cannot bypass the same family. Local Font Access uses the same family filter. Preserve mandatory last-resort fallback.",
-      "original_preserved": "ShardX FNV/protected-name math and actual-font fallback remain. The former Chromix/Cloak font modes are retired."
-    },
     {
       "surface": "audio/shardx",
       "policy": "bounded-readback-compatible-v1",
@@ -529,6 +516,20 @@
       "audio",
       "media"
     ],
-    "requires_new_exact_dll_acceptance": true
+    "requires_new_exact_dll_acceptance": true,
+    "additional_retired_inputs": [
+      "fonts/shardx",
+      "fonts-mode-seed",
+      "fonts-amount",
+      "fonts-experimental-packages",
+      "standalone-fonts-resources-dir",
+      "text/chromix",
+      "rects/chromix",
+      "sensors/chromix",
+      "offset/chromix",
+      "voices/chromix",
+      "hdr",
+      "uxr-voices"
+    ]
   }
 }

@@ -2598,7 +2598,7 @@ diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_c
  }
  
  String BaseRenderingContext2D::letterSpacing() const {
-@@ -2257,8 +2548,20 @@
+@@ -2262,8 +2553,16 @@
  TextMetrics* BaseRenderingContext2D::measureText(const String& text) {
    TextMetrics* text_metrics = MakeGarbageCollected<TextMetrics>(*shapeText(text));
  
@@ -2608,19 +2608,15 @@ diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_c
 +
 +  const auto text_policy =
 +      base::UxrConfig::GetInstance().SurfaceModes().text;
-+  const bool use_legacy_text =
-+      text_policy.IsLegacy() ||
-+      text_policy.mode == base::UxrSurfaceMode::kChromix;
-+
    // Scale text metrics if enabled
 -  if (RuntimeEnabledFeatures::FingerprintingCanvasMeasureTextNoiseEnabled()) {
-+  if (use_legacy_text &&
++  if (text_policy.IsLegacy() &&
 +      base::UxrConfig::GetInstance().GpuBackendPolicy().canvas_text_noise &&
 +      RuntimeEnabledFeatures::FingerprintingCanvasMeasureTextNoiseEnabled()) {
      if (HostAsOffscreenCanvas()) {
        if (auto* window = DynamicTo<LocalDOMWindow>(GetTopExecutionContext())) {
          if (window->GetFrame() && window->GetFrame()->GetDocument())
-@@ -2267,6 +2570,14 @@
+@@ -2272,6 +2571,14 @@
      } else if (HTMLCanvasElement* canvas = HostAsHTMLCanvasElement()) {
        text_metrics->Shuffle(canvas->GetDocument().GetNoiseFactorX());
      }

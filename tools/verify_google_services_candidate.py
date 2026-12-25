@@ -51,11 +51,9 @@ MASK_FIRST_COUNTS = {
     'mask_first_mutation_rejections': 8,
 }
 FINGERPRINT_RUNTIME_SCENARIOS = {
-    'fonts_default9918', 'fonts_default14666',
-    *(f'fonts_pack{120+i}' for i in range(12)),
     'native_off_control', 'all_native', 'legacy_seeded', 'canvas_shardx',
     'webgl_cloak', 'shard_surfaces', 'memory_custom', 'hardware_cloak', 'gpu_custom',
-    'webgl_shardx', 'fonts_shard40', 'fonts_shard41', 'fonts_shard42', 'fonts_shard43', 'fonts_native10026', 'fonts_allowlists', 'fonts_empty',
+    'webgl_shardx', 'fonts_native10026', 'fonts_allowlists', 'fonts_empty',
     'cloak_voices', 'cloak_voices_no_local', 'cloak_offset', 'cloak_text_positive', 'audio_native_macos',
     'audio_defaults_44100', 'audio_defaults_32000', 'audio_default_mono', 'audio_default_stereo',
     'audio_default_32', 'gpu_masked_custom',
@@ -69,7 +67,7 @@ FINGERPRINT_POSITIVE_SCENARIOS = {
     'shard_media': {'shard_surfaces'}, 'memory_custom': {'memory_custom'}, 'hardware_profile': {'hardware_cloak'},
     'webgl_resource_limits': {'all_native', 'gpu_custom'}, 'webgpu_capabilities': {'gpu_custom', 'hardware_cloak'},
     'hardware_gpu_identity': {'hardware_cloak'}, 'masked_webgl': {'gpu_masked_custom'},
-    'shard_fonts': {'fonts_shard40', 'fonts_shard41', 'fonts_shard42', 'fonts_shard43', *(f'fonts_pack{120+i}' for i in range(12))}, 'native_fonts': {'fonts_native10026', 'fonts_default9918', 'fonts_default14666'},
+    'native_fonts': {'fonts_native10026'},
     'font_allowlists': {'fonts_allowlists', 'fonts_empty'},
     'cloak_voices': {'cloak_voices', 'cloak_voices_no_local'}, 'cloak_offset': {'cloak_offset'},
     'cloak_text': {'cloak_text_positive'}, 'native_audio': {'audio_native_macos'},
@@ -84,9 +82,7 @@ FINGERPRINT_EXTRA_SCOPES = {
     'gpu_custom': ('renderbuffer',),
     'canvas_shardx': ('pixel_semantics',), 'webgl_shardx': ('pixel_semantics',),
     **{name: ('headless_screen',) for name in FINGERPRINT_POSITIVE_SCENARIOS['headless_screen']},
-    **{name: ('fonts',) for name in ('fonts_shard40', 'fonts_shard41', 'fonts_shard42', 'fonts_shard43', 'fonts_native10026', 'fonts_allowlists', 'fonts_empty')},
-    **{f'fonts_pack{120+i}': ('fonts',) for i in range(12)},
-    'fonts_default9918': ('fonts',), 'fonts_default14666': ('fonts',),
+    **{name: ('fonts',) for name in ('fonts_native10026', 'fonts_allowlists', 'fonts_empty')},
     **{name: ('reference',) for name in ('cloak_voices', 'cloak_voices_no_local', 'cloak_offset', 'cloak_text_positive')},
     **{name: ('audio',) for name in ('audio_native_macos', 'audio_defaults_44100', 'audio_defaults_32000',
                                    'audio_default_mono', 'audio_default_stereo', 'audio_default_32')},
@@ -316,7 +312,7 @@ def validate_positive_coverage(report, checks):
                 or not isinstance(record.get('reason'), str) or not record['reason']
                 or (record.get('optional_candidate') is not None and
                     (record.get('optional_candidate') is not True or
-                     record.get('acceptance_group') not in {'cloak_text', 'shard_fonts', 'native_fonts', 'font_allowlists'}))):
+                     record.get('acceptance_group') not in {'cloak_text', 'native_fonts', 'font_allowlists'}))):
             raise ValueError('Unavailable positive condition has no concrete reason')
     full = True
     for group, value in coverage.items():
@@ -564,14 +560,18 @@ def validate_headless_screens(scenarios):
 def retirement_cases():
     cases=[]
     for prefix in ('fingerprint','uxr'):
-        for surface in ('fonts','audio','media'):
-            for value in ('chromix','cloak'):
-                key=f'{prefix}-{surface}-mode'
-                cases.append({'id':f'{prefix}_{surface}_{value}','argument':f'--{key}={value}',
-                              'diagnostic':f'Unsupported Lite surface mode: {key}={value}'})
+        modes = [(s, m) for s in ('fonts', 'audio', 'media') for m in ('chromix', 'cloak')]
+        modes.append(('fonts', 'shardx'))
+        modes.extend((s, 'chromix') for s in ('text', 'rects', 'sensors', 'offset', 'voices'))
+        for surface, value in modes:
+            key = f'{prefix}-{surface}-mode'
+            cases.append({'id': f'{prefix}_{surface}_{value}', 'argument': f'--{key}={value}',
+                          'diagnostic': f'Unsupported Lite surface mode: {key}={value}'})
         for name,value in (('audio-render','native'),('font-policy','native'),('font-whitelist','Arial'),
                            ('windows-font-metrics','false'),('canvas-bridge','ws://127.0.0.1:65534'),
-                           ('canvas-bridge-unsafe','false'),('devtools-runtime-suppression','false'),('keyboard-layout','native')):
+                           ('canvas-bridge-unsafe','false'),('devtools-runtime-suppression','false'),('keyboard-layout','native'),
+                           ('fonts-mode-seed','42'),('fonts-amount','0'),('fonts-experimental-packages','1'),
+                           ('hdr','native')):
             key=f'{prefix}-{name}'
             cases.append({'id':f"{prefix}_{name.replace('-', '_')}",'argument':f'--{key}={value}',
                           'diagnostic':f'Retired Lite kernel switch: {key}'})
@@ -579,6 +579,12 @@ def retirement_cases():
         key=f'uxr-{name}'
         cases.append({'id':key.replace('-','_'),'argument':f'--{key}=false',
                       'diagnostic':f'Retired Lite kernel switch: {key}'})
+    cases.extend([
+        {'id': 'uxr_fonts_resources_dir', 'argument': '--uxr-fonts-resources-dir=legacy-fonts',
+         'diagnostic': 'Retired Lite kernel switch: uxr-fonts-resources-dir without uxr-fonts-catalog-dir'},
+        {'id': 'uxr_voices', 'argument': '--uxr-voices=true',
+         'diagnostic': 'Retired Lite kernel switch: uxr-voices'},
+    ])
     return cases
 
 
@@ -700,6 +706,8 @@ def validate_application_inputs(scenarios):
 
 
 def validate_mode_runtime(report, payload):
+    if report.get('font_profile_policy') != 'native-and-allowlists-v1' or 'experimental_font_resources' in report:
+        raise ValueError('Expected the signed collection and native font policy')
     validate_retirement_rejections(report.get("retirement_rejections"))
     validate_runtime_collector_identity(report)
     checks, scenarios = report.get('checks'), report.get('scenarios')
@@ -744,6 +752,16 @@ def validate_mode_runtime(report, payload):
                 or cleanup.get('process_tree_error') is not None
                 or any((identity, name) not in executed for name in required_here)):
             raise ValueError('Runtime mode scenario is incomplete or did not close normally')
+        if identity in ('all_native', 'native_off_control', 'memory_custom'):
+            quota = scenario.get('extra', {}).get('storageQuota', {})
+            explicit = identity == 'memory_custom'
+            flags = ['--fingerprint-storage-quota=64', '--uxr-storage-quota=64'] if explicit else []
+            if (not isinstance(quota, dict) or type(quota.get('bytes')) is not int or quota['bytes'] <= 0
+                    or (explicit and quota['bytes'] != 64 * 1048576)
+                    or not isinstance(quota.get('switches'), list)
+                    or not all(isinstance(s, str) for s in quota['switches'])
+                    or sorted(quota['switches']) != flags):
+                raise ValueError('Storage quota evidence mismatch: ' + identity)
         seen.add(identity)
         for scope in FINGERPRINT_EXTRA_SCOPES.get(identity, ()):
             extras = scenario.get('extra')
@@ -765,11 +783,11 @@ def validate_mode_runtime(report, payload):
     required.update((scenario, name + '_matches_js')
                     for scenario in ('hardware_cloak', 'memory_custom')
                     for name in ('device-memory', 'sec-ch-device-memory'))
-    if report.get('experimental_font_resources') is True:required.update(('all_native','private_font_resource_'+channel+'_'+family)
-                    for channel in ('windowLocal','workerLocal','query','css')
-                    for family in ('Noto Sans JP','Noto Serif JP','Liberation Sans','Liberation Serif','Liberation Mono'))
-    required.update((scenario,name) for scenario in ('fonts_default9918','fonts_default14666')
-                    for name in ('windowLocal_native_parity','workerLocal_native_parity','iframeLocal_native_parity','query_native_metadata','css_native_families'))
+    required.update(('fonts_native10026', name) for name in
+                    ('windowLocal_native_parity', 'workerLocal_native_parity', 'iframeLocal_native_parity',
+                     'query_native_metadata', 'css_native_families'))
+    required.update((identity, 'storage_quota_opt_in') for identity in
+                    ('all_native', 'native_off_control', 'memory_custom'))
     shard_probe = next(s for s in scenarios if s['id'] == 'webgl_shardx')['probe'].get('webgl', {})
     for kind in ('webgl', 'webgl2'):
         names = {('webgl_shardx', kind + '_v2_' + name) for name in (

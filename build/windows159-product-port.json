@@ -8,7 +8,7 @@
   "chromiumVersion": "159.0.8154.112",
   "coreCommit": "f14b2da7fafc8546ae2b303fcbb5df360ecb04a3",
   "windowsCommit": "605b889833622c8886334b148c7719ddaef1b856",
-  "scope": "Windows x64 Lite 159 cleanup with reviewed restorations and native default storage quota. Explicit overrides retained.",
+  "scope": "Lite 159 source cleanup, native service defaults, signed catalog fonts and upstream Web Bundle linkage.",
   "compiled": false,
   "runtimeAccepted": false,
   "installed": false,
@@ -279,7 +279,7 @@
     },
     "third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc": {
       "before": "f47bef07126e24c43aeba8296e795a69916c46fde0da049dfd33c289f843a374",
-      "after": "ef30f6b814752eaef538085597eb88f00d3fe82ee4366cff57cb3fbecddc6710"
+      "after": "ee4d39cfc6931ee9595a06637087e2ddac3e3572b329b8c475d6b69c7116f889"
     },
     "third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.h": {
       "before": "543b13c65da4afcb664369128c01a4de23471caede75e290d733161d03d3b392",
@@ -327,7 +327,7 @@
       "releasePatch": "patches/lite-windows158-complete/01-build-integration.patch",
       "releaseSha256": "8bb24125ddb2dff0316896a7ba7c0a6042af9c8bf46adbd0c1971c86c1b90ca4",
       "path": "patches/lite-windows159-complete/01-build-integration.patch",
-      "sha256": "2cc3639edfbd97e546c119bfccd82ba7e801b0f53b23c0d498cca838dd446f83",
+      "sha256": "a2c2e88a5046f862da5829f034921ef0b5014c4c4969cf07ff34d7c3dfdb7c5b",
       "files": [
         "BUILD.gn",
         "base/BUILD.gn",
@@ -337,7 +337,6 @@
         "components/history/core/browser/BUILD.gn",
         "components/translate/core/common/BUILD.gn",
         "components/ungoogled/BUILD.gn",
-        "components/web_package/BUILD.gn",
         "content/browser/BUILD.gn",
         "net/BUILD.gn",
         "third_party/blink/renderer/modules/BUILD.gn",
@@ -488,7 +487,7 @@
       "releasePatch": "patches/lite-windows158-complete/12-canvas-and-pixels.patch",
       "releaseSha256": "4439434fa18b968f75782f31a7907ee481e0489ae290831d4022079b996b335d",
       "path": "patches/lite-windows159-complete/12-canvas-and-pixels.patch",
-      "sha256": "69af01c689620e4a1ac35a7570258d1372215fbb5aa4677dd8f1aa001f578f77",
+      "sha256": "0111af2ac87df4857856975a31e61de84a89778c454720db1208bcc843849a53",
       "files": [
         "base/uxr_graphics_noise.cc",
         "base/uxr_graphics_noise.h",
@@ -515,7 +514,7 @@
       "releasePatch": "patches/lite-windows158-complete/13-fonts.patch",
       "releaseSha256": "6c5ca938f5b200959f6fa4978d5533ab694207767e6daad5db1ee76445b11039",
       "path": "patches/lite-windows159-complete/13-fonts.patch",
-      "sha256": "1741c0876b2404c29b235ae76d3d280346e4e8d18c8df322cab7721238be2463",
+      "sha256": "c73d4150bd7aa522f6c1b00e6becc96e5a1101a3cc30679c9aa7c20a1e395fbc",
       "files": [
         "base/uxr_font_allowlist.h",
         "base/uxr_font_allowlist_tests.cc",
@@ -612,19 +611,18 @@
       "releasePatch": "patches/lite-windows158/18-browser-protection.patch",
       "releaseSha256": "4dcef262fa195ec59c7381e894ada879935523f05bc688a4dbfcabca8c8a609f",
       "path": "patches/lite-windows159-complete/18-browser-protection.patch",
-      "sha256": "6fd5d548acf3ec6ec06315697616b7a6ad756dbb6617e5b2904f7dd5cbb0f21d",
+      "sha256": "4ae99bb73f24323745196d34a1ea055295857a577328c70a39d6bd7d92f7296b",
       "files": [
         "chrome/browser/resources/settings/privacy_page/security/security_page.ts",
         "chrome/browser/ui/hats/trust_safety_sentiment_service.cc",
-        "components/security_interstitials/content/mitm_software_blocking_page.cc",
-        "components/web_package/signed_web_bundles/signed_web_bundle_utils.cc"
+        "components/security_interstitials/content/mitm_software_blocking_page.cc"
       ]
     },
     {
       "releasePatch": "patches/lite-windows157/19-shared-policy.patch",
       "releaseSha256": "161bdc3c212acf26f00ac578e3ff54d014cbc6b0fae790ccf40ac8de54654877",
       "path": "patches/lite-windows159-complete/19-shared-policy.patch",
-      "sha256": "ecb25fbe0558da39917d84887754ca5bacde9ccc67229c51419c503f3e954ac7",
+      "sha256": "30996e4f64c31a3dceb6355cc766fce7a1aa3d0026da115afe329c36b7b10807",
       "files": [
         "base/uxr_cloak_hardware.cc",
         "base/uxr_cloak_hardware.h",
@@ -657,7 +655,7 @@
       "releasePatch": "patches/lite-windows158-complete/21-web-platform-surfaces.patch",
       "releaseSha256": "cd4e52d3f8448c3add4d6d228fe5e6724bec42c2e1530fb0753936fd554378df",
       "path": "patches/lite-windows159-complete/21-web-platform-surfaces.patch",
-      "sha256": "ec921972383e7a31111a2e5aec68bfb00edd8ed77133c5a8191d96de5734a444",
+      "sha256": "2c1199b28eac3dc85baeffb3e8bdf1bab2df14050f56166d992d86fde43bc37f",
       "files": [
         "third_party/blink/common/device_memory/approximated_device_memory.cc",
         "third_party/blink/public/devtools_protocol/domains/CSS.pdl",
@@ -695,7 +693,7 @@
       "releasePatch": "patches/lite-windows157/22-process-and-startup.patch",
       "releaseSha256": "fabac92358e86c2bfad69883fa5201d4e1ae9fee8a4007a1f3232cc766f0cc36",
       "path": "patches/lite-windows159-complete/22-process-and-startup.patch",
-      "sha256": "0f8350a845f45394c76a9c516897e11fb5e9e16f3b5c289f21bb927aae883c47",
+      "sha256": "7aa35b02a5701b5b6a70a51602b1b61b8369e7fe96d126d2012e2bd123ba0be4",
       "files": [
         "chrome/app/chrome_main.cc",
         "content/browser/gpu/gpu_data_manager_impl_private.cc",
@@ -710,7 +708,7 @@
       "releasePatch": "patches/lite-windows158/23-native-profile.patch",
       "releaseSha256": "537e31d1237bcfc117767e908a5c43c09dadcaeab06197d799a970491ddfe8e2",
       "path": "patches/lite-windows159-complete/23-native-profile.patch",
-      "sha256": "d0399fb8f9f020ff9fa717190dbd1039eed3630c4e3441b029a6326c0ff71dd8",
+      "sha256": "331a0e036b59dd964127d41bec0b2fca77ad3ae3a4bfaf21a2a2b3785257b76e",
       "files": [
         "chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc",
         "chrome/browser/profiles/keep_alive/profile_keep_alive_types.cc",
@@ -727,8 +725,7 @@
         "chrome/browser/taskbar/BUILD.gn",
         "chrome/browser/ui/views/frame/BUILD.gn",
         "chrome/browser/ui/views/frame/windows_taskbar_icon_updater.cc",
-        "chrome/browser/ui/views/frame/windows_taskbar_icon_updater.h",
-        "components/autofill/core/common/autofill_prefs.cc"
+        "chrome/browser/ui/views/frame/windows_taskbar_icon_updater.h"
       ]
     },
     {
@@ -840,7 +837,7 @@
     {
       "path": "base/uxr_config.cc",
       "before": null,
-      "after": "eccf99b9202e38a6ea2acf7196188ee1035f273135bbebf815ca4d3b495cb884"
+      "after": "ad977003560d218af4fad997a3f484d17244d10f6cb080f3112a6da34d83decb"
     },
     {
       "path": "base/uxr_config.h",
@@ -915,7 +912,7 @@
     {
       "path": "base/uxr_private_font_packages_win.h",
       "before": null,
-      "after": "247b2e911567dce0f0c05de7a6baecc9503a4ce6998022de6485e239dbb43b8c"
+      "after": "e7fb3b9d53b7347c0493cdcda60dc7d508810f2339f0e09c2499e2763f2ff543"
     },
     {
       "path": "base/uxr_shard_webgl_v2_properties.h",
@@ -925,27 +922,27 @@
     {
       "path": "base/uxr_surface_golden_tests.cc",
       "before": null,
-      "after": "0379ce3d979ebf3eb72322ab42fb63f1674aafced768a9d45798c94e6c48a909"
+      "after": "a251e9e4bb7d7717e683f5e3b4a2b8e82b4803ef65138591d92fd5e280c1670a"
     },
     {
       "path": "base/uxr_surface_math.h",
       "before": null,
-      "after": "378021f806367a6378bfb137c74835a87a5b5898409ddbdc0cc59e835ae10e83"
+      "after": "46569b1a2e8c03583e4d6509c43e8f59106d501f8981a5438c59c341a57ba396"
     },
     {
       "path": "base/uxr_surface_modes.h",
       "before": null,
-      "after": "3e968e466c35e77fa23d682cd6d372fef71424db95c972c29e9859e70ba8b76f"
+      "after": "b0de736ff6818e7308830aeeeddf5e16f185302a15c2b44b33b111f9679b1641"
     },
     {
       "path": "base/uxr_surface_modes_test_main.cc",
       "before": null,
-      "after": "760cc1a695f6e76d1f4b000454003080bf8118cf386e3975e44ce063e8e827b5"
+      "after": "fcb018063cc15dd472a8563a6c6ed02e17fcc39ce0d38cf49839893373c689b9"
     },
     {
       "path": "base/uxr_surface_reference_data.h",
       "before": null,
-      "after": "45f020bd3b9934b12bc999b9138a74a71c0cf936dad8e57b2f9f1133e2dc9db9"
+      "after": "a703624549a7577456135a89c4dab1bc8787aff6ff9fa40fe571d2d26705b65d"
     },
     {
       "path": "base/uxr_voice_compat.h",
@@ -971,7 +968,7 @@
     {
       "path": "chrome/app/chrome_main.cc",
       "before": "9bca15fa0892300b0696f4fab3d4d6559bd62abaab746be00512a674fc2a1d43",
-      "after": "422d9e88f371d070a200390e9da93fe5ae42e870c85560a5b2c27131af05d1c9"
+      "after": "6469a163d863b5385666bb735d117dc2e60de30fa9b2f568d8b0f13126d78486"
     },
     {
       "path": "chrome/app/etw_events/MSG00001.bin",
@@ -1496,6 +1493,12 @@
       "original": true
     },
     {
+      "path": "chrome/browser/new_tab_page/one_google_bar/one_google_bar_loader_impl.cc",
+      "before": "bc6f9ad91399b4fe7f004b8600854e73bec04a3c181f6a6964cf806279b3ae91",
+      "after": "7e96bee9766d81156782852df65e71bda2979e2367337fc93008c8ed14a4dbf4",
+      "original": true
+    },
+    {
       "path": "chrome/browser/notifications/platform_notification_service_impl.cc",
       "before": "555e38b3905537bda94b78ebc3517ed7327dc563945e69803ff9527c64725d71",
       "after": "3494f655cebf04bbbc41874930204181d2dc32d7f0ff3b6750b8c14fb0fc8626",
@@ -1696,6 +1699,18 @@
       "path": "chrome/browser/resources/history/side_bar.ts",
       "before": "b1e91f0a9ead61c65c79d16f5c63d7b27ce654b89644d26eed4c4c70b94b24a1",
       "after": "194bcc92d1b96a86173afaa3c0e1b1c73fb24b9048496f894fe1b61d5406b6c8",
+      "original": true
+    },
+    {
+      "path": "chrome/browser/resources/settings/autofill_page/payments/payments_page.html.ts",
+      "before": "e8ceb2f64f03a422fa0e8199342b1af4fad28fa097dc83652a026454cb170384",
+      "after": "23c4fb82c6750e2f5666d0665ea938a702288dd9848c3b17759b3a499b0cb9e3",
+      "original": true
+    },
+    {
+      "path": "chrome/browser/resources/settings/autofill_page/payments/payments_page.ts",
+      "before": "cfb6bd7a92fe140c3386ea471327d4c6e81da2441db362194b335a8d4859edfb",
+      "after": "151a1fdffc0c0b73d3821bcff3a88d8c99c4c3a348fdc2be54356c8183eb0c89",
       "original": true
     },
     {
@@ -1927,6 +1942,12 @@
       "path": "chrome/browser/safe_browsing/url_checker_delegate_impl.cc",
       "before": "54ad9d62877290ea524091cb76bf7b1a231087e42c70060370299c3d949cfc08",
       "after": "9f1b2124f4f5410ddbf5eb9c0232281dceac4e835facd03881f1141ede5520f2",
+      "original": true
+    },
+    {
+      "path": "chrome/browser/search/search.cc",
+      "before": "e4d33fdf9de350678790121432bebedb181f17293f43f1a990316c1f2f566a47",
+      "after": "0539f9fb6ebfa7ce6575f8e95ce85f32652eb903d6f5e7d352a2367ad4eeb370",
       "original": true
     },
     {
@@ -2272,6 +2293,12 @@
       "path": "chrome/browser/ui/toolbar/app_menu_model.cc",
       "before": "2162b37a9fcba0ac91267102541e1d628dc3d06cdfc29a1021cb63b400d12ec2",
       "after": "128e0f032fc82fa621e975860aab3e3151dabe1ca7b8cccf7de7cbfcbb192914",
+      "original": true
+    },
+    {
+      "path": "chrome/browser/ui/views/app_menu/action_app_menu_manager.cc",
+      "before": "0dd35dafa9cee674595091911665ea9da26030b22e8173fad1722cb1ca7f20b7",
+      "after": "5e481bf6ebe47561f734dc6c134155c7b203be8a307899dbe0e70e207b2087f5",
       "original": true
     },
     {
@@ -2634,9 +2661,16 @@
       "original": true
     },
     {
+      "path": "components/autofill/core/browser/data_manager/addresses/address_data_manager.cc",
+      "before": "0a5c8ed249c4064642d044b9328dcab099e5f6905759c2ae4c10f76c0fca40f8",
+      "after": "bb4396517e85f3c3bde71bebf6d5bdf66954d8c3d43a91f0b82d81a9f7708b0c",
+      "original": true
+    },
+    {
       "path": "components/autofill/core/common/autofill_prefs.cc",
       "before": "e5900a240d400593f34e2042fc5079acdd6faaef7daf194e34a0fc424160185e",
-      "after": "b9b6e0bf93faa3a1139c72be2f42444aa263fb4016ec86016565e6345273bd94"
+      "after": "acc3b3a6c61df68eae35ad9446411d97cecbb8e4496fba73994872d0a472d785",
+      "original": true
     },
     {
       "path": "components/browser_sync/BUILD.gn",
@@ -2911,6 +2945,12 @@
       "path": "components/password_manager/core/browser/sync_credentials_filter_unittest.cc",
       "before": "968579e5710d7435c54d597809c2f2b1863f9f98bc740f1eeed8a59b068b0332",
       "after": "3d7e56b4f736706ff4212c3c563dcb4ebed5d97e84faf9de9a05ebb82233f580",
+      "original": true
+    },
+    {
+      "path": "components/payments/core/payment_prefs.cc",
+      "before": "fffd7dd546e45c28a18d5c5418a85562820619e05751c4eaf38d8d3830ef7096",
+      "after": "633a0c5fabecaa2b50bbbb2b35e366bdcc049f1015f6fcac88f3a643705cc14f",
       "original": true
     },
     {
@@ -3412,6 +3452,12 @@
       "original": true
     },
     {
+      "path": "components/themes/ntp_background_service.cc",
+      "before": "7a981bd4c106774215e8514c3c6b4d710aa59f444502d78ab3ece49763498eba",
+      "after": "5a122066606d5f8492e66dfe433b21232dbdd9cdff9f3bdef576f01417da28b6",
+      "original": true
+    },
+    {
       "path": "components/translate/content/browser/content_translate_driver.cc",
       "before": "5c9c900006fd5d81012954433af724049d794eafbe67e210744abf4fb6fd3dd7",
       "after": "f910aa2e4257a0eca377adeca2a5fa34677b751a7d9dfffd4bdbdb4c17892f5d"
@@ -3511,12 +3557,12 @@
     {
       "path": "components/web_package/BUILD.gn",
       "before": "743d34a6a451cd7f8696a85b963c7cd304baa2fd12f8316b4f70299f8f5f452b",
-      "after": "d916365407cda3b36450e2b7d041b68bca49bd3418988399d60cb6d29226685f"
+      "after": "743d34a6a451cd7f8696a85b963c7cd304baa2fd12f8316b4f70299f8f5f452b"
     },
     {
       "path": "components/web_package/signed_web_bundles/signed_web_bundle_utils.cc",
       "before": "c8f1a1c40544282921cb7ddb3aeb42608e20af399ce9acd11118e8b35c5712e3",
-      "after": "f953d2e86c0c8e0879b3fc8799ad2bb49027d6de5ee41175bb5538bc101d5cf4"
+      "after": "c8f1a1c40544282921cb7ddb3aeb42608e20af399ce9acd11118e8b35c5712e3"
     },
     {
       "path": "components/web_package/signed_web_bundles/signed_web_bundle_utils.h",
@@ -3911,7 +3957,7 @@
     {
       "path": "third_party/blink/renderer/core/dom/element.cc",
       "before": "1a7f6b7eb3eb738da8c15920fa603c85cbd09806cec66f02465b6e94aa38e8b6",
-      "after": "0424833e40c303a69461df9238e77e78171c8c3d4285a120f39967685cb6b825"
+      "after": "df40e6d44e519754c5255f8425b5cca81f1d19a60fa5b4c219283a7edbf0ff47"
     },
     {
       "path": "third_party/blink/renderer/core/dom/element.h",
@@ -3926,7 +3972,7 @@
     {
       "path": "third_party/blink/renderer/core/dom/range.cc",
       "before": "97608963ef1dc336a24f9a8be5710b412962f24669e0ae2a32394e91426b11e0",
-      "after": "6e57c8938f7043ebf6b37a802975665a5a88838ea1d37df9f80d8c14cd607d6e"
+      "after": "90b048b0009899ff155f00cffee3bf8cf92d2bc60423cf21cda55166c962dff8"
     },
     {
       "path": "third_party/blink/renderer/core/execution_context/navigator_base.cc",
@@ -4126,7 +4172,7 @@
     {
       "path": "third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc",
       "before": "f47bef07126e24c43aeba8296e795a69916c46fde0da049dfd33c289f843a374",
-      "after": "ef30f6b814752eaef538085597eb88f00d3fe82ee4366cff57cb3fbecddc6710"
+      "after": "ee4d39cfc6931ee9595a06637087e2ddac3e3572b329b8c475d6b69c7116f889"
     },
     {
       "path": "third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.h",
@@ -4451,7 +4497,7 @@
     {
       "path": "third_party/blink/renderer/platform/fonts/font_cache.cc",
       "before": "ad298561923efdea8d1ac359d8dd32d48277db115f53bcf83d8d89f8e12a06fc",
-      "after": "01b39123e8397869de595021fd2b64f29278e9b8d5d326f43549960aa67abd77"
+      "after": "254d95ea00238b600d1f7e691299cbfe242e34ef80e95e965aa37cf39c94b9ba"
     },
     {
       "path": "third_party/blink/renderer/platform/fonts/font_cache.h",
@@ -4588,7 +4634,7 @@
     {
       "path": "ui/gfx/win/direct_write.cc",
       "before": "8ef8fd82b4ce653e336ad5cc696503ceb0df0a3bbd86f3759732f3ed45918dad",
-      "after": "7c6b2ddb70e4a6de31055956eecafd71f0902077e73705d6b53d3626d4dcf917"
+      "after": "eac9bb39b0949c7dbd996fcbf4e87b63f2da8725bf42073c046b71058b238809"
     },
     {
       "path": "ui/gfx/win/direct_write.h",
@@ -4628,5 +4674,5 @@
       "size": 1402
     }
   },
-  "manifestSha256": "004f31e1c13b9c8cb5401d4e9022ea24f22b177cb9728a09ee9b1a16116a5c2e"
+  "manifestSha256": "a6f99b0a67819a21f5ef87e755617795a25ea90dbd3f9da6a1470606f1fb24f8"
 }

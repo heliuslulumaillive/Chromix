@@ -173,16 +173,7 @@ diff --git a/third_party/blink/renderer/modules/font_access/font_access.cc b/thi
 diff --git a/third_party/blink/renderer/platform/fonts/font_cache.cc b/third_party/blink/renderer/platform/fonts/font_cache.cc
 --- a/third_party/blink/renderer/platform/fonts/font_cache.cc
 +++ b/third_party/blink/renderer/platform/fonts/font_cache.cc
-@@ -27,6 +27,8 @@
-  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-  */
- 
-+#include "base/uxr_surface_reference_data.h"
-+
- #include "third_party/blink/renderer/platform/fonts/font_cache.h"
- 
- #include <unicode/uscript.h>
-@@ -44,6 +46,10 @@
+@@ -44,6 +44,10 @@
  #include "base/timer/elapsed_timer.h"
  #include "base/trace_event/process_memory_dump.h"
  #include "base/trace_event/trace_event.h"
@@ -193,7 +184,7 @@ diff --git a/third_party/blink/renderer/platform/fonts/font_cache.cc b/third_par
  #include "build/build_config.h"
  #include "skia/ext/font_utils.h"
  #include "third_party/blink/public/common/features.h"
-@@ -80,6 +86,16 @@
+@@ -80,6 +84,16 @@
  
  namespace blink {
  
@@ -210,7 +201,7 @@ diff --git a/third_party/blink/renderer/platform/fonts/font_cache.cc b/third_par
  const char kColorEmojiLocale[] = "und-Zsye";
  const char kMonoEmojiLocale[] = "und-Zsym";
  
-@@ -157,6 +173,7 @@
+@@ -157,6 +171,7 @@
      const FontDescription& font_description,
      const FontFaceCreationParams& creation_params,
      AlternateFontName alternate_font_name) {
@@ -218,7 +209,7 @@ diff --git a/third_party/blink/renderer/platform/fonts/font_cache.cc b/third_par
    TRACE_EVENT0("fonts", "FontCache::GetFontPlatformData");
  
  #if !BUILDFLAG(IS_MAC)
-@@ -166,8 +183,95 @@
+@@ -166,8 +181,67 @@
    }
  #endif
  
@@ -232,18 +223,10 @@ diff --git a/third_party/blink/renderer/platform/fonts/font_cache.cc b/third_par
 +  // They also apply to generic names; a disallowed generic continues through
 +  // the bounded installed-pool fallback below.
 +  const auto& family = data->FontFamilyName();
-+  if (!UxrExplicitFontFamilyAllowed(family, "uxr-fonts-allowlist"))
++  if (!IsUxrFontFamilyAllowed(family))
 +    return nullptr;
 +  if (alternate_font_name == AlternateFontName::kLocalUniqueFace &&
 +      !UxrExplicitFontFamilyAllowed(family, "uxr-fonts-local-allowlist"))
-+    return nullptr;
-+  // compatible-v1: filter the canonical resolved family, so request spelling
-+  // and src:local aliases cannot bypass the same seeded subset.
-+  const auto font_policy = base::UxrConfig::GetInstance().SurfaceModes().fonts;
-+  const bool mandatory_fallback =
-+      font_policy.mode == base::UxrSurfaceMode::kShardX &&
-+      alternate_font_name == AlternateFontName::kLastResort;
-+  if (!mandatory_fallback && !IsUxrFontFamilyAllowed(family))
 +    return nullptr;
 +  return data;
 +}
@@ -258,33 +241,13 @@ diff --git a/third_party/blink/renderer/platform/fonts/font_cache.cc b/third_par
 +  // Both system and catalog-backed DirectWrite collections use native mode.
 +  // An explicitly empty list still denies every family in its scope.
 +  static const bool needs_filter =
-+      !config.SurfaceModes().fonts.IsNative() ||
 +      config.Has("uxr-fonts-allowlist") ||
 +      config.Has("uxr-fonts-local-allowlist");
 +  return needs_filter;
 +}
 +
 +bool FontCache::IsUxrFontFamilyAllowed(const String& family) {
-+  if (!UxrExplicitFontFamilyAllowed(family, "uxr-fonts-allowlist"))
-+    return false;
-+  const auto& config = base::UxrConfig::GetInstance();
-+  const auto modes = config.SurfaceModes();
-+  const auto surface = modes.fonts;
-+  if (surface.mode == base::UxrSurfaceMode::kShardX &&
-+      !modes.noise_disabled && !modes.raw) {
-+#if BUILDFLAG(IS_WIN)
-+    // Seeded package combinations are legacy experiments, not country defaults.
-+    // Complete verified installation selection belongs to the launcher.
-+    if (config.Get("uxr-fonts-experimental-packages") != "1")
-+      return true;
-+    return !base::uxr_surface_v1::ShardWindowsFontHiddenV2(
-+        family.Utf8(), static_cast<uint32_t>(surface.seed));
-+#else
-+    return !base::uxr_surface_v1::ShardFontHidden(
-+        family.Utf8(), static_cast<uint32_t>(surface.seed));
-+#endif
-+  }
-+  return true;
++  return UxrExplicitFontFamilyAllowed(family, "uxr-fonts-allowlist");
 +}
 +
 +bool FontCache::IsUxrLocalFontFamilyAllowed(const String& family) {
@@ -315,7 +278,7 @@ diff --git a/third_party/blink/renderer/platform/fonts/font_cache.cc b/third_par
  }
  
  void FontCache::AcceptLanguagesChanged(const String& accept_languages) {
-@@ -245,8 +349,30 @@
+@@ -245,6 +319,21 @@
      return nullptr;
    }
    base::ElapsedTimer timer;
@@ -323,7 +286,6 @@ diff --git a/third_party/blink/renderer/platform/fonts/font_cache.cc b/third_par
 +  const bool filter_families = NeedsUxrFontFamilyFilter();
 +  if (filter_families && config.Has("uxr-fonts-allowlist")) {
 +    // Keep native glyph coverage only from the explicitly selected pool.
-+    // GetFontData applies the pre-existing mode/policy as an intersection.
 +    for (const auto& entry : base::SplitString(
 +             config.Get("uxr-fonts-allowlist"), ",", base::TRIM_WHITESPACE,
 +             base::SPLIT_WANT_NONEMPTY)) {
@@ -335,17 +297,9 @@ diff --git a/third_party/blink/renderer/platform/fonts/font_cache.cc b/third_par
 +    }
 +    return nullptr;
 +  }
-+  const bool filter_fallback =
-+      filter_families &&
-+      config.SurfaceModes().fonts.mode == base::UxrSurfaceMode::kShardX;
    const SimpleFontData* result = PlatformFallbackFontForCharacter(
        description, lookup_char, font_data_to_substitute, fallback_priority);
-+  if (filter_fallback && result &&
-+      !IsUxrFontFamilyAllowed(result->PlatformData().FontFamilyName()))
-+    return nullptr;
    base::TimeDelta elapsed = timer.Elapsed();
-   bool is_emoji = IsNonTextFallbackPriority(fallback_priority);
-   UErrorCode err = U_ZERO_ERROR;
 diff --git a/third_party/blink/renderer/platform/fonts/font_cache.h b/third_party/blink/renderer/platform/fonts/font_cache.h
 --- a/third_party/blink/renderer/platform/fonts/font_cache.h
 +++ b/third_party/blink/renderer/platform/fonts/font_cache.h
@@ -449,7 +403,7 @@ diff --git a/base/uxr_private_font_packages_win.h b/base/uxr_private_font_packag
 new file mode 100644
 --- /dev/null
 +++ b/base/uxr_private_font_packages_win.h
-@@ -0,0 +1,979 @@
+@@ -0,0 +1,901 @@
 +// Copyright 2026. Read-only, process-private DirectWrite font resources.
 +#ifndef BASE_UXR_PRIVATE_FONT_PACKAGES_WIN_H_
 +#define BASE_UXR_PRIVATE_FONT_PACKAGES_WIN_H_
@@ -614,26 +568,6 @@ new file mode 100644
 +  uint64_t size;
 +  bool font;
 +};
-+inline constexpr Asset kAssets[] = {
-+  {L"LiberationMono-Bold.ttf","bd62a0672d0b9b6710b01df434c80ad54fa5f0835207eb7b17b7a761463067bb",307996ULL,true},
-+  {L"LiberationMono-BoldItalic.ttf","79451f3c09fe25116098853b7a2ca6e2436220ccc11af022979adbcf195be130",284068ULL,true},
-+  {L"LiberationMono-Italic.ttf","605c01c711b44480a7508d349dfbf3264e81fa43d69e61cfa7d10b86e764c4d1",281536ULL,true},
-+  {L"LiberationMono-Regular.ttf","f2b83c763e8afd21709333370bed4774337fae82267937e2b5aea7e2fbd922c1",319508ULL,true},
-+  {L"LiberationSans-Bold.ttf","788abee4c806d660e8aee46689dd8540cd4bb98da03dcc9d171ce3efd99a9173",414456ULL,true},
-+  {L"LiberationSans-BoldItalic.ttf","698da70fc191cc5f33ad4d6d3fe830fe4624b898ea2e3169955928b7c491f1ee",408996ULL,true},
-+  {L"LiberationSans-Italic.ttf","e5bae5c4cde31f22142753855f4f8fb86da6ff39955ed3c0a11248b0d16948b0",415816ULL,true},
-+  {L"LiberationSans-Regular.ttf","76d04c18ea243f426b7de1f3ad208e927008f961dc5945e5aad352d0dfde8ee8",410712ULL,true},
-+  {L"LiberationSerif-Bold.ttf","d754ba427cfe0bca54ae052384baa8f842da5bd6550ad4da024ac441e7a7d5ce",370096ULL,true},
-+  {L"LiberationSerif-BoldItalic.ttf","f17db8af71e24d2066b587546021d4f0b296be389512b658dec3c09affeb11a7",376772ULL,true},
-+  {L"LiberationSerif-Italic.ttf","0e3dea9f8d613e006ccfa62201f33e265d19167bd0907725c3e145368b04fc2e",375632ULL,true},
-+  {L"LiberationSerif-Regular.ttf","058ea80864aef09a23f45cbec2bb5400bc3dfbdea01c3f10538a21fcb497fb74",393576ULL,true},
-+  {L"NotoSansJP.ttf","c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f",9589900ULL,true},
-+  {L"NotoSerifJP.ttf","2fd527ba12b6a44ec30d796d633360da0aeba6c5d4af1304ce12bb4dc15a7dfc",13574352ULL,true},
-+  {L"NotoSansJP-OFL.txt","1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",4388ULL,false},
-+  {L"NotoSerifJP-OFL.txt","5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",4350ULL,false},
-+  {L"Liberation-LICENSE.txt","93fed46019c38bbe566b479d22148e2e8a1e85ada614accb0211c37b2c61c19b",4414ULL,false},
-+  {L"private-font-packages.json","53263cba1087f0b942da56219d42544b539708a627f5f9eb8ed3491cceb2507d",7869ULL,false},
-+};
 +struct Resources {
 +  HANDLE directory = INVALID_HANDLE_VALUE;
 +  std::vector<HANDLE> handles;
@@ -776,10 +710,6 @@ new file mode 100644
 +    return E_FAIL;
 +  *result = std::move(files);
 +  return S_OK;
-+}
-+inline HRESULT Verify(const std::wstring &supplied,
-+                      std::shared_ptr<Resources> *result) {
-+  return VerifyAssets(supplied, kAssets, sizeof(kAssets) / sizeof(kAssets[0]), result);
 +}
 +// Signed source selections; country mappings and concrete source pins stay external.
 +enum class NativeSourceKind { kCore, kRegional, kShared };
@@ -1373,60 +1303,6 @@ new file mode 100644
 +  return hr;
 +}
 +
-+inline HRESULT CreateCollection(IDWriteFactory *factory,
-+                                const std::shared_ptr<Resources> &resources,
-+                                IDWriteFontCollection **output) {
-+  if (!factory || !resources || !output)
-+    return E_POINTER;
-+  *output = nullptr;
-+  Microsoft::WRL::ComPtr<IDWriteFactory> original(factory);
-+  Microsoft::WRL::ComPtr<IDWriteFactory5> modern;
-+  HRESULT hr = original.As(&modern);
-+  if (FAILED(hr))
-+    return hr;
-+  Microsoft::WRL::ComPtr<IDWriteFontSetBuilder1> builder;
-+  hr = modern->CreateFontSetBuilder(&builder);
-+  if (FAILED(hr))
-+    return hr;
-+  // Preserve the same native view Chromium normally uses. GetSystemFontSet()
-+  // also imports compatibility/remote-backed faces absent from that view;
-+  // those can hit the local-file broker's invariant during unique-name lookup.
-+  Microsoft::WRL::ComPtr<IDWriteFontCollection> native_collection;
-+  hr = original->GetSystemFontCollection(&native_collection);
-+  if (FAILED(hr))
-+    return hr;
-+  Microsoft::WRL::ComPtr<IDWriteFontCollection1> native_collection1;
-+  hr = native_collection.As(&native_collection1);
-+  if (FAILED(hr))
-+    return hr;
-+  Microsoft::WRL::ComPtr<IDWriteFontSet> system;
-+  hr = native_collection1->GetFontSet(&system);
-+  if (FAILED(hr))
-+    return hr;
-+  hr = builder->AddFontSet(system.Get());
-+  if (FAILED(hr))
-+    return hr;
-+  // Real local font files and all of their faces/variable instances. No global
-+  // font registration, font-name substitution or Windows font file changes.
-+  for (const auto &path : resources->fonts) {
-+    Microsoft::WRL::ComPtr<IDWriteFontFile> file;
-+    hr = modern->CreateFontFileReference(path.c_str(), nullptr, &file);
-+    if (FAILED(hr))
-+      return hr;
-+    hr = builder->AddFontFile(file.Get());
-+    if (FAILED(hr))
-+      return hr;
-+  }
-+  Microsoft::WRL::ComPtr<IDWriteFontSet> set;
-+  hr = builder->CreateFontSet(&set);
-+  if (FAILED(hr))
-+    return hr;
-+  Microsoft::WRL::ComPtr<IDWriteFontCollection1> collection;
-+  hr = modern->CreateFontCollectionFromFontSet(set.Get(), &collection);
-+  if (FAILED(hr))
-+    return hr;
-+  return collection.CopyTo(output);
-+}
 +} // namespace base::uxr_private_fonts_v1
 +#endif
 diff --git a/ui/gfx/win/direct_write.h b/ui/gfx/win/direct_write.h
@@ -1467,7 +1343,7 @@ diff --git a/ui/gfx/win/direct_write.cc b/ui/gfx/win/direct_write.cc
    if (!g_sideloaded_fonts) {
      // Normal path - The DirectWrite font manager will use the system's font
      // collection with no sideloading when passed `nullptr` for the collection.
-@@ -115,6 +122,63 @@
+@@ -115,6 +122,54 @@
  }
  
  }  // anonymous namespace
@@ -1485,8 +1361,6 @@ diff --git a/ui/gfx/win/direct_write.cc b/ui/gfx/win/direct_write.cc
 +      "uxr-fonts-resources-dir");
 +  const auto group = base::CommandLine::ForCurrentProcess()->GetSwitchValueASCII(
 +      "uxr-fonts-resource-group");
-+  const bool country_resources = command->HasSwitch("uxr-fonts-resource-group") ||
-+      command->HasSwitch("uxr-fonts-catalog-dir");
 +  const auto catalog = base::CommandLine::ForCurrentProcess()->GetSwitchValuePath(
 +      "uxr-fonts-catalog-dir");
 +  struct CachedPrivateCollection {
@@ -1496,42 +1370,35 @@ diff --git a/ui/gfx/win/direct_write.cc b/ui/gfx/win/direct_write.cc
 +    std::shared_ptr<base::uxr_private_fonts_v1::NativeViewSnapshot> native_snapshot;
 +    Microsoft::WRL::ComPtr<IDWriteFontCollection> fonts;
 +    CachedPrivateCollection(IDWriteFactory* factory, const std::wstring& root,
-+                            const std::string& group, bool country_resources,
++                            const std::string& group,
 +                            const std::wstring& catalog) {
-+      if (country_resources) {
-+        result = base::uxr_private_fonts_v1::LoadCountryCatalog(catalog, group, &selection);
-+        CHECK(SUCCEEDED(result)) << "Signed controlled font policy rejected: " << result;
-+        const HRESULT additions = base::uxr_private_fonts_v1::VerifyCatalogAssets(
-+            root, *selection, &resources);
-+        if (FAILED(additions)) {
-+          LOG(ERROR) << "Regional font additions unavailable: " << additions;
-+          resources.reset();
-+        }
-+        result = base::uxr_private_fonts_v1::CreateControlledCollection(
-+            factory, selection->native_sources, resources, &native_snapshot, &fonts,
-+            selection->face_index.get());
-+        if (SUCCEEDED(result) && native_snapshot->additions_rejected)
-+          LOG(ERROR) << "Regional font loading failed; verified controlled base retained";
-+        // A missing required source or invalid policy must never expose the
-+        // complete host collection. The launcher reports compatibility errors.
-+        CHECK(SUCCEEDED(result)) << "Controlled native font view rejected: " << result;
-+      } else {
-+        result = base::uxr_private_fonts_v1::Verify(root, &resources);
-+        if (SUCCEEDED(result)) result = base::uxr_private_fonts_v1::CreateCollection(
-+            factory, resources, &fonts);
-+        if (FAILED(result)) LOG(ERROR) << "Private font resources rejected: " << result;
++      result = base::uxr_private_fonts_v1::LoadCountryCatalog(catalog, group, &selection);
++      CHECK(SUCCEEDED(result)) << "Signed controlled font policy rejected: " << result;
++      const HRESULT additions = base::uxr_private_fonts_v1::VerifyCatalogAssets(
++          root, *selection, &resources);
++      if (FAILED(additions)) {
++        LOG(ERROR) << "Regional font additions unavailable: " << additions;
++        resources.reset();
 +      }
++      result = base::uxr_private_fonts_v1::CreateControlledCollection(
++          factory, selection->native_sources, resources, &native_snapshot, &fonts,
++          selection->face_index.get());
++      if (SUCCEEDED(result) && native_snapshot->additions_rejected)
++        LOG(ERROR) << "Regional font loading failed; verified controlled base retained";
++      // A missing required source or invalid policy must never expose the
++      // complete host collection. The launcher reports compatibility errors.
++      CHECK(SUCCEEDED(result)) << "Controlled native font view rejected: " << result;
 +    }
 +  };
 +  static const base::NoDestructor<CachedPrivateCollection> cache(
-+      factory, root.value(), group, country_resources, catalog.value());
++      factory, root.value(), group, catalog.value());
 +  if (cache->result != S_OK) return cache->result;
 +  return cache->fonts.CopyTo(collection);
 +}
  
  void SideLoadFontForTesting(base::FilePath path) {
    if (!g_sideloaded_fonts) {
-@@ -159,7 +223,10 @@
+@@ -159,7 +214,10 @@
    bool should_use_collection = GetFontCollection(factory, &collection);
    if (g_sideloaded_fonts) {
      DCHECK(should_use_collection);

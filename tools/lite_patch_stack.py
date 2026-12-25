@@ -49,6 +49,9 @@ def load(repo: Path):
             or data.get('chromium_base_sha256') != digest(owned(repo, 'build/ungoogled159-base.json').read_bytes())):
         raise ValueError('The full source port or ungoogled base policy changed')
     expected_runtime = json.loads(owned(repo, 'build/lite-windows158.json').read_bytes())['runtime']
+    # Only the experimental directory-only font loader was retired.
+    if expected_runtime.pop('private_font_packages')['experimental_only'] is not True:
+        raise ValueError('Unexpected 158 private font contract')
     expected_runtime.update(chromium_version=pins['ChromiumVersion'], core_commit=pins['UngoogledCommit'],
                             windows_commit=pins['UngoogledWindowsCommit'])
     expected_runtime['restore_pruned_resources'] = port['restore_pruned_resources']
@@ -94,18 +97,14 @@ def load(repo: Path):
         if actual != entry['files'] or len(actual) != len(set(actual)) or targets.intersection(actual):
             raise ValueError('Product topics must own distinct, complete file sections')
         targets.update(actual)
-    if 'base/uxr_private_font_packages_win.h' in targets:
-        resources = runtime.get('private_font_packages', {})
-        if (not isinstance(resources,dict) or resources.get('version') != 1 or resources.get('manifest') != 'build/private-font-packages.json'
-                or resources.get('install_to_windows') is not False
-                or resources.get('manifest_sha256') != digest(owned(repo, resources['manifest']).read_bytes())):
-            raise ValueError('Private font resources differ from the pinned product contract')
-        country = runtime.get('country_font_resources', {})
-        if (country.get('version') != 3 or country.get('protocol') != 'signed-source-controlled-catalog-v3'
-                or country.get('install_to_windows') is not False
-                or country.get('trusted_key') != 'build/font-catalog-key.json'
-                or country.get('trusted_key_sha256') != digest(owned(repo, country['trusted_key']).read_bytes())):
-            raise ValueError('External font catalog trust anchor differs from the pinned product contract')
+    if 'base/uxr_private_font_packages_win.h' not in targets or 'private_font_packages' in runtime:
+        raise ValueError('Require the signed source-controlled font loader only')
+    country = runtime.get('country_font_resources', {})
+    if (country.get('version') != 3 or country.get('protocol') != 'signed-source-controlled-catalog-v3'
+            or country.get('install_to_windows') is not False
+            or country.get('trusted_key') != 'build/font-catalog-key.json'
+            or country.get('trusted_key_sha256') != digest(owned(repo, country['trusted_key']).read_bytes())):
+        raise ValueError('External font catalog trust anchor differs from the pinned product contract')
     actual_build = {p.relative_to(repo).as_posix() for p in owned(repo, 'patches/lite-windows159-build').glob('*.patch')}
     if actual_build != {'patches/lite-windows159-build/01-windows-midl.patch'}:
         raise ValueError('Unexpected Windows 159 build patch inventory')
@@ -167,27 +166,15 @@ def input_hashes(repo):
              'tools/install_windows_metagen_bindings.py',
              'tools/relocate_metagen_cache.py', 'tools/tests/test_metagen_cache_relocation.py',
              'tools/verify_native_browser_tests.py',
-             'tools/tests/test_windows_font_cohorts.py',
              'tools/tests/test_windows_font_acceptance.mjs',
              'tools/tests/test_fingerprint_runtime_acceptance.mjs',
-             'tools/tests/fixtures/windows-font-cohorts-v1.json',
-             'tools/tests/fixtures/windows-font-packages-v2.json',
-             'tools/tests/fixtures/windows-font-installations-v3.json',
-             'tools/tests/fixtures/modern-windows-noto-v3.json',
-             'tools/font_installation_profiles.mjs', 'tools/tests/test_font_installation_profiles.mjs',
-             'tools/font_profile_selection_cli.mjs',
-             'tools/capture_windows_font_environment.py', 'tools/capture_browser_font_installation.mjs',
-             'tools/generate_windows_font_packages.py',
-             'build/private-font-packages.json', 'build/font-catalog-key.json',
-             'tools/signed_font_catalog_win.h.in',
+             'build/font-catalog-key.json',
              'tools/signed_font_catalog_v3_win.h.in', 'tools/catalog_native_view_win.h.in', 'tools/font_face_index_win.h',
              'tools/font_catalog_v3.mjs', 'tools/tests/test_font_catalog_v3.mjs',
              'tools/tests/test_signed_source_font_catalog.py',
-             'tools/tests/test_signed_font_catalog.py', 'tools/tests/test_font_catalog.mjs',
              'tools/font_catalog.mjs',
              'tools/tests/test_country_font_resources.py', 'tools/private_font_packages_win.h.in',
-             'tools/generate_private_font_packages.py', 'tools/stage_private_font_packages.py',
-             'tools/tests/test_private_font_packages.py',
+             'tools/generate_private_font_packages.py',
              'tools/verify_fingerprint_modes_runtime.mjs',
              'tools/fingerprint_font_acceptance.mjs',
              'tools/verify_google_services_candidate.py',

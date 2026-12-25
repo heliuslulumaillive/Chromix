@@ -8,9 +8,14 @@ import unittest
 import shutil
 
 from tools.tests import test_canvas_input_mask as host
-from tools.generate_private_font_packages import render
+from tools.generate_private_font_packages import check_159, render_159
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+class SignedSourceHeaderTest(unittest.TestCase):
+    def test_159_header_matches_selected_patch_and_recipe(self):
+        check_159()
 
 
 @unittest.skipUnless(os.name == 'nt', 'Windows CNG and compiler required')
@@ -18,7 +23,7 @@ class SignedSourceCatalogFixtureTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         host.CanvasInputMaskTests.setUpClass.__func__(cls)
-        (cls.root / 'base/uxr_private_font_packages_win.h').write_text(render(controlled=True), encoding='utf8')
+        (cls.root / 'base/uxr_private_font_packages_win.h').write_bytes(render_159().encode())
         fixtures = ROOT / 'tools/tests/fixtures/signed-font-catalog-v3'
         cls.generations = {}
         for label in ['a', 'b', 'trailing', 'unsafe-source', 'missing-core']:
@@ -74,7 +79,7 @@ class SignedSourceFontCatalogTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         host.CanvasInputMaskTests.setUpClass.__func__(cls)
-        (cls.root / 'base/uxr_private_font_packages_win.h').write_text(render(controlled=True), encoding='utf8')
+        (cls.root / 'base/uxr_private_font_packages_win.h').write_bytes(render_159().encode())
         cls.store = Path(os.environ['CHROMIX_SIGNED_CONTROLLED_STORE']).resolve()
         pointer = json.loads((cls.store / 'current.json').read_text('utf8'))
         cls.generation = cls.store / 'catalogs' / pointer['catalogSHA256']

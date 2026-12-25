@@ -1,4 +1,4 @@
-"""Check the exact native link edge and execute the existing payload encoder."""
+"""Check the 159 Rust bridge and the historical Windows C++ payload encoder."""
 import hashlib
 import json
 import os
@@ -44,6 +44,63 @@ class WebPackageLinkGateTest(unittest.TestCase):
     def test_one_real_library_source_is_admitted(self):
         self.check_gn('static_library("web_package") {\n sources = [\n'
                       '"signed_web_bundles/signed_web_bundle_utils.cc",\n ]\n}\n', True)
+
+
+class NativeWebPackage159Test(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        restoration.SecuritySourceGateTest().fixture(self.root, native159=True)
+
+    def verify(self):
+        return source.verify_requirements(self.root, restoration.services159.service_requirements(),
+                                          require_security=True, web_package_159=True)
+
+    def test_native_graph_is_accepted_only_by_the_159_gate(self):
+        self.assertIn(ENCODER, self.verify())
+        self.assertIn('CHECK(writer.WriteU64BigEndian(item.size()));', source.SECURITY_REQUIRED[ENCODER])
+        with self.assertRaisesRegex(ValueError, 'signature payload implementation'):
+            source.verify_requirements(self.root, restoration.services159.service_requirements(),
+                                       require_security=True)
+
+    def test_disconnected_disabled_and_duplicate_gn_edges(self):
+        path = self.root / GN
+        original = path.read_text()
+        unit = '"signed_web_bundles/signed_web_bundle_utils.cc"'
+        for key in ('":web_package_rust_impl"', unit,
+                    '"//components/web_package/signed_web_bundles/rust:signed_web_bundles_rust_bindings"'):
+            for replacement in ('', key + ', ' + key, '] # ' + key):
+                with self.subTest(key=key, replacement=replacement):
+                    path.write_text(original.replace(key, replacement))
+                    with self.assertRaisesRegex(ValueError, 'web_package/BUILD.gn'):
+                        self.verify()
+        for broken in ('if (false) {\n' + original + '}\n',
+                       original + 'source_set("decoy") {\n  sources = [ ' + unit + ' ]\n}\n',
+                       original.replace('  sources =', '  ignored =') + 'sources = [ ' + unit + ' ]\n',
+                       original.replace('  deps = [ ":web_package_rust_impl" ]',
+                                        '  sources = [ ' + unit + ' ]')):
+            path.write_text(broken)
+            with self.assertRaisesRegex(ValueError, 'web_package/BUILD.gn'):
+                self.verify()
+
+    def test_bridge_uses_the_native_call_all_three_inputs_and_exact_result(self):
+        path = self.root / ENCODER
+        original = path.read_text()
+        for before, after in [
+            ('#include "components/web_package/signed_web_bundles/rust/', '// omitted '),
+            ('auto payload_rust =', 'return {}; auto payload_rust ='),
+            ('rust::create_signature_payload', 'rust::other_call'),
+            ('data.integrity_block_cbor, data.attributes_cbor', 'data.attributes_cbor, data.integrity_block_cbor'),
+            ('data.unsigned_web_bundle_hash, ', ''),
+            ('payload_rust.end()', 'payload_rust.begin()'),
+            ('namespace web_package', '#if 0\nnamespace web_package'),
+        ]:
+            with self.subTest(before=before):
+                self.assertIn(before, original)
+                path.write_text(original.replace(before, after))
+                with self.assertRaisesRegex(ValueError, 'signed_web_bundle_utils.cc'):
+                    self.verify()
 
 
 PREAMBLE = r'''
