@@ -26,6 +26,24 @@ function Write-Json([string]$Path, $Value, [switch]$Compact) {
   }
   [IO.File]::WriteAllText($Path, $text, $utf8)
 }
+function Test-PositiveGroups($Coverage) {
+  $expected = @(
+    'legacy_canvas', 'shard_canvas', 'cloak_canvas', 'shard_webgl', 'cloak_webgl',
+    'shard_audio', 'shard_rects', 'shard_text', 'shard_sensors', 'shard_media',
+    'memory_custom', 'hardware_profile', 'webgl_resource_limits', 'webgpu_capabilities',
+    'hardware_gpu_identity', 'masked_webgl', 'native_fonts', 'font_allowlists',
+    'cloak_voices', 'cloak_offset', 'cloak_text', 'native_audio', 'audio_defaults',
+    'audio_channels', 'headless_screen'
+  )
+  if ($null -eq $Coverage) { return $false }
+  $actual = @($Coverage.PSObject.Properties.Name)
+  if ($actual.Count -ne $expected.Count) { return $false }
+  foreach ($name in $expected) {
+    if ($actual -cnotcontains $name) { return $false }
+  }
+  return $true
+}
+
 function File-Hash([string]$Path) {
   return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
 }
@@ -254,7 +272,7 @@ try {
       $result.full_strategy_acceptance -isnot [bool] -or $result.partial -isnot [bool] -or
       $result.partial -eq $result.full_strategy_acceptance -or
       -not $result.positive_acceptance -or
-      @($result.positive_acceptance.PSObject.Properties).Count -ne 26 -or
+      -not (Test-PositiveGroups $result.positive_acceptance) -or
       $result.positive_acceptance.headless_screen.status -cne 'observed_pass' -or
       @($result.positive_acceptance.PSObject.Properties | Where-Object {
           $_.Value.status -notin @('observed_pass', 'not_tested')

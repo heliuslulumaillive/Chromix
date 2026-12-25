@@ -94,7 +94,7 @@ jobs:
         run: node --test tools/tests/test_windows_font_acceptance.mjs tools/tests/test_fingerprint_runtime_acceptance.mjs tools/tests/test_font_catalog_v3.mjs
       - name: Verify bounded fingerprint summaries preserve all evidence
         shell: pwsh
-        run: python -B -X utf8 -m unittest tools.tests.test_fingerprint_build_pipeline.BoundedFingerprintSummaryTests
+        run: python -B -X utf8 -m unittest tools.tests.test_fingerprint_build_pipeline.BoundedFingerprintSummaryTests tools.tests.test_lite_runtime_retirement
       - name: Verify the signed DirectWrite loader and controlled source fixtures
         shell: pwsh
         run: python -B -X utf8 -m unittest tools.tests.test_signed_source_font_catalog.SignedSourceHeaderTest tools.tests.test_signed_source_font_catalog.SignedSourceCatalogFixtureTest

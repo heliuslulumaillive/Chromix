@@ -19,7 +19,42 @@ def receipt():
 
 class LiteRetirementRuntimeTests(unittest.TestCase):
     def test_explicit_rejections_are_complete_and_versioned(self):
-        self.assertEqual(candidate.validate_retirement_rejections(receipt()),31)
+        self.assertEqual(candidate.validate_retirement_rejections(receipt()),53)
+
+    def test_powershell_gate_matches_node_and_python_even_if_count_is_unchanged(self):
+        node = shutil.which('node')
+        pwsh = shutil.which('pwsh')
+        if not node or not pwsh:
+            self.skipTest('Node and PowerShell 7 required')
+        result = subprocess.run([node, '--input-type=module', '-e',
+            "import {POSITIVE_GROUPS} from './tools/verify_fingerprint_modes_runtime.mjs';"
+            "console.log(JSON.stringify(POSITIVE_GROUPS))"], cwd=ROOT, capture_output=True,
+            check=True, timeout=20)
+        groups = json.loads(result.stdout)
+        self.assertCountEqual(groups, list(candidate.FINGERPRINT_POSITIVE_SCENARIOS))
+        # Extract only the actual function. No browser or candidate is launched.
+        script = r"""
+$ErrorActionPreference = 'Stop'
+$errors = $tokens = $null
+$ast = [System.Management.Automation.Language.Parser]::ParseFile(
+    (Resolve-Path 'build/windows/verify-fingerprint-modes.ps1').Path, [ref]$tokens, [ref]$errors)
+if ($errors.Count) { throw $errors[0] }
+$fn = $ast.Find({param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and
+                          $n.Name -ceq 'Test-PositiveGroups'}, $true)
+. ([scriptblock]::Create($fn.Extent.Text))
+$groups = @{}
+foreach ($name in ([Console]::In.ReadToEnd() | ConvertFrom-Json)) { $groups[$name] = @{} }
+function Test-Receipt { Test-PositiveGroups ($groups | ConvertTo-Json | ConvertFrom-Json) }
+if (-not (Test-Receipt)) { throw 'Current groups rejected' }
+$groups['shard_fonts'] = @{}
+if (Test-Receipt) { throw 'Extra retired group accepted' }
+$groups.Remove('native_fonts')
+if (Test-Receipt) { throw 'Same count, wrong group accepted' }
+$groups.Remove('shard_fonts')
+if (Test-Receipt) { throw 'Missing group accepted' }
+"""
+        subprocess.run([pwsh, '-NoProfile', '-NonInteractive', '-Command', script],
+                       cwd=ROOT, input=result.stdout, check=True, timeout=30)
 
     def test_crashes_timeouts_missing_and_forged_positive_evidence_fail(self):
         mutations=[lambda r:r['cases'].pop(),lambda r:r['cases'][0].update(exit_code=0),
