@@ -2757,6 +2757,43 @@
         }
       ],
       "scope": "Apply the reviewed 159 catalog cleanup and native service restorations from the accepted stage 1 checkpoint. Authenticate all donor paths before source replacement or removal. Preserve unchanged sources and GN arguments, regenerate GN and rerun all acceptance checks."
+    },
+    {
+      "id": "lite159112-empty-rects",
+      "chromium_version": "159.0.8154.112",
+      "core_commit": "f14b2da7fafc8546ae2b303fcbb5df360ecb04a3",
+      "windows_commit": "605b889833622c8886334b148c7719ddaef1b856",
+      "arch": "x64",
+      "source_commit": "e9caa76962a9cc4e1198c1fc3ecbbd2b86b33a67",
+      "source_run": "51784512991",
+      "source_stage": 1,
+      "source_recipe_sha256": "01bc5dd098b8eefd8e3cf68772d99a8e6d96c048a7ce67fa35df055e7e55ca7f",
+      "source_preparation_sha256": "01bc5dd098b8eefd8e3cf68772d99a8e6d96c048a7ce67fa35df055e7e55ca7f",
+      "source_aggregate_sha256": "164cf4cfc66afc6abfb5d80f1139070a36b1078e521a298cb9de8d0d84e12df2",
+      "source_patch_kind": "lite-windows159-product",
+      "target_recipe_sha256": "caf841b924aed9800998b950d3985b62d7f78e4042f2b49c7c8753793d7975e7",
+      "target_preparation_sha256": "caf841b924aed9800998b950d3985b62d7f78e4042f2b49c7c8753793d7975e7",
+      "target_aggregate_sha256": "1bad7b4a02677ff3eb66350e50fd6581a88ef1d3e5784888950724d93dfad8ff",
+      "target_patch_kind": "lite-windows159-product",
+      "source_product_manifest": {
+        "path": "build/checkpoint-sources/f6f1a4ff1c049d44d371cbdf380c684de2988f905a1b4ab12fc7fcb41d8e5df1.json",
+        "sha256": "f6f1a4ff1c049d44d371cbdf380c684de2988f905a1b4ab12fc7fcb41d8e5df1"
+      },
+      "product_source_updates": [
+        {
+          "path": "base/uxr_surface_golden_tests.cc",
+          "before_sha256": "a251e9e4bb7d7717e683f5e3b4a2b8e82b4803ef65138591d92fd5e280c1670a",
+          "after_sha256": "28cb828526635853cb8d5086b7fa37f538c60b7c17c2089075ea2c3e3f5a9bde",
+          "replacement_path": "build/checkpoint-sources/28cb828526635853cb8d5086b7fa37f538c60b7c17c2089075ea2c3e3f5a9bde.cc"
+        },
+        {
+          "path": "base/uxr_surface_math.h",
+          "before_sha256": "46569b1a2e8c03583e4d6509c43e8f59106d501f8981a5438c59c341a57ba396",
+          "after_sha256": "b1c46feb7d7c9f8af5204b6de2b1941088f5366e560953b64c79cdbec2a05361",
+          "replacement_path": "build/checkpoint-sources/b1c46feb7d7c9f8af5204b6de2b1941088f5366e560953b64c79cdbec2a05361.h"
+        }
+      ],
+      "scope": "Correct only the 0 x 0 geometry boundary and add regression cases. Preserve GN and verify the full base, regenerated targets and actual runtime evidence."
     }
   ]
 }

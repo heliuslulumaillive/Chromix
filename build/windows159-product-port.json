@@ -8,7 +8,7 @@
   "chromiumVersion": "159.0.8154.112",
   "coreCommit": "f14b2da7fafc8546ae2b303fcbb5df360ecb04a3",
   "windowsCommit": "605b889833622c8886334b148c7719ddaef1b856",
-  "scope": "Lite 159 source cleanup, native service defaults, signed catalog fonts and upstream Web Bundle linkage.",
+  "scope": "Lite 159 zero-size rectangle correction on top of e9caa76. Preserve single-axis measurements and all reference inputs.",
   "compiled": false,
   "runtimeAccepted": false,
   "installed": false,
@@ -622,7 +622,7 @@
       "releasePatch": "patches/lite-windows157/19-shared-policy.patch",
       "releaseSha256": "161bdc3c212acf26f00ac578e3ff54d014cbc6b0fae790ccf40ac8de54654877",
       "path": "patches/lite-windows159-complete/19-shared-policy.patch",
-      "sha256": "30996e4f64c31a3dceb6355cc766fce7a1aa3d0026da115afe329c36b7b10807",
+      "sha256": "3db1f59635c60438d91441c393b501a9a45e5282460b69a59b8a7af9f8d45a05",
       "files": [
         "base/uxr_cloak_hardware.cc",
         "base/uxr_cloak_hardware.h",
@@ -922,12 +922,12 @@
     {
       "path": "base/uxr_surface_golden_tests.cc",
       "before": null,
-      "after": "a251e9e4bb7d7717e683f5e3b4a2b8e82b4803ef65138591d92fd5e280c1670a"
+      "after": "28cb828526635853cb8d5086b7fa37f538c60b7c17c2089075ea2c3e3f5a9bde"
     },
     {
       "path": "base/uxr_surface_math.h",
       "before": null,
-      "after": "46569b1a2e8c03583e4d6509c43e8f59106d501f8981a5438c59c341a57ba396"
+      "after": "b1c46feb7d7c9f8af5204b6de2b1941088f5366e560953b64c79cdbec2a05361"
     },
     {
       "path": "base/uxr_surface_modes.h",
@@ -4674,5 +4674,5 @@
       "size": 1402
     }
   },
-  "manifestSha256": "a6f99b0a67819a21f5ef87e755617795a25ea90dbd3f9da6a1470606f1fb24f8"
+  "manifestSha256": "49677811f938784f3694703d003b57a0be4fc7ddc0a28076ad036897f9ca8f26"
 }

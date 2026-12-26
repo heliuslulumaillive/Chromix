@@ -10,7 +10,20 @@ import { audioAcceptanceProbe, validateAudioAcceptance } from "../fingerprint_au
 import { fontAcceptanceProbe, validateFontAcceptance } from "../fingerprint_font_acceptance.mjs";
 import { summarizePositiveAcceptance, verifyResults, scenarios, BASIC_SCENARIOS, POSITIVE_GROUPS } from "../verify_fingerprint_modes_runtime.mjs";
 
-import { validStorageQuota } from "../verify_fingerprint_modes_runtime.mjs";
+import { emptyBoxesPreserved, validStorageQuota } from "../verify_fingerprint_modes_runtime.mjs";
+
+test("zero-area controls reject missing samples and either positive dimension", () => {
+  const empty = Array.from({length:5}, () => ({width:0,height:0}));
+  assert.ok(emptyBoxesPreserved(empty));
+  assert.equal(emptyBoxesPreserved(empty.slice(1)), false);
+  for (const field of ["width", "height"]) {
+    for (let i = 0; i < empty.length; ++i) {
+      const changed = structuredClone(empty);
+      changed[i][field] = 0.001;
+      assert.equal(emptyBoxesPreserved(changed), false);
+    }
+  }
+});
 
 test("storage quota is opt-in, with a separate explicit 64 MiB control", () => {
   const native = { bytes: 100 * 1024 ** 3, switches: [] };

@@ -6065,7 +6065,7 @@ diff --git a/base/uxr_surface_golden_tests.cc b/base/uxr_surface_golden_tests.cc
 new file mode 100644
 --- /dev/null
 +++ b/base/uxr_surface_golden_tests.cc
-@@ -0,0 +1,9181 @@
+@@ -0,0 +1,9193 @@
 +// Generated from historical observed values. Do not recompute expectations.
 +#include "base/uxr_surface_math.h"
 +#include "base/uxr_surface_reference_data.h"
@@ -6279,6 +6279,18 @@ new file mode 100644
 +  };
 +  for (auto r : rects) { const auto v=RectSize(r.w,r.h,r.seed,r.a);
 +    check(v.first==r.x && v.second==r.y,"rect"); }
++  // These two seeds gave a 0 x 0 box a positive area before the fix.
++  for (uint32_t seed : {3u, 5u}) {
++    const auto empty = RectSize(0, 0, seed, 1);
++    check(empty.first == 0 && empty.second == 0, "rect-empty");
++  }
++  // Preserve the old results for rectangles with only one zero dimension.
++  const auto vertical = RectSize(0, 18, 3u, 1);
++  check(vertical.first == 0x1.9f1226p-2f && vertical.second == 0x1.267c48p+4f,
++        "rect-zero-width");
++  const auto horizontal = RectSize(18, 0, 4u, 1);
++  check(horizontal.first == 0x1.231934p+4f && horizontal.second == 0x1.8c99fap-3f,
++        "rect-zero-height");
 +  struct Text { double w; uint32_t seed; double a,expected; };
 +  const Text texts[] = {
 +    {0x1.5fe4000000000p+8,42u,0x1.0000000000000p-1,0x1.6045ee0000000p+8},
@@ -15251,7 +15263,7 @@ diff --git a/base/uxr_surface_math.h b/base/uxr_surface_math.h
 new file mode 100644
 --- /dev/null
 +++ b/base/uxr_surface_math.h
-@@ -0,0 +1,264 @@
+@@ -0,0 +1,267 @@
 +// Copyright 2026. Independent translations of measured, versioned strategies.
 +#ifndef BASE_UXR_SURFACE_MATH_H_
 +#define BASE_UXR_SURFACE_MATH_H_
@@ -15294,6 +15306,9 @@ new file mode 100644
 +
 +inline std::pair<float, float> RectSize(float width, float height,
 +                                      uint32_t seed, double amount) {
++  // A box with no extent must stay empty. A caret can still have line height.
++  if (width == 0 && height == 0)
++    return {width, height};
 +  if (!seed || !std::isfinite(width) || !std::isfinite(height) ||
 +      !std::isfinite(amount))
 +    return {width, height};

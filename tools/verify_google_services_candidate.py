@@ -783,6 +783,14 @@ def validate_mode_runtime(report, payload):
     required.update((scenario, name + '_matches_js')
                     for scenario in ('hardware_cloak', 'memory_custom')
                     for name in ('device-memory', 'sec-ch-device-memory'))
+    for identity in ('all_native', 'shard_surfaces'):
+        required.add((identity, 'zero_size_rectangles_preserved'))
+        sample = next(s for s in scenarios if s['id'] == identity)['probe'].get('layout')
+        boxes = sample.get('emptyBoxes') if isinstance(sample, dict) else None
+        if (not isinstance(boxes, list) or len(boxes) != 5 or
+                not all(isinstance(box, dict) and all(type(box.get(k)) in (int, float) and box[k] == 0
+                                                      for k in ('width', 'height')) for box in boxes)):
+            raise ValueError('Missing or nonempty zero-size rectangle evidence: ' + identity)
     required.update(('fonts_native10026', name) for name in
                     ('windowLocal_native_parity', 'workerLocal_native_parity', 'iframeLocal_native_parity',
                      'query_native_metadata', 'css_native_families'))

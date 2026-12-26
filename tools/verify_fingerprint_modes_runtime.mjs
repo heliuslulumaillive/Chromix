@@ -172,7 +172,21 @@ async function pageProbe(input) {
     const canvas = document.createElement("canvas"), context = canvas.getContext("2d");
     context.font = "16px Arial";
     const text = context.measureText(element.textContent).width, textRepeat = context.measureText(element.textContent).width;
-    element.remove(); return { first, repeat, client, text, textRepeat };
+    element.remove();
+    const hidden = document.createElement("div");
+    hidden.style.display = "none";
+    const zero = document.createElement("div");
+    zero.style.cssText = "position:absolute;width:0;height:0;padding:0;border:0";
+    document.body.append(hidden, zero);
+    try {
+      const emptyBoxes = [element, hidden, document.createRange(), zero]
+        .map(node => rect(node.getBoundingClientRect()));
+      emptyBoxes.push(rect(zero.getClientRects()[0]));
+      return { first, repeat, client, text, textRepeat, emptyBoxes };
+    } finally {
+      hidden.remove();
+      zero.remove();
+    }
   });
   result.audio = await safe("audio", async () => {
     const samples = Float32Array.from({ length: 256 }, (_, i) => 0.2 + i * 0.001);
@@ -583,6 +597,11 @@ export function summarizePositiveAcceptance(checks, notTested) {
   return { positive_acceptance, full_strategy_acceptance, partial: !full_strategy_acceptance };
 }
 
+export function emptyBoxesPreserved(boxes) {
+  return Array.isArray(boxes) && boxes.length === 5 &&
+    boxes.every(box => box?.width === 0 && box?.height === 0);
+}
+
 export function validStorageQuota(id, sample) {
   if (!Number.isSafeInteger(sample?.bytes) || sample.bytes <= 0 || !Array.isArray(sample.switches)) return false;
   // The native quota depends on the volume. Even 100 GiB can be a legitimate native value.
@@ -642,6 +661,8 @@ export function verifyResults(records, baselineOnly = false, oracle = null) {
         Object.values(tails).every(t => t.writtenBound > 0 && t.tail?.length === 7 && t.unchanged === true));
     } else check(id, "audio_readback_present", false);
     const rect = p.layout?.first, repeated = p.layout?.repeat;
+    if (id === "all_native" || id === "shard_surfaces")
+      check(id, "zero_size_rectangles_preserved", emptyBoxesPreserved(p.layout?.emptyBoxes));
     check(id, "layout_finite_repeatable", !!rect && Object.values(rect).every(Number.isFinite) &&
       JSON.stringify(rect) === JSON.stringify(repeated) && Number.isFinite(p.layout.text) && p.layout.text === p.layout.textRepeat);
     check(id, "element_client_rect_consistency", !!rect && !!p.layout?.client &&

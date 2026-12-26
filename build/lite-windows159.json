@@ -317,7 +317,7 @@
     },
     {
       "path": "patches/lite-windows159-complete/19-shared-policy.patch",
-      "sha256": "30996e4f64c31a3dceb6355cc766fce7a1aa3d0026da115afe329c36b7b10807",
+      "sha256": "3db1f59635c60438d91441c393b501a9a45e5282460b69a59b8a7af9f8d45a05",
       "files": [
         "base/uxr_cloak_hardware.cc",
         "base/uxr_cloak_hardware.h",
@@ -620,12 +620,12 @@
     {
       "path": "base/uxr_surface_golden_tests.cc",
       "before_sha256": null,
-      "after_sha256": "a251e9e4bb7d7717e683f5e3b4a2b8e82b4803ef65138591d92fd5e280c1670a"
+      "after_sha256": "28cb828526635853cb8d5086b7fa37f538c60b7c17c2089075ea2c3e3f5a9bde"
     },
     {
       "path": "base/uxr_surface_math.h",
       "before_sha256": null,
-      "after_sha256": "46569b1a2e8c03583e4d6509c43e8f59106d501f8981a5438c59c341a57ba396"
+      "after_sha256": "b1c46feb7d7c9f8af5204b6de2b1941088f5366e560953b64c79cdbec2a05361"
     },
     {
       "path": "base/uxr_surface_modes.h",
@@ -6214,7 +6214,7 @@
     "v8/src/inspector/v8-runtime-agent-impl.cc",
     "v8/src/inspector/v8-runtime-agent-impl.h"
   ],
-  "source_port_manifest_sha256": "57c82be037ce4b89fd0a8d61c3b346446bf45193ddf648a4986268b72bbcd2f5",
+  "source_port_manifest_sha256": "b3907966b464bf5486d19cb11743c42240d8a9a74ce0274b9d720b5d1b0b589c",
   "chromium_base_sha256": "0232e9c7dbbfca2397033706a557dcad49c552006a71a8bdf547a5af2d3e24ab",
   "upstream_port": {
     "chromium_version": "159.0.8154.112",
@@ -6233,5 +6233,5 @@
       "build/toolchain/win/midl.py"
     ]
   },
-  "stack_sha256": "164cf4cfc66afc6abfb5d80f1139070a36b1078e521a298cb9de8d0d84e12df2"
+  "stack_sha256": "1bad7b4a02677ff3eb66350e50fd6581a88ef1d3e5784888950724d93dfad8ff"
 }

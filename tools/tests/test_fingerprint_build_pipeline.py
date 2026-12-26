@@ -200,6 +200,8 @@ def write_fingerprint_evidence(root, bundle, *, build_variant=FP):
     checks.extend({'scenario':scenario,'name':name,'passed':True}
                   for scenario in ('fonts_native10026',)
                   for name in ('windowLocal_native_parity','workerLocal_native_parity','iframeLocal_native_parity','query_native_metadata','css_native_families'))
+    checks.extend({'scenario': key, 'name': 'zero_size_rectangles_preserved', 'passed': True}
+                  for key in ('all_native', 'shard_surfaces'))
     checks.extend({'scenario': key, 'name': 'storage_quota_opt_in', 'passed': True}
                   for key in ('all_native', 'native_off_control', 'memory_custom'))
     for scenario, scopes in candidate.FINGERPRINT_EXTRA_SCOPES.items():
@@ -262,6 +264,8 @@ def write_fingerprint_evidence(root, bundle, *, build_variant=FP):
     next(s for s in scenarios if s['id'] == 'webgl_shardx')['probe']['webgl'] = {
         kind: {'supported': True} for kind in ('webgl', 'webgl2')}
     for scenario in scenarios:
+        if scenario['id'] in ('all_native', 'shard_surfaces'):
+            scenario['probe']['layout'] = {'emptyBoxes': [{'width': 0, 'height': 0} for _ in range(5)]}
         if scenario['id'] in ('all_native', 'native_off_control', 'memory_custom'):
             custom = scenario['id'] == 'memory_custom'
             scenario['extra']['storageQuota'] = {
